@@ -1,0 +1,34 @@
+name: bookhive_mvp
+description: BookHive - Mobile App MVP for Book Lovers (Library, Marketplace, Community).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+  go_router: ^14.6.2
+  shared_preferences: ^2.3.3
+  intl: any
+  get_it: ^9.3.0
+  http: ^1.6.0
+  sqflite: ^2.4.6
+  path: ^1.9.1
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^23.0.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

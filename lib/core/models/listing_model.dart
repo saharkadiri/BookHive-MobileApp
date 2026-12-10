@@ -1,0 +1,192 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
+
+enum ListingType { sale, exchange }
+
+enum ListingStatus { available, reserved, sold }
+
+class StoreListingModel extends Equatable {
+  final String id;
+  final String bookId;
+  final String title;
+  final String author;
+  final String description;
+  final String genre;
+  final String condition;
+  final String format;
+  final String language;
+  final ListingType type;
+  final ListingStatus status;
+  final int? priceDa; // null for exchange listings
+  final String? exchangeNote; // e.g., "Looking for fantasy"
+  final String sellerId;
+  final String sellerName;
+  final String sellerUsername;
+  final String sellerCity;
+  final String sellerPhone;
+  final double sellerRating;
+  final int sellerReviewCount;
+  final Color coverStartColor;
+  final Color coverEndColor;
+  final Color coverTextColor;
+
+  const StoreListingModel({
+    required this.id,
+    required this.bookId,
+    required this.title,
+    required this.author,
+    required this.description,
+    required this.genre,
+    required this.condition,
+    this.format = 'Paperback',
+    this.language = 'English',
+    required this.type,
+    this.status = ListingStatus.available,
+    this.priceDa,
+    this.exchangeNote,
+    required this.sellerId,
+    required this.sellerName,
+    required this.sellerUsername,
+    required this.sellerCity,
+    required this.sellerPhone,
+    this.sellerRating = 4.9,
+    this.sellerReviewCount = 28,
+    required this.coverStartColor,
+    required this.coverEndColor,
+    this.coverTextColor = Colors.white,
+  });
+
+  bool get isForSale => type == ListingType.sale;
+  bool get isForExchange => type == ListingType.exchange;
+
+  String get sellerInitials {
+    final parts = sellerName.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty) return 'BH';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  String get formattedPrice {
+    if (priceDa == null) return exchangeNote ?? 'Open to a book swap';
+    final s = priceDa.toString();
+    if (s.length > 3) {
+      return '${s.substring(0, s.length - 3)},${s.substring(s.length - 3)} DA';
+    }
+    return '$s DA';
+  }
+
+  StoreListingModel copyWith({
+    String? title,
+    String? author,
+    String? description,
+    String? genre,
+    String? condition,
+    int? priceDa,
+    String? exchangeNote,
+    ListingStatus? status,
+  }) {
+    return StoreListingModel(
+      id: id,
+      bookId: bookId,
+      title: title ?? this.title,
+      author: author ?? this.author,
+      description: description ?? this.description,
+      genre: genre ?? this.genre,
+      condition: condition ?? this.condition,
+      format: format,
+      language: language,
+      type: type,
+      status: status ?? this.status,
+      priceDa: priceDa ?? this.priceDa,
+      exchangeNote: exchangeNote ?? this.exchangeNote,
+      sellerId: sellerId,
+      sellerName: sellerName,
+      sellerUsername: sellerUsername,
+      sellerCity: sellerCity,
+      sellerPhone: sellerPhone,
+      sellerRating: sellerRating,
+      sellerReviewCount: sellerReviewCount,
+      coverStartColor: coverStartColor,
+      coverEndColor: coverEndColor,
+      coverTextColor: coverTextColor,
+    );
+  }
+
+  factory StoreListingModel.fromJson(Map<String, dynamic> json) {
+    final rawType = json['type'] as String? ?? 'sale';
+    final rawStatus = json['status'] as String? ?? 'available';
+    return StoreListingModel(
+      id: json['id'] as String,
+      bookId: json['bookId'] as String? ?? 'custom',
+      title: json['title'] as String,
+      author: json['author'] as String,
+      description: json['description'] as String? ?? '',
+      genre: json['genre'] as String? ?? 'Fiction',
+      condition: json['condition'] as String? ?? 'Good',
+      format: json['format'] as String? ?? 'Paperback',
+      language: json['language'] as String? ?? 'English',
+      type: ListingType.values.firstWhere(
+        (t) => t.name == rawType,
+        orElse: () => ListingType.sale,
+      ),
+      status: ListingStatus.values.firstWhere(
+        (s) => s.name == rawStatus,
+        orElse: () => ListingStatus.available,
+      ),
+      priceDa: (json['priceDa'] as num?)?.toInt(),
+      exchangeNote: json['exchangeNote'] as String?,
+      sellerId: json['sellerId'] as String? ?? '',
+      sellerName: json['sellerName'] as String? ?? '',
+      sellerUsername: json['sellerUsername'] as String? ?? '',
+      sellerCity: json['sellerCity'] as String? ?? 'Algiers',
+      sellerPhone: json['sellerPhone'] as String? ?? '',
+      sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 4.9,
+      sellerReviewCount: (json['sellerReviewCount'] as num?)?.toInt() ?? 0,
+      coverStartColor: Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFD9958F),
+      coverEndColor: Color((json['coverEndColor'] as num?)?.toInt() ?? 0xFFB56B65),
+      coverTextColor: Color((json['coverTextColor'] as num?)?.toInt() ?? 0xFFFFFFFF),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'bookId': bookId,
+        'title': title,
+        'author': author,
+        'description': description,
+        'genre': genre,
+        'condition': condition,
+        'format': format,
+        'language': language,
+        'type': type.name,
+        'status': status.name,
+        'priceDa': priceDa,
+        'exchangeNote': exchangeNote,
+        'sellerId': sellerId,
+        'sellerName': sellerName,
+        'sellerUsername': sellerUsername,
+        'sellerCity': sellerCity,
+        'sellerPhone': sellerPhone,
+        'sellerRating': sellerRating,
+        'sellerReviewCount': sellerReviewCount,
+        'coverStartColor': coverStartColor.toARGB32(),
+        'coverEndColor': coverEndColor.toARGB32(),
+        'coverTextColor': coverTextColor.toARGB32(),
+      };
+
+  @override
+  List<Object?> get props => [
+        id,
+        bookId,
+        title,
+        author,
+        description,
+        genre,
+        condition,
+        type,
+        status,
+        priceDa,
+        exchangeNote,
+        sellerId,
+      ];
+}

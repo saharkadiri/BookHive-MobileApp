@@ -1,0 +1,282 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/bloc/async_status.dart';
+import '../../../core/models/listing_model.dart';
+import '../../../core/models/return_result.dart';
+import '../data/store_repository.dart';
+
+sealed class StoreEvent extends Equatable {
+  const StoreEvent();
+  @override
+  List<Object?> get props => [];
+}
+
+final class StoreLoadRequested extends StoreEvent {
+  const StoreLoadRequested();
+}
+
+final class StoreQueryChanged extends StoreEvent {
+  final String query;
+  const StoreQueryChanged(this.query);
+  @override
+  List<Object?> get props => [query];
+}
+
+final class StoreFilterChanged extends StoreEvent {
+  final String filter;
+  const StoreFilterChanged(this.filter);
+  @override
+  List<Object?> get props => [filter];
+}
+
+final class StoreFiltersApplied extends StoreEvent {
+  final String listingType;
+  final String genre;
+  final String condition;
+  final int? minPriceDa;
+  final int? maxPriceDa;
+
+  const StoreFiltersApplied({
+    required this.listingType,
+    required this.genre,
+    required this.condition,
+    this.minPriceDa,
+    this.maxPriceDa,
+  });
+
+  @override
+  List<Object?> get props =>
+      [listingType, genre, condition, minPriceDa, maxPriceDa];
+}
+
+final class StoreFiltersReset extends StoreEvent {
+  const StoreFiltersReset();
+}
+
+final class StoreListingAdded extends StoreEvent {
+  final StoreListingModel listing;
+  const StoreListingAdded(this.listing);
+  @override
+  List<Object?> get props => [listing];
+}
+
+final class StoreListingUpdated extends StoreEvent {
+  final StoreListingModel listing;
+  const StoreListingUpdated(this.listing);
+  @override
+  List<Object?> get props => [listing];
+}
+
+final class StoreListingRemoved extends StoreEvent {
+  final String listingId;
+  const StoreListingRemoved(this.listingId);
+  @override
+  List<Object?> get props => [listingId];
+}
+
+class StoreState extends Equatable {
+  final AsyncStatus status;
+  final List<StoreListingModel> listings;
+  final String query;
+  final String activeFilter;
+  final String filterGenre;
+  final String filterCondition;
+  final int? minPriceDa;
+  final int? maxPriceDa;
+  final String? errorMessage;
+  final ReturnResult<dynamic>? lastResult;
+
+  const StoreState({
+    this.status = AsyncStatus.initial,
+    this.listings = const [],
+    this.query = '',
+    this.activeFilter = 'All listings',
+    this.filterGenre = 'All genres',
+    this.filterCondition = 'Any',
+    this.minPriceDa,
+    this.maxPriceDa,
+    this.errorMessage,
+    this.lastResult,
+  });
+
+  int get activeFilterCount {
+    int count = 0;
+    if (activeFilter != 'All listings') count++;
+    if (filterGenre != 'All genres') count++;
+    if (filterCondition != 'Any') count++;
+    if (minPriceDa != null || maxPriceDa != null) count++;
+    return count;
+  }
+
+  List<StoreListingModel> get browseListings {
+    final q = query.trim().toLowerCase();
+    return listings.where((l) {
+      final typeOk = activeFilter == 'All listings' ||
+          (activeFilter == 'For sale' && l.isForSale) ||
+          (activeFilter == 'For exchange' && l.isForExchange);
+
+      final queryOk = q.isEmpty ||
+          l.title.toLowerCase().contains(q) ||
+          l.author.toLowerCase().contains(q) ||
+          l.sellerName.toLowerCase().contains(q);
+
+      final genreOk = filterGenre == 'All genres' ||
+          l.genre.toLowerCase().contains(filterGenre.toLowerCase());
+
+      final condOk = filterCondition == 'Any' ||
+          l.condition.toLowerCase() == filterCondition.toLowerCase();
+
+      bool priceOk = true;
+      if (l.isForSale && l.priceDa != null) {
+        if (minPriceDa != null && l.priceDa! < minPriceDa!) priceOk = false;
+        if (maxPriceDa != null && l.priceDa! > maxPriceDa!) priceOk = false;
+      }
+
+      return typeOk && queryOk && genreOk && condOk && priceOk;
+    }).toList();
+  }
+
+  List<StoreListingModel> listingsForUser(String userId) =>
+      listings.where((l) => l.sellerId == userId).toList();
+
+  List<StoreListingModel> sellersForBook(String bookId) =>
+      listings.where((l) => l.bookId == bookId && l.isForSale).toList();
+
+  StoreListingModel? findById(String id) {
+    try {
+      return listings.firstWhere((l) => l.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  StoreState copyWith({
+    AsyncStatus? status,
+    List<StoreListingModel>? listings,
+    String? query,
+    String? activeFilter,
+    String? filterGenre,
+    String? filterCondition,
+    int? minPriceDa,
+    int? maxPriceDa,
+    bool clearPriceBounds = false,
+    String? errorMessage,
+    ReturnResult<dynamic>? lastResult,
+  }) {
+    return StoreState(
+      status: status ?? this.status,
+      listings: listings ?? this.listings,
+      query: query ?? this.query,
+      activeFilter: activeFilter ?? this.activeFilter,
+      filterGenre: filterGenre ?? this.filterGenre,
+      filterCondition: filterCondition ?? this.filterCondition,
+      minPriceDa: clearPriceBounds ? null : (minPriceDa ?? this.minPriceDa),
+      maxPriceDa: clearPriceBounds ? null : (maxPriceDa ?? this.maxPriceDa),
+      errorMessage: errorMessage,
+      lastResult: lastResult,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        status,
+        listings,
+        query,
+        activeFilter,
+        filterGenre,
+        filterCondition,
+        minPriceDa,
+        maxPriceDa,
+        errorMessage,
+        lastResult,
+      ];
+}
+
+class StoreBloc extends Bloc<StoreEvent, StoreState> {
+  final StoreRepository _storeRepository;
+
+  StoreBloc(this._storeRepository) : super(const StoreState()) {
+    on<StoreLoadRequested>(_onLoad);
+    on<StoreQueryChanged>((e, emit) => emit(state.copyWith(query: e.query)));
+    on<StoreFilterChanged>(
+        (e, emit) => emit(state.copyWith(activeFilter: e.filter)));
+    on<StoreFiltersApplied>((e, emit) => emit(state.copyWith(
+          activeFilter: e.listingType,
+          filterGenre: e.genre,
+          filterCondition: e.condition,
+          minPriceDa: e.minPriceDa,
+          maxPriceDa: e.maxPriceDa,
+          clearPriceBounds: e.minPriceDa == null && e.maxPriceDa == null,
+        )));
+    on<StoreFiltersReset>((_, emit) => emit(state.copyWith(
+          activeFilter: 'All listings',
+          filterGenre: 'All genres',
+          filterCondition: 'Any',
+          clearPriceBounds: true,
+        )));
+    on<StoreListingAdded>(_onAdd);
+    on<StoreListingUpdated>(_onUpdate);
+    on<StoreListingRemoved>(_onRemove);
+  }
+
+  Future<void> _onLoad(
+    StoreLoadRequested event,
+    Emitter<StoreState> emit,
+  ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
+    try {
+      final items = await _storeRepository.fetchListings();
+      emit(state.copyWith(status: AsyncStatus.success, listings: items));
+    } catch (e) {
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        errorMessage: e.toString(),
+      ));
+    }
+  }
+
+  Future<void> _onAdd(
+    StoreListingAdded event,
+    Emitter<StoreState> emit,
+  ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
+    final res = await _storeRepository.addListing(event.listing);
+    final created = res.data ?? event.listing;
+    emit(state.copyWith(
+      status: AsyncStatus.success,
+      listings: [created, ...state.listings],
+      lastResult: res,
+    ));
+  }
+
+  Future<void> _onUpdate(
+    StoreListingUpdated event,
+    Emitter<StoreState> emit,
+  ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
+    final res = await _storeRepository.updateListing(event.listing);
+    final updated = res.data ?? event.listing;
+    final next =
+        state.listings.map((l) => l.id == updated.id ? updated : l).toList();
+    emit(state.copyWith(
+      status: AsyncStatus.success,
+      listings: next,
+      lastResult: res,
+    ));
+  }
+
+  Future<void> _onRemove(
+    StoreListingRemoved event,
+    Emitter<StoreState> emit,
+  ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
+    final res = await _storeRepository.removeListing(event.listingId);
+    final next =
+        state.listings.where((l) => l.id != event.listingId).toList();
+    emit(state.copyWith(
+      status: AsyncStatus.success,
+      listings: next,
+      lastResult: res,
+    ));
+  }
+}

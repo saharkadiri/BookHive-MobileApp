@@ -1,0 +1,258 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appName => 'BookHive';
+
+  @override
+  String get welcomeEyebrow => 'UN FOYER POUR CHAQUE LECTEUR';
+
+  @override
+  String get welcomeTitle => 'Bienvenue dans votre\nespace lecture.';
+
+  @override
+  String get welcomeSubtitle =>
+      'Découvrez votre prochaine histoire, partagez vos favoris et trouvez votre ruche.';
+
+  @override
+  String get createAccount => 'Créer un compte';
+
+  @override
+  String get logIn => 'Se connecter';
+
+  @override
+  String get loginTitle => 'De retour dans la ruche.';
+
+  @override
+  String get loginSubtitle =>
+      'Votre prochain chapitre vous attend. Connectez-vous.';
+
+  @override
+  String get signupTitle => 'Un nouveau chapitre commence.';
+
+  @override
+  String get signupSubtitle =>
+      'Rejoignez BookHive. Il y a une place pour vous ici.';
+
+  @override
+  String get safePlaceFooter =>
+      'Une petite ruche. Un endroit sûr pour vos histoires.';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navSearch => 'Recherche';
+
+  @override
+  String get navStore => 'Boutique';
+
+  @override
+  String get navCommunity => 'Communauté';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String goodMorning(String name) {
+    return 'Bonjour, $name';
+  }
+
+  @override
+  String get homeGreeting => 'Bon retour dans la ruche.';
+
+  @override
+  String get continueReading => 'CONTINUER LA LECTURE';
+
+  @override
+  String get startNextChapter => 'Commencez votre prochain chapitre';
+
+  @override
+  String get startNextChapterSub =>
+      'Choisissez un livre pour suivre votre progression et vos notes.';
+
+  @override
+  String get freshFromHive => 'Nouveautés de la ruche';
+
+  @override
+  String get discoverTitle => 'Découvrir';
+
+  @override
+  String get discoverSubtitle => 'Trouvez des livres et des lecteurs';
+
+  @override
+  String get searchBooksHint => 'Titre, auteur, ISBN...';
+
+  @override
+  String get searchReadersHint => 'Nom ou pseudo...';
+
+  @override
+  String get booksTab => 'Livres';
+
+  @override
+  String get readersTab => 'Lecteurs';
+
+  @override
+  String get trendingNearYou => 'Tendances près de chez vous';
+
+  @override
+  String get suggestedReaders => 'Lecteurs suggérés';
+
+  @override
+  String get storeTitle => 'Boutique';
+
+  @override
+  String get storeSubtitle => 'Offrez un nouveau chapitre à un livre aimé.';
+
+  @override
+  String get viewMyStore => 'Voir ma boutique';
+
+  @override
+  String get searchStoreHint => 'Rechercher livres ou vendeurs';
+
+  @override
+  String get allListings => 'Toutes les annonces';
+
+  @override
+  String get forSale => 'À vendre';
+
+  @override
+  String get forExchange => 'À échanger';
+
+  @override
+  String get filtersLabel => 'Filtres';
+
+  @override
+  String get fromTheHive => 'De la ruche';
+
+  @override
+  String get storeOwners => 'Propriétaires de boutiques';
+
+  @override
+  String get communityTitle => 'La ruche';
+
+  @override
+  String get communitySubtitle => 'Des lecteurs qui discutent et partagent';
+
+  @override
+  String get shareWithHiveHint => 'Partagez quelque chose avec la ruche...';
+
+  @override
+  String get myLibraryTitle => 'Ma Bibliothèque';
+
+  @override
+  String get myLibrarySubtitle => 'Votre vie de lecture, étagère par étagère.';
+
+  @override
+  String get currentlyReading => 'En cours de lecture';
+
+  @override
+  String get finishedReading => 'Livres terminés';
+
+  @override
+  String get wantToRead => 'À lire';
+
+  @override
+  String get seeAll => 'Tout voir >';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get whatsBuzzing => 'Ce qui bourdonne';
+
+  @override
+  String get markAllRead => 'Tout marquer lu';
+
+  @override
+  String get todayLabel => 'AUJOURD\'HUI';
+
+  @override
+  String get yesterdayLabel => 'HIER';
+
+  @override
+  String get editProfile => 'Modifier le profil';
+
+  @override
+  String get saveProfile => 'Enregistrer le profil';
+
+  @override
+  String get disconnect => 'Se déconnecter';
+
+  @override
+  String get disconnectTitle => 'Se déconnecter de BookHive ?';
+
+  @override
+  String get disconnectMessage =>
+      'Vous pourrez vous reconnecter à tout moment pour retrouver votre bibliothèque.';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get confirm => 'Confirmer';
+
+  @override
+  String get deleteLabel => 'Supprimer';
+
+  @override
+  String get languageLabel => 'Langue';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get syncAndPushTitle => 'Backend Sprint 1 & Push';
+
+  @override
+  String get syncNow => 'Synchroniser avec le serveur';
+
+  @override
+  String get testPush => 'Tester notification push';
+
+  @override
+  String get myGoals => 'Objectifs';
+
+  @override
+  String get myShop => 'Ma boutique';
+
+  @override
+  String get postsLabel => 'Publications';
+
+  @override
+  String get booksRead => 'Livres lus';
+
+  @override
+  String get pagesLabel => 'Pages';
+
+  @override
+  String get avgRating => 'Note moy.';
+
+  @override
+  String get bookDetails => 'Détails du livre';
+
+  @override
+  String get readingStatus => 'Statut de lecture';
+
+  @override
+  String get updateProgress => 'Mettre à jour';
+
+  @override
+  String get myNotes => 'Mes notes';
+
+  @override
+  String get addNote => 'Ajouter une note';
+}
