@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/config/app_config.dart';
@@ -36,7 +39,10 @@ class _PostComposerSheetBody extends StatefulWidget {
 class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
   late final TextEditingController _textCtrl;
   BookModel? _taggedBook;
-  late bool _hasPhoto;
+  Uint8List? _photoBytes;
+  String? _photoExtension;
+  String? _photoContentType;
+  bool _removePhoto = false;
   late bool _isSpoiler;
 
   bool get _isEditing => widget.existingPost != null;
@@ -46,7 +52,6 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
     super.initState();
     final p = widget.existingPost;
     _textCtrl = TextEditingController(text: p?.text ?? '');
-    _hasPhoto = p?.hasPhotoPlaceholder ?? false;
     _isSpoiler = p?.isSpoiler ?? false;
     if (p?.taggedBookId != null) {
       _taggedBook =
@@ -60,6 +65,42 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
     super.dispose();
   }
 
+  Future<void> _pickPhoto() async {
+    try {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
+      if (image == null) return;
+
+      final extension = image.name.split('.').last.toLowerCase();
+      final contentType = switch (extension) {
+        'jpg' || 'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => null,
+      };
+      if (contentType == null) {
+        if (mounted) {
+          MySnackBar.showError(context, 'Choose a JPG, PNG, or WebP image.');
+        }
+        return;
+      }
+
+      final bytes = await image.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _photoBytes = bytes;
+        _photoExtension = extension == 'jpeg' ? 'jpg' : extension;
+        _photoContentType = contentType;
+        _removePhoto = false;
+      });
+    } on Exception catch (error) {
+      if (mounted) MySnackBar.showError(context, error.toString());
+    }
+  }
+
   Future<void> _submit() async {
     final text = _textCtrl.text.trim();
     if (text.isEmpty) {
@@ -67,37 +108,55 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
       return;
     }
 
+    final communityBloc = context.read<CommunityBloc>();
+    final previousResult = communityBloc.state.lastResult;
     if (_isEditing) {
-      context.read<CommunityBloc>().add(
-            CommunityPostEdited(
-              postId: widget.existingPost!.id,
-              text: text,
-              taggedBookId: _taggedBook?.id,
-              taggedBookTitle: _taggedBook?.title,
-              hasPhoto: _hasPhoto,
-              isSpoiler: _isSpoiler,
-            ),
-          );
-      Navigator.of(context).pop();
-      MySnackBar.showSuccess(context, 'Post updated!');
-      return;
+      communityBloc.add(
+        CommunityPostEdited(
+          postId: widget.existingPost!.id,
+          text: text,
+          taggedBookId: _taggedBook?.id,
+          taggedBookTitle: _taggedBook?.title,
+          photoBytes: _photoBytes,
+          photoExtension: _photoExtension,
+          photoContentType: _photoContentType,
+          removePhoto: _removePhoto,
+          isSpoiler: _isSpoiler,
+        ),
+      );
+    } else {
+      final user = context.read<AuthBloc>().state.user;
+      if (user == null) {
+        MySnackBar.showError(context, 'Sign in to publish a post.');
+        return;
+      }
+      communityBloc.add(
+        CommunityPostCreated(
+          author: user,
+          text: text,
+          taggedBookId: _taggedBook?.id,
+          taggedBookTitle: _taggedBook?.title,
+          photoBytes: _photoBytes,
+          photoExtension: _photoExtension,
+          photoContentType: _photoContentType,
+          isSpoiler: _isSpoiler,
+        ),
+      );
     }
 
-    final user = context.read<AuthBloc>().state.user;
-    if (user == null) return;
-
-    context.read<CommunityBloc>().add(
-          CommunityPostCreated(
-            author: user,
-            text: text,
-            taggedBookId: _taggedBook?.id,
-            taggedBookTitle: _taggedBook?.title,
-            hasPhoto: _hasPhoto,
-            isSpoiler: _isSpoiler,
-          ),
-        );
-    Navigator.of(context).pop();
-    MySnackBar.showSuccess(context, 'Posted to the hive!');
+    final resultState = await communityBloc.stream.firstWhere(
+      (state) => !identical(state.lastResult, previousResult),
+    );
+    if (!mounted) return;
+    if (resultState.lastResult?.success == true) {
+      Navigator.of(context).pop();
+      MySnackBar.showSuccess(context, resultState.lastResult!.message);
+    } else {
+      MySnackBar.showError(
+        context,
+        resultState.lastResult?.message ?? 'Could not save your post.',
+      );
+    }
   }
 
   @override
@@ -192,43 +251,49 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
               ),
             ),
             const SizedBox(height: 12),
-            InkWell(
-              onTap: () => setState(() => _hasPhoto = !_hasPhoto),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: _hasPhoto ? AppColors.honeySoft : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.honeyDark.withAlpha(150),
-                    width: 1.2,
-                  ),
-                ),
+            OutlinedButton.icon(
+              onPressed: _pickPhoto,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: Text(
+                _photoBytes != null ||
+                        (!_removePhoto && widget.existingPost?.photoUrl != null)
+                    ? 'Change picture'
+                    : 'Add a picture',
+              ),
+            ),
+            if (_photoBytes != null ||
+                (!_removePhoto && widget.existingPost?.photoUrl != null))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
                 child: Row(
                   children: [
-                    Icon(
-                      _hasPhoto
-                          ? Icons.check_circle_rounded
-                          : Icons.add_photo_alternate_outlined,
-                      size: 20,
-                      color: AppColors.honeyDark,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: _photoBytes != null
+                          ? Image.memory(
+                              _photoBytes!,
+                              width: 88,
+                              height: 72,
+                              fit: BoxFit.cover,
+                            )
+                          : Image.network(
+                              widget.existingPost!.photoUrl!,
+                              width: 88,
+                              height: 72,
+                              fit: BoxFit.cover,
+                            ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      _hasPhoto ? 'Picture attached' : 'Add a picture',
-                      style: const TextStyle(
-                        color: AppColors.honeyDark,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
-                      ),
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _photoBytes = null;
+                        _removePhoto = true;
+                      }),
+                      child: const Text('Remove picture'),
                     ),
                   ],
                 ),
               ),
-            ),
             const SizedBox(height: 10),
             DropdownButtonFormField<BookModel?>(
               initialValue: _taggedBook,

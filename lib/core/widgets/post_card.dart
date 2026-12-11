@@ -200,27 +200,25 @@ class _PostCardState extends State<PostCard> {
               post.text,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-          if (post.hasPhotoPlaceholder) ...[
+          if (post.photoUrl != null && post.photoUrl!.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Container(
-              height: 120,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: context.surfaceAltColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: context.borderColor),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.photo_library_outlined,
-                      color: AppColors.honeyDark, size: 28),
-                  const SizedBox(height: 4),
-                  Text(
-                    post.photoCaption ?? 'Book snapshot',
-                    style: Theme.of(context).textTheme.bodySmall,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                post.photoUrl!,
+                width: double.infinity,
+                height: 220,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 120,
+                  width: double.infinity,
+                  color: context.surfaceAltColor,
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.broken_image_outlined,
+                    color: AppColors.honeyDark,
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -262,7 +260,8 @@ class _PostCardState extends State<PostCard> {
                 onTap: widget.onLikeTap,
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
                   child: Row(
                     children: [
                       Icon(
@@ -291,7 +290,8 @@ class _PostCardState extends State<PostCard> {
                 onTap: widget.onCommentTap,
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
                   child: Row(
                     children: [
                       Icon(

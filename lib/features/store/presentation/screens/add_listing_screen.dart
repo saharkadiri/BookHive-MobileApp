@@ -36,6 +36,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
   final _phoneCtrl = TextEditingController();
 
   String _selectedGenre = AppGenres.bookCategories.first;
+  String _selectedLanguage = 'English';
   String _selectedCondition = 'Like new';
   String _linkedBookId = 'custom';
   int _selectedCoverStyle = 0;
@@ -88,6 +89,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
                 _titleCtrl.text = b.title;
                 _authorCtrl.text = b.author;
                 _descCtrl.text = b.description;
+                _selectedLanguage = b.language;
                 if (AppGenres.bookCategories.contains(b.genre)) {
                   _selectedGenre = b.genre;
                 }
@@ -100,7 +102,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final user = context.read<AuthBloc>().state.user;
     if (user == null) return;
@@ -114,10 +116,10 @@ class _AddListingScreenState extends State<AddListingScreen> {
       description: _descCtrl.text.trim(),
       genre: _selectedGenre,
       condition: _selectedCondition,
+      language: _selectedLanguage,
       type: widget.isExchange ? ListingType.exchange : ListingType.sale,
       priceDa: widget.isExchange ? null : int.tryParse(_priceCtrl.text.trim()),
-      exchangeNote:
-          widget.isExchange ? _exchangeNoteCtrl.text.trim() : null,
+      exchangeNote: widget.isExchange ? _exchangeNoteCtrl.text.trim() : null,
       sellerId: user.id,
       sellerName: user.fullName,
       sellerUsername: user.username,
@@ -130,14 +132,22 @@ class _AddListingScreenState extends State<AddListingScreen> {
       coverTextColor: palette.$3,
     );
 
-    context.read<StoreBloc>().add(StoreListingAdded(listing));
-    MySnackBar.showSuccess(
-      context,
-      widget.isExchange
-          ? 'Exchange listing published!'
-          : '"${listing.title}" is now listed for sale!',
+    final storeBloc = context.read<StoreBloc>();
+    final previousResult = storeBloc.state.lastResult;
+    storeBloc.add(StoreListingAdded(listing));
+    final resultState = await storeBloc.stream.firstWhere(
+      (state) => !identical(state.lastResult, previousResult),
     );
-    context.pop();
+    if (!mounted) return;
+    if (resultState.lastResult?.success == true) {
+      MySnackBar.showSuccess(context, resultState.lastResult!.message);
+      context.pop();
+    } else {
+      MySnackBar.showError(
+        context,
+        resultState.lastResult?.message ?? 'Could not publish the listing.',
+      );
+    }
   }
 
   @override
@@ -282,6 +292,30 @@ class _AddListingScreenState extends State<AddListingScreen> {
                   .toList(),
               onChanged: (v) {
                 if (v != null) setState(() => _selectedGenre = v);
+              },
+            ),
+            const SizedBox(height: 14),
+
+            Text('Book language *',
+                style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedLanguage,
+              items: {
+                'English',
+                'French',
+                'Arabic',
+                _selectedLanguage,
+              }
+                  .map((language) => DropdownMenuItem(
+                        value: language,
+                        child: Text(language),
+                      ))
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedLanguage = value);
+                }
               },
             ),
             const SizedBox(height: 14),

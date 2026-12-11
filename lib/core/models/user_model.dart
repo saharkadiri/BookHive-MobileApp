@@ -53,6 +53,7 @@ class UserModel extends Equatable {
   final String phone;
   final String bio;
   final String city;
+  final String? avatarUrl;
   final int memberSinceYear;
   final List<String> favoriteGenres;
   final double sellerRating;
@@ -73,6 +74,7 @@ class UserModel extends Equatable {
     required this.phone,
     this.bio = '',
     this.city = '',
+    this.avatarUrl,
     this.memberSinceYear = 0,
     this.favoriteGenres = const [],
     this.sellerRating = 0,
@@ -102,6 +104,7 @@ class UserModel extends Equatable {
     String? phone,
     String? bio,
     String? city,
+    String? avatarUrl,
     List<String>? favoriteGenres,
   }) {
     return UserModel(
@@ -112,6 +115,7 @@ class UserModel extends Equatable {
       phone: phone ?? this.phone,
       bio: bio ?? this.bio,
       city: city ?? this.city,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
       memberSinceYear: memberSinceYear,
       favoriteGenres: favoriteGenres ?? this.favoriteGenres,
       sellerRating: sellerRating,
@@ -141,6 +145,7 @@ class UserModel extends Equatable {
       phone: json['phone'] as String? ?? '',
       bio: json['bio'] as String? ?? '',
       city: json['city'] as String? ?? '',
+      avatarUrl: json['avatarUrl'] as String?,
       memberSinceYear: (json['memberSinceYear'] as num?)?.toInt() ?? 0,
       favoriteGenres: (json['favoriteGenres'] as List<dynamic>? ?? [])
           .map((e) => e.toString())
@@ -167,6 +172,7 @@ class UserModel extends Equatable {
         'phone': phone,
         'bio': bio,
         'city': city,
+        'avatarUrl': avatarUrl,
         'memberSinceYear': memberSinceYear,
         'favoriteGenres': favoriteGenres,
         'sellerRating': sellerRating,
@@ -190,6 +196,7 @@ class UserModel extends Equatable {
         phone,
         bio,
         city,
+        avatarUrl,
         memberSinceYear,
         favoriteGenres,
         sellerRating,

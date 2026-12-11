@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/bloc/async_status.dart';
@@ -21,7 +23,9 @@ final class CommunityPostCreated extends CommunityEvent {
   final String text;
   final String? taggedBookId;
   final String? taggedBookTitle;
-  final bool hasPhoto;
+  final Uint8List? photoBytes;
+  final String? photoExtension;
+  final String? photoContentType;
   final bool isSpoiler;
 
   const CommunityPostCreated({
@@ -29,13 +33,15 @@ final class CommunityPostCreated extends CommunityEvent {
     required this.text,
     this.taggedBookId,
     this.taggedBookTitle,
-    this.hasPhoto = false,
+    this.photoBytes,
+    this.photoExtension,
+    this.photoContentType,
     this.isSpoiler = false,
   });
 
   @override
   List<Object?> get props =>
-      [author, text, taggedBookId, hasPhoto, isSpoiler];
+      [author, text, taggedBookId, photoBytes, isSpoiler];
 }
 
 final class CommunityPostEdited extends CommunityEvent {
@@ -43,7 +49,10 @@ final class CommunityPostEdited extends CommunityEvent {
   final String text;
   final String? taggedBookId;
   final String? taggedBookTitle;
-  final bool hasPhoto;
+  final Uint8List? photoBytes;
+  final String? photoExtension;
+  final String? photoContentType;
+  final bool removePhoto;
   final bool isSpoiler;
 
   const CommunityPostEdited({
@@ -51,13 +60,16 @@ final class CommunityPostEdited extends CommunityEvent {
     required this.text,
     this.taggedBookId,
     this.taggedBookTitle,
-    this.hasPhoto = false,
+    this.photoBytes,
+    this.photoExtension,
+    this.photoContentType,
+    this.removePhoto = false,
     this.isSpoiler = false,
   });
 
   @override
   List<Object?> get props =>
-      [postId, text, taggedBookId, hasPhoto, isSpoiler];
+      [postId, text, taggedBookId, photoBytes, removePhoto, isSpoiler];
 }
 
 final class CommunityPostDeleted extends CommunityEvent {
@@ -198,22 +210,29 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     CommunityPostCreated event,
     Emitter<CommunityState> emit,
   ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
     final res = await _communityRepository.createPost(
       author: event.author,
       text: event.text,
       taggedBookId: event.taggedBookId,
       taggedBookTitle: event.taggedBookTitle,
-      hasPhoto: event.hasPhoto,
+      photoBytes: event.photoBytes,
+      photoExtension: event.photoExtension,
+      photoContentType: event.photoContentType,
       isSpoiler: event.isSpoiler,
     );
     if (res.success && res.data != null) {
       emit(state.copyWith(
         status: AsyncStatus.success,
-        posts: [res.data!, ...state.posts],
+        posts: [res.data!, ...state.posts.where((p) => p.id != res.data!.id)],
         lastResult: res,
       ));
     } else {
-      emit(state.copyWith(lastResult: res));
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        errorMessage: res.message,
+        lastResult: res,
+      ));
     }
   }
 
@@ -221,21 +240,33 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     CommunityPostEdited event,
     Emitter<CommunityState> emit,
   ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
     final res = await _communityRepository.editPost(
       postId: event.postId,
       text: event.text,
       taggedBookId: event.taggedBookId,
       taggedBookTitle: event.taggedBookTitle,
-      hasPhoto: event.hasPhoto,
+      photoBytes: event.photoBytes,
+      photoExtension: event.photoExtension,
+      photoContentType: event.photoContentType,
+      removePhoto: event.removePhoto,
       isSpoiler: event.isSpoiler,
     );
     if (res.success && res.data != null) {
       final updated = res.data!;
       final next =
           state.posts.map((p) => p.id == updated.id ? updated : p).toList();
-      emit(state.copyWith(posts: next, lastResult: res));
+      emit(state.copyWith(
+        status: AsyncStatus.success,
+        posts: next,
+        lastResult: res,
+      ));
     } else {
-      emit(state.copyWith(lastResult: res));
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        errorMessage: res.message,
+        lastResult: res,
+      ));
     }
   }
 
@@ -243,9 +274,22 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     CommunityPostDeleted event,
     Emitter<CommunityState> emit,
   ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
     final res = await _communityRepository.deletePost(event.postId);
-    final next = state.posts.where((p) => p.id != event.postId).toList();
-    emit(state.copyWith(posts: next, lastResult: res));
+    if (res.success) {
+      final next = state.posts.where((p) => p.id != event.postId).toList();
+      emit(state.copyWith(
+        status: AsyncStatus.success,
+        posts: next,
+        lastResult: res,
+      ));
+    } else {
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        errorMessage: res.message,
+        lastResult: res,
+      ));
+    }
   }
 
   void _onHidePost(CommunityPostHidden event, Emitter<CommunityState> emit) {
@@ -277,23 +321,49 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     CommunityPostLikeToggled event,
     Emitter<CommunityState> emit,
   ) async {
-    final updated = await _communityRepository.toggleLike(event.postId);
-    final next =
-        state.posts.map((p) => p.id == updated.id ? updated : p).toList();
-    emit(state.copyWith(posts: next));
+    emit(state.copyWith(status: AsyncStatus.loading));
+    final res = await _communityRepository.toggleLike(event.postId);
+    if (res.success && res.data != null) {
+      final next =
+          state.posts.map((p) => p.id == res.data!.id ? res.data! : p).toList();
+      emit(state.copyWith(
+        status: AsyncStatus.success,
+        posts: next,
+        lastResult: res,
+      ));
+    } else {
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        errorMessage: res.message,
+        lastResult: res,
+      ));
+    }
   }
 
   Future<void> _onAddComment(
     CommunityCommentAdded event,
     Emitter<CommunityState> emit,
   ) async {
-    final updated = await _communityRepository.addPostComment(
+    emit(state.copyWith(status: AsyncStatus.loading));
+    final res = await _communityRepository.addPostComment(
       postId: event.postId,
       author: event.author,
       text: event.text,
     );
-    final next =
-        state.posts.map((p) => p.id == updated.id ? updated : p).toList();
-    emit(state.copyWith(posts: next));
+    if (res.success && res.data != null) {
+      final next =
+          state.posts.map((p) => p.id == res.data!.id ? res.data! : p).toList();
+      emit(state.copyWith(
+        status: AsyncStatus.success,
+        posts: next,
+        lastResult: res,
+      ));
+    } else {
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        errorMessage: res.message,
+        lastResult: res,
+      ));
+    }
   }
 }

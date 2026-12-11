@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/screens/auth_callback_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/signup_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
@@ -38,6 +39,20 @@ class AppRouter {
       navigatorKey: _rootNavigatorKey,
       initialLocation: initiallyLoggedIn ? AppRoutes.home : AppRoutes.welcome,
       routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, state) => AuthCallbackScreen(
+            errorMessage: state.uri.queryParameters['error_description'] ??
+                state.uri.queryParameters['error'],
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.authCallback,
+          builder: (_, state) => AuthCallbackScreen(
+            errorMessage: state.uri.queryParameters['error_description'] ??
+                state.uri.queryParameters['error'],
+          ),
+        ),
         GoRoute(
           path: AppRoutes.welcome,
           builder: (_, __) => const WelcomeScreen(),

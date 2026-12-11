@@ -26,6 +26,8 @@
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BookHive uses your photo library so you can set a profile image or share a community post photo.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

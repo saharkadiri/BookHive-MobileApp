@@ -65,7 +65,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${user.fullName} · @${user.username}',
+                      user.fullName,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Text(
@@ -80,7 +80,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
               onPrimaryTap: () => context.push(AppRoutes.addListing),
               onSecondaryTap: () =>
                   context.push('${AppRoutes.addListing}?type=exchange'),
-              onTertiaryTap: () => context.go(AppRoutes.store),
             ),
           ] else ...[
             // Awning banner card
@@ -105,11 +104,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        [
-                          if (user?.fullName.isNotEmpty == true) user!.fullName,
-                          if (user?.username.isNotEmpty == true)
-                            '@${user!.username}',
-                        ].join(' · '),
+                        user?.fullName ?? '',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -183,7 +178,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                 HiveEmptyState.variant(
                   HiveEmptyVariant.noSaleListings,
                   onPrimaryTap: () => context.push(AppRoutes.addListing),
-                  onSecondaryTap: () => setState(() => _selectedTab = 'All'),
                 )
               else
                 ...saleListings.map(
@@ -248,7 +242,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                   HiveEmptyVariant.noExchangeListings,
                   onPrimaryTap: () =>
                       context.push('${AppRoutes.addListing}?type=exchange'),
-                  onSecondaryTap: () => setState(() => _selectedTab = 'All'),
                 )
               else
                 ...exchangeListings.map(

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../router/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -15,27 +17,32 @@ class BookHiveBrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CustomPaint(
-          size: Size(iconSize, iconSize),
-          painter: _HexLogoPainter(
-            strokeColor: context.isDark ? const Color(0xFFD14B33) : AppColors.espresso,
-            fillColor: context.isDark ? AppColors.darkSurface : Colors.white,
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => context.go(AppRoutes.home),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomPaint(
+            size: Size(iconSize, iconSize),
+            painter: _HexLogoPainter(
+              strokeColor:
+                  context.isDark ? const Color(0xFFD14B33) : AppColors.espresso,
+              fillColor: context.isDark ? AppColors.darkSurface : Colors.white,
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          'BookHive',
-          style: TextStyle(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w800,
-            color: context.textPrimary,
-            letterSpacing: -0.3,
+          const SizedBox(width: 8),
+          Text(
+            'BookHive',
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w800,
+              color: context.textPrimary,
+              letterSpacing: -0.3,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -52,7 +59,8 @@ class _HexLogoPainter extends CustomPainter {
     final hex = Path();
     for (int i = 0; i < 6; i++) {
       final angle = (math.pi / 3) * i - math.pi / 2;
-      final pt = Offset(center.dx + r * math.cos(angle), center.dy + r * math.sin(angle));
+      final pt = Offset(
+          center.dx + r * math.cos(angle), center.dy + r * math.sin(angle));
       if (i == 0) {
         hex.moveTo(pt.dx, pt.dy);
       } else {
@@ -168,7 +176,8 @@ class _BeePainter extends CustomPainter {
     // Head
     final headCenter = Offset(cx, cy - size.height * 0.14);
     final headR = size.width * 0.145;
-    canvas.drawCircle(headCenter, headR, Paint()..color = const Color(0xFFF6A817));
+    canvas.drawCircle(
+        headCenter, headR, Paint()..color = const Color(0xFFF6A817));
 
     // Antennae
     final antPaint = Paint()
@@ -198,8 +207,10 @@ class _BeePainter extends CustomPainter {
 
     // Eyes
     final eyePaint = Paint()..color = AppColors.espresso;
-    canvas.drawCircle(Offset(cx - headR * 0.36, headCenter.dy - 1), 2.1, eyePaint);
-    canvas.drawCircle(Offset(cx + headR * 0.36, headCenter.dy - 1), 2.1, eyePaint);
+    canvas.drawCircle(
+        Offset(cx - headR * 0.36, headCenter.dy - 1), 2.1, eyePaint);
+    canvas.drawCircle(
+        Offset(cx + headR * 0.36, headCenter.dy - 1), 2.1, eyePaint);
 
     // Mouth
     final mouthPaint = Paint()
@@ -210,10 +221,12 @@ class _BeePainter extends CustomPainter {
     final mouthPath = Path();
     if (isSad) {
       mouthPath.moveTo(cx - 5, headCenter.dy + 6);
-      mouthPath.quadraticBezierTo(cx, headCenter.dy + 2, cx + 5, headCenter.dy + 6);
+      mouthPath.quadraticBezierTo(
+          cx, headCenter.dy + 2, cx + 5, headCenter.dy + 6);
     } else {
       mouthPath.moveTo(cx - 5, headCenter.dy + 4);
-      mouthPath.quadraticBezierTo(cx, headCenter.dy + 8, cx + 5, headCenter.dy + 4);
+      mouthPath.quadraticBezierTo(
+          cx, headCenter.dy + 8, cx + 5, headCenter.dy + 4);
     }
     canvas.drawPath(mouthPath, mouthPaint);
   }
@@ -328,16 +341,12 @@ class _AuthIllustrationPainter extends CustomPainter {
       Offset(w * 0.72, h * 0.42),
       h * 0.22,
       Paint()
-        ..color = isDark
-            ? const Color(0xFF5A3F1A)
-            : const Color(0xFFF6D57A),
+        ..color = isDark ? const Color(0xFF5A3F1A) : const Color(0xFFF6D57A),
     );
 
     // Subtle hexagon outlines on left
     final hexStroke = Paint()
-      ..color = isDark
-          ? const Color(0xFF5A4528)
-          : const Color(0xFFD8B974)
+      ..color = isDark ? const Color(0xFF5A4528) : const Color(0xFFD8B974)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
     _drawHex(canvas, Offset(w * 0.14, h * 0.46), 16, hexStroke);
@@ -355,9 +364,7 @@ class _AuthIllustrationPainter extends CustomPainter {
     canvas.drawPath(
       hillPath,
       Paint()
-        ..color = isDark
-            ? const Color(0xFF42331E)
-            : const Color(0xFFE5D29F),
+        ..color = isDark ? const Color(0xFF42331E) : const Color(0xFFE5D29F),
     );
 
     // Beehive stacked tiers on the right
@@ -399,7 +406,8 @@ class _AuthIllustrationPainter extends CustomPainter {
     // Cover shadow
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(bookCenterX, bookY + 4), width: 156, height: 48),
+        Rect.fromCenter(
+            center: Offset(bookCenterX, bookY + 4), width: 156, height: 48),
         const Radius.circular(6),
       ),
       Paint()..color = const Color(0xFF6B4226),
@@ -407,14 +415,16 @@ class _AuthIllustrationPainter extends CustomPainter {
     // Left page
     final leftPage = Path()
       ..moveTo(bookCenterX, bookY - 22)
-      ..quadraticBezierTo(bookCenterX - 38, bookY - 30, bookCenterX - 72, bookY - 24)
+      ..quadraticBezierTo(
+          bookCenterX - 38, bookY - 30, bookCenterX - 72, bookY - 24)
       ..lineTo(bookCenterX - 74, bookY + 14)
       ..quadraticBezierTo(bookCenterX - 38, bookY + 6, bookCenterX, bookY + 18)
       ..close();
     // Right page
     final rightPage = Path()
       ..moveTo(bookCenterX, bookY - 22)
-      ..quadraticBezierTo(bookCenterX + 38, bookY - 30, bookCenterX + 72, bookY - 24)
+      ..quadraticBezierTo(
+          bookCenterX + 38, bookY - 30, bookCenterX + 72, bookY - 24)
       ..lineTo(bookCenterX + 74, bookY + 14)
       ..quadraticBezierTo(bookCenterX + 38, bookY + 6, bookCenterX, bookY + 18)
       ..close();
@@ -450,7 +460,8 @@ class _AuthIllustrationPainter extends CustomPainter {
   }
 
   void _drawMiniBee(Canvas canvas, Offset c) {
-    canvas.drawCircle(Offset(c.dx - 2, c.dy - 5), 4, Paint()..color = Colors.white.withAlpha(200));
+    canvas.drawCircle(Offset(c.dx - 2, c.dy - 5), 4,
+        Paint()..color = Colors.white.withAlpha(200));
     canvas.drawOval(
       Rect.fromCenter(center: c, width: 14, height: 9),
       Paint()..color = AppColors.honey,
@@ -458,12 +469,16 @@ class _AuthIllustrationPainter extends CustomPainter {
     canvas.drawLine(
       Offset(c.dx - 2, c.dy - 4),
       Offset(c.dx - 2, c.dy + 4),
-      Paint()..color = AppColors.espresso..strokeWidth = 2,
+      Paint()
+        ..color = AppColors.espresso
+        ..strokeWidth = 2,
     );
     canvas.drawLine(
       Offset(c.dx + 2, c.dy - 4),
       Offset(c.dx + 2, c.dy + 4),
-      Paint()..color = AppColors.espresso..strokeWidth = 2,
+      Paint()
+        ..color = AppColors.espresso
+        ..strokeWidth = 2,
     );
   }
 
@@ -536,7 +551,8 @@ class StoreAwningCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: context.isDark ? const Color(0xFF2B2115) : const Color(0xFFFFFBF1),
+        color:
+            context.isDark ? const Color(0xFF2B2115) : const Color(0xFFFFFBF1),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: context.borderColor),
       ),
@@ -591,7 +607,10 @@ class StoreAwningCard extends StatelessWidget {
                         children: [
                           Text(
                             'PRE-LOVED BOOKS',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
                                   color: AppColors.honeyDark,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -599,7 +618,10 @@ class StoreAwningCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             shopName,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
                                   fontFamily: 'Georgia',
                                 ),
                           ),

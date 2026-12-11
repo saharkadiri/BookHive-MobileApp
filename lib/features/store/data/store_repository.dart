@@ -15,10 +15,18 @@ class StoreRepository {
   Future<List<StoreListingModel>> fetchListings() async {
     await _db.init();
     try {
-      final rows = await _supabase
+      final fetchedRows = await _supabase
           .from('marketplace_listings')
           .select()
           .order('created_at', ascending: false);
+      final rowsById = <String, Map<String, dynamic>>{};
+      for (final row in fetchedRows) {
+        rowsById.putIfAbsent(
+          row['id'] as String,
+          () => Map<String, dynamic>.from(row),
+        );
+      }
+      final rows = rowsById.values.toList();
       if (rows.isEmpty) {
         _db.listings.clear();
         await _db.persistAll();
@@ -34,18 +42,33 @@ class StoreRepository {
           .from('public_profiles')
           .select('id, username, full_name, city')
           .inFilter('id', sellerIds);
+      final contacts = await _supabase
+          .from('marketplace_seller_contacts')
+          .select('listing_id, phone')
+          .inFilter('listing_id', rows.map((row) => row['id']).toList());
       final booksById = {
         for (final book in books) book['id'] as String: book,
       };
       final profilesById = {
         for (final profile in profiles) profile['id'] as String: profile,
       };
+      final phonesByListingId = {
+        for (final contact in contacts)
+          contact['listing_id'] as String: contact['phone'] as String,
+      };
       final listings = <StoreListingModel>[];
       for (final row in rows) {
         final book = booksById[row['book_id']];
         final profile = profilesById[row['seller_id']];
         if (book == null || profile == null) continue;
-        listings.add(_listingFromRows(row, book, profile));
+        listings.add(
+          _listingFromRows(
+            row,
+            book,
+            profile,
+            sellerPhone: phonesByListingId[row['id']] ?? '',
+          ),
+        );
       }
       _db.listings
         ..clear()
@@ -66,8 +89,17 @@ class StoreRepository {
     if (userId == null) {
       return const ReturnResult.error('Sign in to publish a listing.');
     }
-    final payload = _listingPayload(listing, userId);
     try {
+      if (listing.sellerPhone.trim().isNotEmpty) {
+        await _supabase
+            .from('profiles')
+            .update({'phone': listing.sellerPhone.trim()})
+            .eq('id', userId)
+            .select('id')
+            .single();
+      }
+      final bookId = await _resolveBookId(listing, userId);
+      final payload = _listingPayload(listing, userId, bookId);
       final row = await _supabase
           .from('marketplace_listings')
           .insert(payload)
@@ -92,18 +124,7 @@ class StoreRepository {
     } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      if (error is AuthException) return ReturnResult.error(error.message);
-      if (error is! ClientException && error is! TimeoutException) rethrow;
-      _db.listings.insert(0, listing);
-      await _db.enqueueMutation(
-        type: 'listing_insert',
-        payload: {...payload, 'local_listing_id': listing.id},
-      );
-      await _db.persistAll();
-      return ReturnResult.ok(
-        message: 'Listing saved on this device. Sync will retry: $error',
-        data: listing,
-      );
+      return ReturnResult.error(error.toString());
     }
   }
 
@@ -114,34 +135,30 @@ class StoreRepository {
     if (userId == null) {
       return const ReturnResult.error('Sign in to edit your listing.');
     }
-    final payload = _listingPayload(listing, userId)
-      ..remove('seller_id')
-      ..['id'] = listing.id;
     try {
-      await _supabase.from('marketplace_listings').update({
-        'description': payload['description'],
-        'condition': payload['condition'],
-        'book_format': payload['book_format'],
-        'language': payload['language'],
-        'listing_type': payload['listing_type'],
-        'price_da': payload['price_da'],
-        'exchange_note': payload['exchange_note'],
-        'status': payload['status'],
-      }).eq('id', listing.id);
+      final payload = _listingPayload(listing, userId, listing.bookId);
+      await _supabase
+          .from('marketplace_listings')
+          .update({
+            'description': payload['description'],
+            'condition': payload['condition'],
+            'book_format': payload['book_format'],
+            'language': payload['language'],
+            'listing_type': payload['listing_type'],
+            'price_da': payload['price_da'],
+            'exchange_note': payload['exchange_note'],
+            'status': payload['status'],
+          })
+          .eq('id', listing.id)
+          .eq('seller_id', userId)
+          .select('id')
+          .single();
       await _saveListing(listing);
       return ReturnResult.ok(message: 'Listing changes saved!', data: listing);
     } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      if (error is AuthException) return ReturnResult.error(error.message);
-      if (error is! ClientException && error is! TimeoutException) rethrow;
-      await _db.enqueueMutation(type: 'listing_update', payload: payload);
-      await _saveListing(listing);
-      return ReturnResult.ok(
-        message:
-            'Listing changes saved on this device. Sync will retry: $error',
-        data: listing,
-      );
+      return ReturnResult.error(error.toString());
     }
   }
 
@@ -155,34 +172,62 @@ class StoreRepository {
           .from('marketplace_listings')
           .delete()
           .eq('id', listingId)
-          .eq('seller_id', userId);
+          .eq('seller_id', userId)
+          .select('id')
+          .single();
       _db.listings.removeWhere((listing) => listing.id == listingId);
       await _db.persistAll();
       return const ReturnResult.ok(message: 'Listing removed.');
     } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      if (error is AuthException) return ReturnResult.error(error.message);
-      if (error is! ClientException && error is! TimeoutException) rethrow;
-      await _db.enqueueMutation(
-        type: 'listing_delete',
-        payload: {'id': listingId, 'seller_id': userId},
-      );
-      _db.listings.removeWhere((listing) => listing.id == listingId);
-      await _db.persistAll();
-      return ReturnResult.ok(
-        message:
-            'Listing removal saved on this device. Sync will retry: $error',
-      );
+      return ReturnResult.error(error.toString());
     }
+  }
+
+  Future<String> _resolveBookId(
+    StoreListingModel listing,
+    String sellerId,
+  ) async {
+    if (listing.bookId != 'custom' && listing.bookId.isNotEmpty) {
+      final existing = await _supabase
+          .from('books')
+          .select('id')
+          .eq('id', listing.bookId)
+          .maybeSingle();
+      if (existing == null) {
+        throw StateError('The selected book is no longer available.');
+      }
+      return existing['id'] as String;
+    }
+
+    final inserted = await _supabase
+        .from('books')
+        .insert({
+          'title': listing.title.trim(),
+          'author': listing.author.trim(),
+          'description': '',
+          'genre': listing.genre,
+          'language': listing.language,
+          'tags': <String>[],
+          'submitted_by': sellerId,
+          'moderation_status': 'pending',
+          'cover_start_color': _databaseColor(listing.coverStartColor),
+          'cover_end_color': _databaseColor(listing.coverEndColor),
+          'cover_text_color': _databaseColor(listing.coverTextColor),
+        })
+        .select('id')
+        .single();
+    return inserted['id'] as String;
   }
 
   Map<String, dynamic> _listingPayload(
     StoreListingModel listing,
     String sellerId,
+    String bookId,
   ) {
     return {
-      'book_id': listing.bookId,
+      'book_id': bookId,
       'seller_id': sellerId,
       'description': listing.description.trim(),
       'condition': listing.condition,
@@ -207,14 +252,22 @@ class StoreRepository {
         .eq('id', row['seller_id'])
         .maybeSingle();
     if (book == null || profile == null) return null;
-    return _listingFromRows(row, book, profile);
+    final contact = await _supabase
+        .from('marketplace_seller_contacts')
+        .select('phone')
+        .eq('listing_id', row['id'])
+        .maybeSingle();
+    return _listingFromRows(
+      row,
+      book,
+      profile,
+      sellerPhone: contact?['phone'] as String? ?? '',
+    );
   }
 
-  StoreListingModel _listingFromRows(
-    Map<String, dynamic> row,
-    Map<String, dynamic> book,
-    Map<String, dynamic> seller,
-  ) {
+  StoreListingModel _listingFromRows(Map<String, dynamic> row,
+      Map<String, dynamic> book, Map<String, dynamic> seller,
+      {String sellerPhone = ''}) {
     return StoreListingModel(
       id: row['id'] as String,
       bookId: row['book_id'] as String,
@@ -239,7 +292,7 @@ class StoreRepository {
       sellerName: seller['full_name'] as String? ?? '',
       sellerUsername: seller['username'] as String? ?? '',
       sellerCity: seller['city'] as String? ?? '',
-      sellerPhone: '',
+      sellerPhone: sellerPhone,
       coverStartColor: Color(
         ((book['cover_start_color'] as num?)?.toInt() ?? 0xFFD9958F) &
             0xFFFFFFFF,
@@ -260,6 +313,11 @@ class StoreRepository {
       ListingStatus.reserved => 'withdrawn',
       ListingStatus.sold => 'sold',
     };
+  }
+
+  int _databaseColor(Color color) {
+    final value = color.toARGB32();
+    return value > 0x7FFFFFFF ? value - 0x100000000 : value;
   }
 
   Future<void> _saveListing(StoreListingModel listing) async {

@@ -1,6 +1,8 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/bloc/async_status.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -79,23 +81,90 @@ class ProfileScreen extends StatelessWidget {
               label: l10n.saveProfile,
               borderRadius: 12,
               onPressedAsync: () async {
-                context.read<AuthBloc>().add(
-                      AuthProfileUpdated(
-                        user.copyWith(
-                          fullName: nameCtrl.text.trim(),
-                          bio: bioCtrl.text.trim(),
-                          phone: phoneCtrl.text.trim(),
-                        ),
-                      ),
-                    );
-                Navigator.of(ctx).pop();
-                MySnackBar.showSuccess(context, 'Profile updated.');
+                final authBloc = context.read<AuthBloc>();
+                final previousResult = authBloc.state.lastResult;
+                authBloc.add(
+                  AuthProfileUpdated(
+                    user.copyWith(
+                      fullName: nameCtrl.text.trim(),
+                      bio: bioCtrl.text.trim(),
+                      phone: phoneCtrl.text.trim(),
+                    ),
+                  ),
+                );
+                final savedState = await authBloc.stream.firstWhere(
+                  (state) =>
+                      !state.status.isLoading &&
+                      !identical(state.lastResult, previousResult),
+                );
+                if (!ctx.mounted || !context.mounted) return;
+                if (savedState.lastResult?.success == true) {
+                  Navigator.of(ctx).pop();
+                  MySnackBar.showSuccess(context, 'Profile updated.');
+                } else {
+                  MySnackBar.showError(
+                    context,
+                    savedState.lastResult?.message ?? 'Profile update failed.',
+                  );
+                }
               },
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _pickProfileImage(BuildContext context) async {
+    try {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        imageQuality: 85,
+      );
+      if (image == null || !context.mounted) return;
+
+      final extension = image.name.split('.').last.toLowerCase();
+      final contentType = switch (extension) {
+        'jpg' || 'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => null,
+      };
+      if (contentType == null) {
+        MySnackBar.showError(
+          context,
+          'Choose a JPG, PNG, or WebP image.',
+        );
+        return;
+      }
+
+      final authBloc = context.read<AuthBloc>();
+      final previousResult = authBloc.state.lastResult;
+      authBloc.add(
+        AuthAvatarUploadRequested(
+          bytes: await image.readAsBytes(),
+          extension: extension == 'jpeg' ? 'jpg' : extension,
+          contentType: contentType,
+        ),
+      );
+      final savedState = await authBloc.stream.firstWhere(
+        (state) =>
+            !state.status.isLoading &&
+            !identical(state.lastResult, previousResult),
+      );
+      if (!context.mounted) return;
+      if (savedState.lastResult?.success == true) {
+        MySnackBar.showSuccess(context, 'Profile image uploaded.');
+      } else {
+        MySnackBar.showError(
+          context,
+          savedState.lastResult?.message ?? 'Profile image upload failed.',
+        );
+      }
+    } on Exception catch (error) {
+      if (context.mounted) MySnackBar.showError(context, error.toString());
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
@@ -147,11 +216,20 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     GestureDetector(
-                      onTap: () => _openEditProfileDialog(context),
+                      onTap: () => _pickProfileImage(context),
                       child: ReaderCircleAvatar(
                         initials: user?.initials ?? 'BH',
                         radius: 42,
                         showEditBadge: true,
+                        badgeIcon: Icons.add_a_photo_outlined,
+                        imageUrl: user?.avatarUrl,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _pickProfileImage(context),
+                      icon: const Icon(Icons.add_a_photo_outlined, size: 17),
+                      label: Text(
+                        user?.avatarUrl == null ? 'Add Image' : 'Change Image',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -163,11 +241,6 @@ class ProfileScreen extends StatelessWidget {
                               ),
                     ),
                     const SizedBox(height: 2),
-                    if (user?.username.isNotEmpty == true)
-                      Text(
-                        '@${user!.username}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
                     const SizedBox(height: 6),
                     if (user?.bio.isNotEmpty == true)
                       Text(

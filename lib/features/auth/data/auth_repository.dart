@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/config/app_config.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
@@ -59,7 +61,10 @@ class AuthRepository {
         email: email.trim(),
         password: password,
         emailRedirectTo: AppConfig.authRedirectUrl,
-        data: {'full_name': fullName.trim()},
+        data: {
+          'full_name': fullName.trim(),
+          'username': fullName.trim(),
+        },
       );
       final authUser = response.user;
       if (authUser == null) {
@@ -72,6 +77,7 @@ class AuthRepository {
         );
       }
       await _supabase.from('profiles').update({
+        'username': fullName.trim(),
         'phone': phone.trim().isEmpty ? null : phone.trim(),
       }).eq('id', authUser.id);
       final user = await _loadProfile(authUser);
@@ -116,18 +122,63 @@ class AuthRepository {
         return const ReturnResult.error(
             'Your session has expired. Log in again.');
       }
-      await _supabase.from('profiles').update({
-        'full_name': updated.fullName.trim(),
-        'username': updated.username.trim(),
-        'phone': updated.phone.trim().isEmpty ? null : updated.phone.trim(),
-        'bio': updated.bio.trim(),
-        'city': updated.city.trim(),
-      }).eq('id', updated.id);
+      await _supabase
+          .from('profiles')
+          .update({
+            'full_name': updated.fullName.trim(),
+            'username': updated.fullName.trim(),
+            'phone': updated.phone.trim().isEmpty ? null : updated.phone.trim(),
+            'bio': updated.bio.trim(),
+            'city': updated.city.trim(),
+          })
+          .eq('id', updated.id)
+          .select('id')
+          .single();
       final saved = await _loadProfile(authUser);
       return ReturnResult.ok(message: 'Profile updated.', data: saved);
     } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
     } on AuthException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      return ReturnResult.error(error.toString());
+    }
+  }
+
+  Future<ReturnResult<UserModel>> uploadAvatar({
+    required Uint8List bytes,
+    required String extension,
+    required String contentType,
+  }) async {
+    final authUser = _supabase.auth.currentUser;
+    if (authUser == null) {
+      return const ReturnResult.error('Sign in to add a profile image.');
+    }
+
+    final path = '${authUser.id}/avatar.$extension';
+    try {
+      await _supabase.storage.from('profile-avatars').uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(
+              contentType: contentType,
+              upsert: true,
+            ),
+          );
+      final publicUrl =
+          _supabase.storage.from('profile-avatars').getPublicUrl(path);
+      final avatarUrl = '$publicUrl?t=${DateTime.now().millisecondsSinceEpoch}';
+      await _supabase
+          .from('profiles')
+          .update({'avatar_url': avatarUrl})
+          .eq('id', authUser.id)
+          .select('id')
+          .single();
+      final saved = await _loadProfile(authUser);
+      return ReturnResult.ok(message: 'Profile image uploaded.', data: saved);
+    } on StorageException catch (error) {
+      return ReturnResult.error(error.message);
+    } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
     } on Exception catch (error) {
       return ReturnResult.error(error.toString());
@@ -156,14 +207,25 @@ class AuthRepository {
         'Your profile is still being created. Please try again.',
       );
     }
+    final fullName = profile['full_name'] as String? ?? '';
+    final username = profile['username'] as String? ?? '';
+    if (username != fullName) {
+      await _supabase
+          .from('profiles')
+          .update({'username': fullName})
+          .eq('id', authUser.id)
+          .select('id')
+          .single();
+    }
     return UserModel(
       id: authUser.id,
-      fullName: profile['full_name'] as String? ?? '',
-      username: profile['username'] as String? ?? '',
+      fullName: fullName,
+      username: fullName,
       email: authUser.email ?? '',
       phone: profile['phone'] as String? ?? '',
       bio: profile['bio'] as String? ?? '',
       city: profile['city'] as String? ?? '',
+      avatarUrl: profile['avatar_url'] as String?,
       memberSinceYear:
           DateTime.tryParse(profile['created_at'] as String? ?? '')?.year ?? 0,
     );

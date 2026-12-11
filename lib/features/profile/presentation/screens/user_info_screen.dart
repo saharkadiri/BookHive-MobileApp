@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -21,7 +22,11 @@ class UserInfoScreen extends StatelessWidget {
   final String userId;
   const UserInfoScreen({super.key, required this.userId});
 
-  void _showContactSheet(BuildContext context, UserModel reader) {
+  void _showContactSheet(
+    BuildContext context,
+    UserModel reader,
+    String phone,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -49,7 +54,7 @@ class UserInfoScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        reader.phone,
+                        phone,
                         style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -63,10 +68,11 @@ class UserInfoScreen extends StatelessWidget {
                 label: 'Copy phone number',
                 leadingIcon: Icons.copy_rounded,
                 borderRadius: 12,
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: reader.phone));
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: phone));
+                  if (!context.mounted || !ctx.mounted) return;
                   Navigator.of(ctx).pop();
-                  MySnackBar.showSuccess(context, 'Copied ${reader.phone}');
+                  MySnackBar.showSuccess(context, 'Copied $phone');
                 },
               ),
             ],
@@ -84,6 +90,17 @@ class UserInfoScreen extends StatelessWidget {
     final listings = context.select(
       (StoreBloc b) => b.state.listingsForUser(userId),
     );
+    final activeListings = listings
+        .where((listing) => listing.status == ListingStatus.available)
+        .toList();
+    final contactListings = activeListings
+        .where(
+          (listing) =>
+              listing.isForSale && listing.sellerPhone.trim().isNotEmpty,
+        )
+        .toList();
+    final contactListing =
+        contactListings.isEmpty ? null : contactListings.first;
 
     if (reader == null) {
       return const Scaffold(
@@ -159,12 +176,17 @@ class UserInfoScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                HiveButton(
-                  label: 'Contact seller',
-                  borderRadius: 12,
-                  height: 46,
-                  onPressed: () => _showContactSheet(context, reader),
-                ),
+                if (contactListing != null)
+                  HiveButton(
+                    label: 'Contact seller',
+                    borderRadius: 12,
+                    height: 46,
+                    onPressed: () => _showContactSheet(
+                      context,
+                      reader,
+                      contactListing.sellerPhone,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -204,12 +226,12 @@ class UserInfoScreen extends StatelessWidget {
           ),
 
           // Active books
-          if (listings.isNotEmpty) ...[
+          if (activeListings.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text('Books from ${reader.firstName}',
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            ...listings.map(
+            ...activeListings.map(
               (l) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: StoreListingCard(
@@ -251,9 +273,8 @@ class UserInfoScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(fb.reviewerName,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall),
+                                    style:
+                                        Theme.of(context).textTheme.titleSmall),
                                 Text('${fb.city} · ${fb.timeAgo}',
                                     style:
                                         Theme.of(context).textTheme.bodySmall),

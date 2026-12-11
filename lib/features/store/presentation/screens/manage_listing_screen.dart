@@ -51,7 +51,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (_listing == null || !(_formKey.currentState?.validate() ?? false)) {
       return;
     }
@@ -63,9 +63,22 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
           : _listing!.priceDa,
       exchangeNote: _listing!.isForExchange ? _priceCtrl.text.trim() : null,
     );
-    context.read<StoreBloc>().add(StoreListingUpdated(updated));
-    MySnackBar.showSuccess(context, 'Listing changes saved!');
-    context.pop();
+    final storeBloc = context.read<StoreBloc>();
+    final previousResult = storeBloc.state.lastResult;
+    storeBloc.add(StoreListingUpdated(updated));
+    final resultState = await storeBloc.stream.firstWhere(
+      (state) => !identical(state.lastResult, previousResult),
+    );
+    if (!mounted) return;
+    if (resultState.lastResult?.success == true) {
+      MySnackBar.showSuccess(context, resultState.lastResult!.message);
+      context.pop();
+    } else {
+      MySnackBar.showError(
+        context,
+        resultState.lastResult?.message ?? 'Could not save listing changes.',
+      );
+    }
   }
 
   Future<void> _confirmRemove() async {
@@ -79,9 +92,22 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
       confirmLabel: 'Remove listing',
     );
     if (confirmed && mounted) {
-      context.read<StoreBloc>().add(StoreListingRemoved(_listing!.id));
-      MySnackBar.showSuccess(context, 'Listing removed.');
-      context.pop();
+      final storeBloc = context.read<StoreBloc>();
+      final previousResult = storeBloc.state.lastResult;
+      storeBloc.add(StoreListingRemoved(_listing!.id));
+      final resultState = await storeBloc.stream.firstWhere(
+        (state) => !identical(state.lastResult, previousResult),
+      );
+      if (!mounted) return;
+      if (resultState.lastResult?.success == true) {
+        MySnackBar.showSuccess(context, resultState.lastResult!.message);
+        context.pop();
+      } else {
+        MySnackBar.showError(
+          context,
+          resultState.lastResult?.message ?? 'Could not remove listing.',
+        );
+      }
     }
   }
 
