@@ -84,11 +84,17 @@ class LibraryBookCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded,
-                          size: 14, color: AppColors.star),
-                      const SizedBox(width: 3),
+                      if (entry.personalRating != null) ...[
+                        const Icon(Icons.star_rounded,
+                            size: 14, color: AppColors.star),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${entry.personalRating}/5 · ',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                       Text(
-                        '${entry.personalRating ?? 5}/5 · ${entry.notes.length} ${entry.notes.length == 1 ? 'note' : 'notes'}',
+                        '${entry.notes.length} ${entry.notes.length == 1 ? 'note' : 'notes'}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

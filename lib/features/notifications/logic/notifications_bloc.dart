@@ -26,13 +26,6 @@ final class NotificationsAllMarkedRead extends NotificationsEvent {
   const NotificationsAllMarkedRead();
 }
 
-final class NotificationTestPushRequested extends NotificationsEvent {
-  final String userId;
-  const NotificationTestPushRequested({this.userId = 'u_lina'});
-  @override
-  List<Object?> get props => [userId];
-}
-
 class NotificationsState extends Equatable {
   final AsyncStatus status;
   final List<NotificationModel> items;
@@ -69,15 +62,13 @@ class NotificationsState extends Equatable {
   List<Object?> get props => [status, items, errorMessage, lastResult];
 }
 
-class NotificationsBloc
-    extends Bloc<NotificationsEvent, NotificationsState> {
+class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
   final NotificationRepository _repository;
 
   NotificationsBloc(this._repository) : super(const NotificationsState()) {
     on<NotificationsLoadRequested>(_onLoad);
     on<NotificationMarkedRead>(_onMarkRead);
     on<NotificationsAllMarkedRead>(_onMarkAllRead);
-    on<NotificationTestPushRequested>(_onTestPush);
   }
 
   Future<void> _onLoad(
@@ -110,18 +101,5 @@ class NotificationsBloc
   ) async {
     final updated = await _repository.markAllAsRead();
     emit(state.copyWith(items: updated));
-  }
-
-  Future<void> _onTestPush(
-    NotificationTestPushRequested event,
-    Emitter<NotificationsState> emit,
-  ) async {
-    emit(state.copyWith(status: AsyncStatus.loading));
-    final res = await _repository.triggerTestPush(event.userId);
-    emit(state.copyWith(
-      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
-      items: res.data ?? state.items,
-      lastResult: res,
-    ));
   }
 }

@@ -213,13 +213,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageArabic => 'العربية';
 
   @override
-  String get syncAndPushTitle => 'Sprint 1 Backend & Push';
+  String get confirmationEmailSent =>
+      'We sent a confirmation email. Check your inbox and spam folder.';
 
   @override
-  String get syncNow => 'Sync with server';
+  String get resendConfirmationEmail => 'Resend confirmation email';
 
   @override
-  String get testPush => 'Test push notification';
+  String get noNotifications => 'No notifications yet.';
 
   @override
   String get myGoals => 'My Goals';

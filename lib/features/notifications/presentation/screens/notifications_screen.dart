@@ -12,7 +12,6 @@ import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/notifications_bloc.dart';
 
 ///Notifications
@@ -154,7 +153,6 @@ class NotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final userId = context.select((AuthBloc b) => b.state.user?.id ?? 'u_lina');
 
     return Scaffold(
       appBar: const HiveAppBar(
@@ -163,7 +161,8 @@ class NotificationsScreen extends StatelessWidget {
         isNotificationsPage: true,
       ),
       body: BlocConsumer<NotificationsBloc, NotificationsState>(
-        listenWhen: (prev, curr) => curr.lastResult != null && prev.lastResult != curr.lastResult,
+        listenWhen: (prev, curr) =>
+            curr.lastResult != null && prev.lastResult != curr.lastResult,
         listener: (context, state) {
           if (state.lastResult != null) {
             MySnackBar.showFromResult(context, state.lastResult!);
@@ -195,23 +194,6 @@ class NotificationsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  TextButton.icon(
-                    onPressed: () => context
-                        .read<NotificationsBloc>()
-                        .add(NotificationTestPushRequested(userId: userId)),
-                    icon: const Icon(
-                      Icons.notifications_active_outlined,
-                      size: 16,
-                      color: AppColors.honeyDark,
-                    ),
-                    label: Text(
-                      l10n.testPush,
-                      style: const TextStyle(
-                        color: AppColors.honeyDark,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
                 ],
               ),
               if (state.unreadCount > 0)
@@ -231,27 +213,52 @@ class NotificationsScreen extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 12),
-              if (today.isNotEmpty) ...[
-                Text(l10n.todayLabel, style: Theme.of(context).textTheme.labelSmall),
-                const SizedBox(height: 10),
-                ...today.map(
-                  (n) => _NotificationTile(
-                    item: n,
-                    onTap: () => _handleNotificationTap(context, n),
+              if (state.items.isEmpty)
+                HiveCard(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.notifications_none_rounded,
+                        color: context.textSecondary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.noNotifications,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 18),
-              ],
-              if (yesterday.isNotEmpty) ...[
-                Text(l10n.yesterdayLabel,
-                    style: Theme.of(context).textTheme.labelSmall),
-                const SizedBox(height: 10),
-                ...yesterday.map(
-                  (n) => _NotificationTile(
-                    item: n,
-                    onTap: () => _handleNotificationTap(context, n),
+                )
+              else ...[
+                if (today.isNotEmpty) ...[
+                  Text(
+                    l10n.todayLabel,
+                    style: Theme.of(context).textTheme.labelSmall,
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  ...today.map(
+                    (n) => _NotificationTile(
+                      item: n,
+                      onTap: () => _handleNotificationTap(context, n),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ],
+                if (yesterday.isNotEmpty) ...[
+                  Text(
+                    l10n.yesterdayLabel,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  const SizedBox(height: 10),
+                  ...yesterday.map(
+                    (n) => _NotificationTile(
+                      item: n,
+                      onTap: () => _handleNotificationTap(context, n),
+                    ),
+                  ),
+                ],
               ],
             ],
           );
@@ -305,7 +312,8 @@ class _NotificationTile extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.honey,
                           shape: BoxShape.circle,
-                          border: Border.all(color: context.bgColor, width: 1.5),
+                          border:
+                              Border.all(color: context.bgColor, width: 1.5),
                         ),
                       ),
                     ),

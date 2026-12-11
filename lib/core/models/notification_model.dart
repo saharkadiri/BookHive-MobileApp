@@ -72,14 +72,13 @@ class NotificationModel extends Equatable {
   }
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
-    final rawType = json['type'] as String? ?? 'listingSaved';
+    final rawType = json['type'] as String;
     return NotificationModel(
       id: json['id'] as String,
       type: NotificationType.values.firstWhere(
         (t) => t.name == rawType,
-        orElse: () => NotificationType.listingSaved,
       ),
-      groupLabel: json['groupLabel'] as String? ?? 'TODAY',
+      groupLabel: json['groupLabel'] as String? ?? '',
       actorInitials: json['actorInitials'] as String? ?? 'BH',
       actorName: json['actorName'] as String? ?? '',
       bodyPrefix: json['bodyPrefix'] as String? ?? '',

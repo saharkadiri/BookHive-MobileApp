@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "151077244035",
+    "project_id": "bookhive-9333c",
+    "storage_bucket": "bookhive-9333c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:151077244035:android:ac785bc478ad4cff135fb6",
+        "android_client_info": {
+          "package_name": "com.example.bookhive_mvp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzOqjnu9Wi4od0LagDzF10gm0-Jzq6fT8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

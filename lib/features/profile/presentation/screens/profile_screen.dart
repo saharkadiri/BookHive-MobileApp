@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/bloc/async_status.dart';
-import '../../../../core/bloc/sync_cubit.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -22,9 +20,7 @@ import '../../../auth/logic/auth_bloc.dart';
 import '../../../community/logic/community_bloc.dart';
 import '../../../community/presentation/widgets/comments_bottom_sheet.dart';
 import '../../../community/presentation/widgets/post_action_helpers.dart';
-import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
-import '../../../notifications/logic/notifications_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
 
 /// Profile
@@ -153,73 +149,70 @@ class ProfileScreen extends StatelessWidget {
                     GestureDetector(
                       onTap: () => _openEditProfileDialog(context),
                       child: ReaderCircleAvatar(
-                        initials: user?.initials ?? 'LN',
+                        initials: user?.initials ?? 'BH',
                         radius: 42,
                         showEditBadge: true,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      user?.fullName ?? 'Lina Noui',
+                      user?.fullName ?? '',
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 fontFamily: 'Georgia',
                               ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      '@${user?.username ?? 'linareads'}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    if (user?.username.isNotEmpty == true)
+                      Text(
+                        '@${user!.username}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     const SizedBox(height: 6),
-                    Text(
-                      '"${user?.bio ?? 'Finding magic between the pages.'}"',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontStyle: FontStyle.italic,
-                            fontFamily: 'Georgia',
-                          ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      alignment: WrapAlignment.center,
-                      children: (user?.favoriteGenres ??
-                              const [
-                                'Literary Fiction',
-                                'Fantasy',
-                                'Historical'
-                              ])
-                          .asMap()
-                          .entries
-                          .map((entry) {
-                        final isFirst = entry.key == 0;
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isFirst
-                                ? AppColors.honeySoft
-                                : context.cardColor,
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: context.borderColor),
-                          ),
-                          child: Text(
-                            entry.value,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isFirst
-                                  ? AppColors.espresso
-                                  : context.textPrimary,
+                    if (user?.bio.isNotEmpty == true)
+                      Text(
+                        user!.bio,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontStyle: FontStyle.italic,
+                              fontFamily: 'Georgia',
                             ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                      ),
+                    if (user?.favoriteGenres.isNotEmpty == true) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.center,
+                        children:
+                            user!.favoriteGenres.asMap().entries.map((entry) {
+                          final isFirst = entry.key == 0;
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isFirst
+                                  ? AppColors.honeySoft
+                                  : context.cardColor,
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(color: context.borderColor),
+                            ),
+                            child: Text(
+                              entry.value,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: isFirst
+                                    ? AppColors.espresso
+                                    : context.textPrimary,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     HiveButton(
                       label: l10n.editProfile,
@@ -259,16 +252,12 @@ class ProfileScreen extends StatelessWidget {
                 Expanded(
                   child: _QuickNavTile(
                     title: l10n.myGoals,
-                    metric:
-                        '${libState.finished.length} / ${user?.yearlyGoalTarget ?? 24}',
-                    subtitle: 'books this year',
-                    footer: '1 / 3 this month',
-                    onTap: () {
-                      MySnackBar.showInfo(
-                        context,
-                        'Detailed Reading Goals screen is scheduled post-MVP.',
-                      );
-                    },
+                    metric: user != null && user.yearlyGoalTarget > 0
+                        ? '${libState.finished.length} / ${user.yearlyGoalTarget}'
+                        : '${libState.finished.length}',
+                    subtitle: 'books finished',
+                    footer: '${libState.reading.length} currently reading',
+                    onTap: () => context.push(AppRoutes.myLibrary),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -288,8 +277,9 @@ class ProfileScreen extends StatelessWidget {
                     title: l10n.myShop,
                     metric: '${myListings.length}',
                     subtitle: 'active listings',
-                    footer:
-                        '${user?.sellerRating ?? 4.9} ★ · ${user?.sellerReviewCount ?? 28} rev',
+                    footer: (user?.sellerReviewCount ?? 0) > 0
+                        ? '${user!.sellerRating} ★ · ${user.sellerReviewCount} rev'
+                        : 'No seller reviews yet',
                     onTap: () => context.push(AppRoutes.myStore),
                   ),
                 ),
@@ -343,108 +333,6 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Sprint 1 Server Sync & Push Notification Demo Controls
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: BlocConsumer<SyncCubit, SyncState>(
-              listenWhen: (p, c) =>
-                  c.lastResult != null && p.lastResult != c.lastResult,
-              listener: (context, syncState) {
-                if (syncState.lastResult != null) {
-                  MySnackBar.showFromResult(context, syncState.lastResult!);
-                  if (syncState.lastResult!.success) {
-                    context
-                        .read<BookCatalogBloc>()
-                        .add(const BooksLoadRequested());
-                    context
-                        .read<LibraryBloc>()
-                        .add(const LibraryLoadRequested());
-                    context.read<StoreBloc>().add(const StoreLoadRequested());
-                    context
-                        .read<CommunityBloc>()
-                        .add(const CommunityLoadRequested());
-                    context
-                        .read<NotificationsBloc>()
-                        .add(const NotificationsLoadRequested());
-                  }
-                }
-              },
-              builder: (context, syncState) {
-                return HiveCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.syncAndPushTitle,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: syncState.isOnline
-                                  ? Colors.green.withAlpha(30)
-                                  : AppColors.honeySoft,
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Text(
-                              syncState.isOnline ? 'Online' : 'Offline-first',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: syncState.isOnline
-                                    ? Colors.green.shade800
-                                    : AppColors.espresso,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      MyProgressButton(
-                        label: l10n.syncNow,
-                        leadingIcon: Icons.sync_rounded,
-                        variant: HiveButtonVariant.outlined,
-                        height: 44,
-                        borderRadius: 12,
-                        isLoading: syncState.status.isLoading,
-                        onPressed: () =>
-                            context.read<SyncCubit>().syncNow(),
-                      ),
-                      const SizedBox(height: 8),
-                      BlocBuilder<NotificationsBloc, NotificationsState>(
-                        builder: (context, notifState) => MyProgressButton(
-                          label: l10n.testPush,
-                          leadingIcon: Icons.notifications_active_outlined,
-                          variant: HiveButtonVariant.primary,
-                          height: 44,
-                          borderRadius: 12,
-                          isLoading: notifState.status.isLoading,
-                          onPressed: () {
-                            context.read<NotificationsBloc>().add(
-                                  NotificationTestPushRequested(
-                                    userId: user?.id ?? 'u_lina',
-                                  ),
-                                );
-                            MySnackBar.showInfo(
-                              context,
-                              'Sending push notification...',
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
           const SizedBox(height: 20),
 
           // User's Posts section
@@ -563,14 +451,16 @@ class _QuickNavTile extends StatelessWidget {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+            style:
+                Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
           ),
           const SizedBox(height: 6),
           Text(
             footer,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
+            style:
+                Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
           ),
         ],
       ),

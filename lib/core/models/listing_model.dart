@@ -38,8 +38,8 @@ class StoreListingModel extends Equatable {
     required this.description,
     required this.genre,
     required this.condition,
-    this.format = 'Paperback',
-    this.language = 'English',
+    this.format = '',
+    this.language = '',
     required this.type,
     this.status = ListingStatus.available,
     this.priceDa,
@@ -49,8 +49,8 @@ class StoreListingModel extends Equatable {
     required this.sellerUsername,
     required this.sellerCity,
     required this.sellerPhone,
-    this.sellerRating = 4.9,
-    this.sellerReviewCount = 28,
+    this.sellerRating = 0,
+    this.sellerReviewCount = 0,
     required this.coverStartColor,
     required this.coverEndColor,
     this.coverTextColor = Colors.white,
@@ -113,38 +113,39 @@ class StoreListingModel extends Equatable {
   }
 
   factory StoreListingModel.fromJson(Map<String, dynamic> json) {
-    final rawType = json['type'] as String? ?? 'sale';
-    final rawStatus = json['status'] as String? ?? 'available';
+    final rawType = json['type'] as String;
+    final rawStatus = json['status'] as String;
     return StoreListingModel(
       id: json['id'] as String,
-      bookId: json['bookId'] as String? ?? 'custom',
+      bookId: json['bookId'] as String? ?? '',
       title: json['title'] as String,
       author: json['author'] as String,
       description: json['description'] as String? ?? '',
-      genre: json['genre'] as String? ?? 'Fiction',
-      condition: json['condition'] as String? ?? 'Good',
-      format: json['format'] as String? ?? 'Paperback',
-      language: json['language'] as String? ?? 'English',
+      genre: json['genre'] as String? ?? '',
+      condition: json['condition'] as String? ?? '',
+      format: json['format'] as String? ?? '',
+      language: json['language'] as String? ?? '',
       type: ListingType.values.firstWhere(
         (t) => t.name == rawType,
-        orElse: () => ListingType.sale,
       ),
       status: ListingStatus.values.firstWhere(
         (s) => s.name == rawStatus,
-        orElse: () => ListingStatus.available,
       ),
       priceDa: (json['priceDa'] as num?)?.toInt(),
       exchangeNote: json['exchangeNote'] as String?,
       sellerId: json['sellerId'] as String? ?? '',
       sellerName: json['sellerName'] as String? ?? '',
       sellerUsername: json['sellerUsername'] as String? ?? '',
-      sellerCity: json['sellerCity'] as String? ?? 'Algiers',
+      sellerCity: json['sellerCity'] as String? ?? '',
       sellerPhone: json['sellerPhone'] as String? ?? '',
-      sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 4.9,
+      sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 0,
       sellerReviewCount: (json['sellerReviewCount'] as num?)?.toInt() ?? 0,
-      coverStartColor: Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFD9958F),
-      coverEndColor: Color((json['coverEndColor'] as num?)?.toInt() ?? 0xFFB56B65),
-      coverTextColor: Color((json['coverTextColor'] as num?)?.toInt() ?? 0xFFFFFFFF),
+      coverStartColor:
+          Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFD9958F),
+      coverEndColor:
+          Color((json['coverEndColor'] as num?)?.toInt() ?? 0xFFB56B65),
+      coverTextColor:
+          Color((json['coverTextColor'] as num?)?.toInt() ?? 0xFFFFFFFF),
     );
   }
 

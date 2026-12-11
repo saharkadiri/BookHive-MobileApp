@@ -2,29 +2,14 @@ import '../../../core/database/db_helper.dart';
 import '../../../core/models/post_model.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
-import '../../../core/services/api_client.dart';
 
-/// Repository managing community posts, likes, and comments.
 class CommunityRepository {
   final DbHelper _db;
-  final ApiClient _api;
 
-  CommunityRepository(this._db, this._api);
+  CommunityRepository(this._db);
 
   Future<List<PostModel>> fetchPosts() async {
     await _db.init();
-    try {
-      final res = await _api.getJson('/api/posts');
-      final remote = (res['posts'] as List<dynamic>)
-          .map((e) => PostModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-      if (remote.isNotEmpty) {
-        _db.posts
-          ..clear()
-          ..addAll(remote);
-        await _db.persistAll();
-      }
-    } catch (_) {}
     return List.unmodifiable(_db.posts);
   }
 
@@ -37,7 +22,7 @@ class CommunityRepository {
     bool isSpoiler = false,
   }) async {
     final post = PostModel(
-      id: 'p_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'p_${DateTime.now().microsecondsSinceEpoch}',
       authorId: author.id,
       authorName: author.fullName,
       authorInitials: author.initials,
@@ -48,50 +33,10 @@ class CommunityRepository {
       hasPhotoPlaceholder: hasPhoto,
       photoCaption: hasPhoto ? 'Reading snapshot attached' : null,
       isSpoiler: isSpoiler,
-      likesCount: 0,
     );
     _db.posts.insert(0, post);
     await _db.persistAll();
-
-    try {
-      final res = await _api.postJson('/api/posts', {
-        'id': post.id,
-        'authorId': author.id,
-        'authorName': author.fullName,
-        'authorInitials': author.initials,
-        'text': text.trim(),
-        'taggedBookId': taggedBookId,
-        'taggedBookTitle': taggedBookTitle,
-        'hasPhoto': hasPhoto,
-        'isSpoiler': isSpoiler,
-      });
-      final synced = PostModel.fromJson(res['post'] as Map<String, dynamic>);
-      final idx = _db.posts.indexWhere((p) => p.id == post.id);
-      if (idx != -1) {
-        _db.posts[idx] = synced;
-        await _db.persistAll();
-      }
-      return ReturnResult.ok(message: 'Posted to the hive!', data: synced);
-    } catch (_) {
-      await _db.enqueueMutation(
-        type: 'post_create',
-        payload: {
-          'id': post.id,
-          'authorId': author.id,
-          'authorName': author.fullName,
-          'authorInitials': author.initials,
-          'text': text.trim(),
-          'taggedBookId': taggedBookId,
-          'taggedBookTitle': taggedBookTitle,
-          'hasPhoto': hasPhoto,
-          'isSpoiler': isSpoiler,
-        },
-      );
-      return ReturnResult.ok(
-        message: 'Post saved locally!',
-        data: post,
-      );
-    }
+    return ReturnResult.ok(message: 'Post saved on this device.', data: post);
   }
 
   Future<ReturnResult<PostModel>> editPost({
@@ -102,9 +47,9 @@ class CommunityRepository {
     bool? hasPhoto,
     bool? isSpoiler,
   }) async {
-    final idx = _db.posts.indexWhere((p) => p.id == postId);
-    if (idx == -1) return const ReturnResult.error('Post not found.');
-    final old = _db.posts[idx];
+    final index = _db.posts.indexWhere((post) => post.id == postId);
+    if (index == -1) return const ReturnResult.error('Post not found.');
+    final old = _db.posts[index];
     final updated = PostModel(
       id: old.id,
       authorId: old.authorId,
@@ -123,45 +68,29 @@ class CommunityRepository {
       isLiked: old.isLiked,
       comments: old.comments,
     );
-    _db.posts[idx] = updated;
+    _db.posts[index] = updated;
     await _db.persistAll();
-
-    try {
-      await _api.putJson('/api/posts/$postId', {
-        'text': text.trim(),
-        'taggedBookId': taggedBookId,
-        'taggedBookTitle': taggedBookTitle,
-        'hasPhoto': hasPhoto ?? old.hasPhotoPlaceholder,
-        'isSpoiler': isSpoiler ?? old.isSpoiler,
-      });
-    } catch (_) {}
-
-    return ReturnResult.ok(message: 'Post updated!', data: updated);
+    return ReturnResult.ok(
+        message: 'Post updated on this device.', data: updated);
   }
 
   Future<ReturnResult<void>> deletePost(String postId) async {
-    _db.posts.removeWhere((p) => p.id == postId);
+    _db.posts.removeWhere((post) => post.id == postId);
     await _db.persistAll();
-    try {
-      await _api.deleteJson('/api/posts/$postId');
-    } catch (_) {}
-    return const ReturnResult.ok(message: 'Post deleted.');
+    return const ReturnResult.ok(message: 'Post removed from this device.');
   }
 
   Future<PostModel> toggleLike(String postId) async {
-    final idx = _db.posts.indexWhere((p) => p.id == postId);
-    if (idx == -1) throw Exception('Post not found');
-    final current = _db.posts[idx];
-    final nextLiked = !current.isLiked;
+    final index = _db.posts.indexWhere((post) => post.id == postId);
+    if (index == -1) throw StateError('Post not found.');
+    final current = _db.posts[index];
+    final liked = !current.isLiked;
     final updated = current.copyWith(
-      isLiked: nextLiked,
-      likesCount: current.likesCount + (nextLiked ? 1 : -1),
+      isLiked: liked,
+      likesCount: current.likesCount + (liked ? 1 : -1),
     );
-    _db.posts[idx] = updated;
+    _db.posts[index] = updated;
     await _db.persistAll();
-    try {
-      await _api.postJson('/api/posts/$postId/like', {});
-    } catch (_) {}
     return updated;
   }
 
@@ -170,28 +99,19 @@ class CommunityRepository {
     required UserModel author,
     required String text,
   }) async {
-    final idx = _db.posts.indexWhere((p) => p.id == postId);
-    if (idx == -1) throw Exception('Post not found');
-    final current = _db.posts[idx];
+    final index = _db.posts.indexWhere((post) => post.id == postId);
+    if (index == -1) throw StateError('Post not found.');
     final comment = PostComment(
-      id: 'pc_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'pc_${DateTime.now().microsecondsSinceEpoch}',
       authorName: author.fullName,
       authorInitials: author.initials,
       text: text.trim(),
       timeAgo: 'Just now',
     );
-    final updated = current.copyWith(
-      comments: [...current.comments, comment],
-    );
-    _db.posts[idx] = updated;
+    final post = _db.posts[index];
+    final updated = post.copyWith(comments: [...post.comments, comment]);
+    _db.posts[index] = updated;
     await _db.persistAll();
-    try {
-      await _api.postJson('/api/posts/$postId/comments', {
-        'authorName': author.fullName,
-        'authorInitials': author.initials,
-        'text': text.trim(),
-      });
-    } catch (_) {}
     return updated;
   }
 }

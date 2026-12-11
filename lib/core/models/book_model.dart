@@ -29,7 +29,7 @@ class BookReview extends Equatable {
       authorName: json['authorName'] as String? ?? '',
       authorInitials: json['authorInitials'] as String? ?? 'BH',
       city: json['city'] as String? ?? '',
-      rating: (json['rating'] as num?)?.toInt() ?? 5,
+      rating: (json['rating'] as num?)?.toInt() ?? 0,
       comment: json['comment'] as String? ?? '',
       timeAgo: json['timeAgo'] as String? ?? '',
     );
@@ -47,8 +47,7 @@ class BookReview extends Equatable {
       };
 
   @override
-  List<Object?> get props =>
-      [id, bookId, authorName, rating, comment, timeAgo];
+  List<Object?> get props => [id, bookId, authorName, rating, comment, timeAgo];
 }
 
 class BookModel extends Equatable {
@@ -80,18 +79,18 @@ class BookModel extends Equatable {
     required this.description,
     required this.genre,
     this.tags = const [],
-    this.language = 'English',
+    this.language = '',
     required this.year,
     required this.pages,
     required this.averageRating,
     required this.ratingCount,
-    this.ratingBreakdown = const {5: 52, 4: 31, 3: 12, 2: 4, 1: 1},
+    this.ratingBreakdown = const {},
     this.lowestPriceDa,
     this.badgeText,
     required this.coverStartColor,
     required this.coverEndColor,
     this.coverTextColor = Colors.white,
-    this.coverTopLabel = 'A NOVEL',
+    this.coverTopLabel = '',
     this.userRating,
     this.reviews = const [],
   });
@@ -139,24 +138,25 @@ class BookModel extends Equatable {
       title: json['title'] as String,
       author: json['author'] as String,
       description: json['description'] as String? ?? '',
-      genre: json['genre'] as String? ?? 'Fiction',
+      genre: json['genre'] as String? ?? '',
       tags: (json['tags'] as List<dynamic>? ?? [])
           .map((e) => e.toString())
           .toList(),
-      language: json['language'] as String? ?? 'English',
-      year: (json['year'] as num?)?.toInt() ?? 2023,
-      pages: (json['pages'] as num?)?.toInt() ?? 300,
-      averageRating: (json['averageRating'] as num?)?.toDouble() ?? 4.0,
+      language: json['language'] as String? ?? '',
+      year: (json['year'] as num?)?.toInt() ?? 0,
+      pages: (json['pages'] as num?)?.toInt() ?? 0,
+      averageRating: (json['averageRating'] as num?)?.toDouble() ?? 0,
       ratingCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
-      ratingBreakdown: breakdown.isEmpty
-          ? const {5: 52, 4: 31, 3: 12, 2: 4, 1: 1}
-          : breakdown,
+      ratingBreakdown: breakdown,
       lowestPriceDa: (json['lowestPriceDa'] as num?)?.toInt(),
       badgeText: json['badgeText'] as String?,
-      coverStartColor: Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFF6C619),
-      coverEndColor: Color((json['coverEndColor'] as num?)?.toInt() ?? 0xFFD69F10),
-      coverTextColor: Color((json['coverTextColor'] as num?)?.toInt() ?? 0xFFFFFFFF),
-      coverTopLabel: json['coverTopLabel'] as String? ?? 'A NOVEL',
+      coverStartColor:
+          Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFF6C619),
+      coverEndColor:
+          Color((json['coverEndColor'] as num?)?.toInt() ?? 0xFFD69F10),
+      coverTextColor:
+          Color((json['coverTextColor'] as num?)?.toInt() ?? 0xFFFFFFFF),
+      coverTopLabel: json['coverTopLabel'] as String? ?? '',
       userRating: (json['userRating'] as num?)?.toInt(),
       reviews: (json['reviews'] as List<dynamic>? ?? [])
           .map((e) => BookReview.fromJson(e as Map<String, dynamic>))

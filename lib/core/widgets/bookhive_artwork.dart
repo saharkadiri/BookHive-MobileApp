@@ -609,29 +609,30 @@ class StoreAwningCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '$listingCount ${listingCount == 1 ? 'listing' : 'listings'}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: context.textPrimary,
-                          ),
-                    ),
-                    Row(
-                      children: [
-                        const Icon(Icons.star_rounded,
-                            color: AppColors.star, size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${rating.toStringAsFixed(1)} · $reviewCount reviews',
-                          style: Theme.of(context).textTheme.bodySmall,
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    '$listingCount ${listingCount == 1 ? 'listing' : 'listings'}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: context.textPrimary,
                         ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
+                if (reviewCount > 0) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.star_rounded,
+                          color: AppColors.star, size: 16),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${rating.toStringAsFixed(1)} · $reviewCount reviews',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

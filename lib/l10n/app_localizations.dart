@@ -496,23 +496,23 @@ abstract class AppLocalizations {
   /// **'العربية'**
   String get languageArabic;
 
-  /// No description provided for @syncAndPushTitle.
+  /// No description provided for @confirmationEmailSent.
   ///
   /// In en, this message translates to:
-  /// **'Sprint 1 Backend & Push'**
-  String get syncAndPushTitle;
+  /// **'We sent a confirmation email. Check your inbox and spam folder.'**
+  String get confirmationEmailSent;
 
-  /// No description provided for @syncNow.
+  /// No description provided for @resendConfirmationEmail.
   ///
   /// In en, this message translates to:
-  /// **'Sync with server'**
-  String get syncNow;
+  /// **'Resend confirmation email'**
+  String get resendConfirmationEmail;
 
-  /// No description provided for @testPush.
+  /// No description provided for @noNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Test push notification'**
-  String get testPush;
+  /// **'No notifications yet.'**
+  String get noNotifications;
 
   /// No description provided for @myGoals.
   ///

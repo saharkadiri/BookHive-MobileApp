@@ -25,13 +25,13 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final userName =
-        context.select((AuthBloc b) => b.state.user?.firstName ?? 'Lina');
+        context.select((AuthBloc b) => b.state.user?.firstName ?? '');
     final activeRead = context.select((LibraryBloc b) =>
         b.state.reading.isNotEmpty ? b.state.reading.first : null);
     final finishedCount =
         context.select((LibraryBloc b) => b.state.finished.length);
-    final yearlyGoal = context
-        .select((AuthBloc b) => b.state.user?.yearlyGoalTarget ?? 24);
+    final yearlyGoal =
+        context.select((AuthBloc b) => b.state.user?.yearlyGoalTarget ?? 0);
 
     return Scaffold(
       appBar: const HiveAppBar(),
@@ -73,15 +73,17 @@ class HomeScreen extends StatelessWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            l10n.goodMorning(userName),
-                                            style: const TextStyle(
-                                              color: AppColors.espresso,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
+                                          if (userName.isNotEmpty) ...[
+                                            Text(
+                                              l10n.goodMorning(userName),
+                                              style: const TextStyle(
+                                                color: AppColors.espresso,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 2),
+                                            const SizedBox(height: 2),
+                                          ],
                                           Text(
                                             l10n.homeGreeting,
                                             style: const TextStyle(
@@ -94,36 +96,37 @@ class HomeScreen extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.espresso,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.auto_stories_rounded,
-                                            size: 13,
-                                            color: AppColors.honey,
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            '$finishedCount/$yearlyGoal',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w700,
+                                    if (yearlyGoal > 0)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.espresso,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.auto_stories_rounded,
+                                              size: 13,
+                                              color: AppColors.honey,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              '$finishedCount/$yearlyGoal',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 14),
@@ -262,8 +265,7 @@ class _HomeHeroHighlightCard extends StatelessWidget {
     }
 
     return InkWell(
-      onTap: () =>
-          context.push(AppRoutes.readingCompanionPath(active.book.id)),
+      onTap: () => context.push(AppRoutes.readingCompanionPath(active.book.id)),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.all(10),

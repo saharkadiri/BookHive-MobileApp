@@ -139,7 +139,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
             ],
             Row(
               children: [
-                HexAvatar(initials: user?.initials ?? 'LN', size: 40),
+                HexAvatar(initials: user?.initials ?? 'BH', size: 40),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -147,8 +147,8 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
                     children: [
                       Text(
                         _isEditing
-                            ? '${user?.fullName ?? 'Lina Noui'} · You'
-                            : (user?.fullName ?? 'Lina Noui'),
+                            ? '${user?.fullName ?? ''} · You'
+                            : (user?.fullName ?? ''),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       Text(
@@ -262,7 +262,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
                   'Keep the hive spoiler-free — readers tap to reveal.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                activeColor: AppColors.honey,
+                activeThumbColor: AppColors.honey,
                 value: _isSpoiler,
                 onChanged: (v) => setState(() => _isSpoiler = v),
               ),

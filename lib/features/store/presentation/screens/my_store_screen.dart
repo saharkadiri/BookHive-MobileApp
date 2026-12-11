@@ -32,8 +32,9 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
   Widget build(BuildContext context) {
     final user = context.watch<AuthBloc>().state.user;
     final storeState = context.watch<StoreBloc>().state;
-    final myListings =
-        user == null ? <StoreListingModel>[] : storeState.listingsForUser(user.id);
+    final myListings = user == null
+        ? <StoreListingModel>[]
+        : storeState.listingsForUser(user.id);
     final saleListings = myListings.where((l) => l.isForSale).toList();
     final exchangeListings = myListings.where((l) => l.isForExchange).toList();
 
@@ -84,10 +85,10 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
           ] else ...[
             // Awning banner card
             StoreAwningCard(
-              shopName: "${user?.firstName ?? 'My'}'s Bookshop",
+              shopName: "${user?.firstName ?? ''}'s Bookshop",
               listingCount: myListings.length,
-              rating: user?.sellerRating ?? 4.9,
-              reviewCount: user?.sellerReviewCount ?? 28,
+              rating: user?.sellerRating ?? 0,
+              reviewCount: user?.sellerReviewCount ?? 0,
             ),
             const SizedBox(height: 14),
 
@@ -95,7 +96,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             Row(
               children: [
                 ReaderCircleAvatar(
-                  initials: user?.initials ?? 'LN',
+                  initials: user?.initials ?? 'BH',
                   radius: 22,
                 ),
                 const SizedBox(width: 12),
@@ -104,13 +105,19 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${user?.fullName ?? 'Lina Noui'} · @${user?.username ?? 'linareads'}',
+                        [
+                          if (user?.fullName.isNotEmpty == true) user!.fullName,
+                          if (user?.username.isNotEmpty == true)
+                            '@${user!.username}',
+                        ].join(' · '),
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                       ),
                       Text(
-                        '${myListings.length} listings · ${user?.sellerRating ?? 4.9} seller rating',
+                        (user?.sellerReviewCount ?? 0) > 0
+                            ? '${myListings.length} listings · ${user!.sellerRating} seller rating'
+                            : '${myListings.length} listings',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -209,7 +216,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                             size: 16, color: AppColors.star),
                         const SizedBox(width: 5),
                         Text(
-                          '${user?.sellerRating ?? 4.9} · ${user?.sellerReviewCount ?? 28} reviews',
+                          '${user?.sellerRating ?? 0} · ${user?.sellerReviewCount ?? 0} reviews',
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ],

@@ -58,6 +58,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
           MySnackBar.showError(context, state.errorMessage!);
         } else if (state.isAuthenticated) {
           context.go(AppRoutes.home);
+        } else if (state.status.isSuccess &&
+            state.lastResult?.success == true) {
+          MySnackBar.showInfo(context, state.lastResult!.message);
         }
       },
       builder: (context, state) {
@@ -117,14 +120,36 @@ class _SignUpScreenState extends State<SignUpScreen> {
               hint: 'Re-enter your password',
               controller: _confirmCtrl,
               isPassword: true,
-              validator: (v) => v != _passwordCtrl.text
-                  ? 'Passwords do not match'
-                  : null,
+              validator: (v) =>
+                  v != _passwordCtrl.text ? 'Passwords do not match' : null,
             ),
           ],
-          belowFields: Text(
-            'By creating an account, you agree to our Terms of service and Privacy policy.',
-            style: Theme.of(context).textTheme.bodySmall,
+          belowFields: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (state.status.isSuccess &&
+                  state.lastResult?.success == true &&
+                  state.user == null) ...[
+                Text(
+                  l10n.confirmationEmailSent,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TextButton(
+                  onPressed: state.status.isLoading
+                      ? null
+                      : () => context.read<AuthBloc>().add(
+                            AuthResendConfirmationRequested(
+                              email: _emailCtrl.text,
+                            ),
+                          ),
+                  child: Text(l10n.resendConfirmationEmail),
+                ),
+              ] else
+                Text(
+                  'By creating an account, you agree to our Terms of service and Privacy policy.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
           ),
         );
       },

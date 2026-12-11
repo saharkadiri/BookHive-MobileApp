@@ -51,7 +51,7 @@ class YourPostsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                HexAvatar(initials: user?.initials ?? 'LN', size: 38),
+                HexAvatar(initials: user?.initials ?? 'BH', size: 38),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Container(

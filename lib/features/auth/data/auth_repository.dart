@@ -1,19 +1,17 @@
-import '../../../core/database/db_helper.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
-import '../../../core/services/api_client.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Repository handling authentication & user profile persistence
-/// (offline-first SQLite/SharedPreferences + REST API sync).
 class AuthRepository {
-  final DbHelper _db;
-  final ApiClient _api;
+  final SupabaseClient _supabase;
 
-  AuthRepository(this._db, this._api);
+  AuthRepository(this._supabase);
 
   Future<UserModel?> restoreSession() async {
-    await _db.init();
-    return _db.isLoggedIn ? _db.currentUser : null;
+    final authUser = _supabase.auth.currentUser;
+    if (authUser == null) return null;
+    return _loadProfile(authUser);
   }
 
   Future<ReturnResult<UserModel>> login({
@@ -27,26 +25,22 @@ class AuthRepository {
     }
 
     try {
-      final res = await _api.postJson('/api/auth/login', {
-        'email': email.trim(),
-        'password': password,
-      });
-      final user = UserModel.fromJson(res['user'] as Map<String, dynamic>);
-      await _db.saveSession(user);
-      return ReturnResult.ok(
-        message: res['message']?.toString() ?? 'Welcome back to BookHive!',
-        data: user,
+      final response = await _supabase.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
       );
-    } on ApiException catch (e) {
-      return ReturnResult.error(e.message);
-    } catch (_) {
-      // Offline-first fallback using local DbHelper
-      final user = _db.currentUser.copyWith(email: email.trim());
-      await _db.saveSession(user);
-      return ReturnResult.ok(
-        message: 'Signed in locally (offline mode).',
-        data: user,
-      );
+      final authUser = response.user;
+      if (authUser == null) {
+        return const ReturnResult.error('Sign in did not return a user.');
+      }
+      final user = await _loadProfile(authUser);
+      return ReturnResult.ok(message: 'Welcome back to BookHive!', data: user);
+    } on AuthException catch (error) {
+      return ReturnResult.error(error.message);
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      return ReturnResult.error(error.toString());
     }
   }
 
@@ -61,56 +55,117 @@ class AuthRepository {
     }
 
     try {
-      final res = await _api.postJson('/api/auth/signup', {
-        'fullName': fullName.trim(),
-        'email': email.trim(),
-        'phone': phone.trim(),
-        'password': password,
-      });
-      final user = UserModel.fromJson(res['user'] as Map<String, dynamic>);
-      await _db.saveSession(user);
-      return ReturnResult.ok(
-        message: res['message']?.toString() ?? 'Account created!',
-        data: user,
-      );
-    } on ApiException catch (e) {
-      return ReturnResult.error(e.message);
-    } catch (_) {
-      final handle = fullName
-          .toLowerCase()
-          .replaceAll(RegExp(r'[^a-z0-9]'), '')
-          .padRight(4, 'x');
-      final user = _db.currentUser.copyWith(
-        fullName: fullName.trim(),
-        username: handle,
+      final response = await _supabase.auth.signUp(
         email: email.trim(),
-        phone: phone.trim().isEmpty ? '+213 551 23 45 67' : phone.trim(),
+        password: password,
+        emailRedirectTo: AppConfig.authRedirectUrl,
+        data: {'full_name': fullName.trim()},
       );
-      await _db.saveSession(user);
-      return ReturnResult.ok(
-        message: 'Account created locally (offline mode).',
-        data: user,
+      final authUser = response.user;
+      if (authUser == null) {
+        return const ReturnResult.error(
+            'Account creation did not return a user.');
+      }
+      if (response.session == null) {
+        return const ReturnResult.ok(
+          message: 'Check your email to confirm your account, then log in.',
+        );
+      }
+      await _supabase.from('profiles').update({
+        'phone': phone.trim().isEmpty ? null : phone.trim(),
+      }).eq('id', authUser.id);
+      final user = await _loadProfile(authUser);
+      return ReturnResult.ok(message: 'Account created!', data: user);
+    } on AuthException catch (error) {
+      return ReturnResult.error(error.message);
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      return ReturnResult.error(error.toString());
+    }
+  }
+
+  Future<ReturnResult<UserModel>> resendSignupConfirmation({
+    required String email,
+  }) async {
+    if (!email.contains('@')) {
+      return const ReturnResult.error('Enter a valid email address.');
+    }
+
+    try {
+      await _supabase.auth.resend(
+        type: OtpType.signup,
+        email: email.trim(),
+        emailRedirectTo: AppConfig.authRedirectUrl,
       );
+      return const ReturnResult.ok(
+        message:
+            'A new confirmation email was requested. Check your inbox and spam folder.',
+      );
+    } on AuthException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      return ReturnResult.error(error.toString());
     }
   }
 
   Future<ReturnResult<UserModel>> updateProfile(UserModel updated) async {
-    await _db.saveSession(updated);
     try {
-      final res = await _api.putJson('/api/auth/profile', updated.toJson());
-      final synced = UserModel.fromJson(res['user'] as Map<String, dynamic>);
-      await _db.saveSession(synced);
-      return ReturnResult.ok(message: 'Profile updated.', data: synced);
-    } catch (_) {
-      return ReturnResult.ok(
-        message: 'Profile saved locally.',
-        data: updated,
-      );
+      final authUser = _supabase.auth.currentUser;
+      if (authUser == null || authUser.id != updated.id) {
+        return const ReturnResult.error(
+            'Your session has expired. Log in again.');
+      }
+      await _supabase.from('profiles').update({
+        'full_name': updated.fullName.trim(),
+        'username': updated.username.trim(),
+        'phone': updated.phone.trim().isEmpty ? null : updated.phone.trim(),
+        'bio': updated.bio.trim(),
+        'city': updated.city.trim(),
+      }).eq('id', updated.id);
+      final saved = await _loadProfile(authUser);
+      return ReturnResult.ok(message: 'Profile updated.', data: saved);
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on AuthException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      return ReturnResult.error(error.toString());
     }
   }
 
   Future<ReturnResult<void>> logout() async {
-    await _db.clearSession();
+    try {
+      await _supabase.auth.signOut();
+    } on AuthException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      return ReturnResult.error(error.toString());
+    }
     return const ReturnResult.ok(message: 'Signed out from BookHive.');
+  }
+
+  Future<UserModel> _loadProfile(User authUser) async {
+    final profile = await _supabase
+        .from('profiles')
+        .select()
+        .eq('id', authUser.id)
+        .maybeSingle();
+    if (profile == null) {
+      throw const AuthException(
+        'Your profile is still being created. Please try again.',
+      );
+    }
+    return UserModel(
+      id: authUser.id,
+      fullName: profile['full_name'] as String? ?? '',
+      username: profile['username'] as String? ?? '',
+      email: authUser.email ?? '',
+      phone: profile['phone'] as String? ?? '',
+      bio: profile['bio'] as String? ?? '',
+      city: profile['city'] as String? ?? '',
+      memberSinceYear:
+          DateTime.tryParse(profile['created_at'] as String? ?? '')?.year ?? 0,
+    );
   }
 }
