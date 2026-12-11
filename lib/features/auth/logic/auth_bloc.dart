@@ -38,6 +38,13 @@ final class AuthSignUpSubmitted extends AuthEvent {
   List<Object?> get props => [fullName, email, phone, password];
 }
 
+final class AuthResendConfirmationRequested extends AuthEvent {
+  final String email;
+  const AuthResendConfirmationRequested({required this.email});
+  @override
+  List<Object?> get props => [email];
+}
+
 final class AuthProfileUpdated extends AuthEvent {
   final UserModel user;
   const AuthProfileUpdated(this.user);
@@ -90,6 +97,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthCheckRequested>(_onCheck);
     on<AuthLoginSubmitted>(_onLogin);
     on<AuthSignUpSubmitted>(_onSignUp);
+    on<AuthResendConfirmationRequested>(_onResendConfirmation);
     on<AuthProfileUpdated>(_onProfileUpdate);
     on<AuthLogoutRequested>(_onLogout);
   }
@@ -99,12 +107,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
-    final user = await _authRepository.restoreSession();
-    emit(state.copyWith(
-      status: AsyncStatus.success,
-      user: user,
-      clearUser: user == null,
-    ));
+    try {
+      final user = await _authRepository.restoreSession();
+      emit(state.copyWith(
+        status: AsyncStatus.success,
+        user: user,
+        clearUser: user == null,
+      ));
+    } on Exception catch (error) {
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        clearUser: true,
+        errorMessage: error.toString(),
+      ));
+    }
   }
 
   Future<void> _onLogin(
@@ -142,10 +158,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       phone: event.phone,
       password: event.password,
     );
-    if (result.success && result.data != null) {
+    if (result.success) {
       emit(state.copyWith(
         status: AsyncStatus.success,
         user: result.data,
+        clearUser: result.data == null,
         lastResult: result,
       ));
     } else {
@@ -155,6 +172,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         lastResult: result,
       ));
     }
+  }
+
+  Future<void> _onResendConfirmation(
+    AuthResendConfirmationRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
+    final result = await _authRepository.resendSignupConfirmation(
+      email: event.email,
+    );
+    emit(state.copyWith(
+      status: result.success ? AsyncStatus.success : AsyncStatus.failure,
+      errorMessage: result.success ? null : result.message,
+      lastResult: result,
+    ));
   }
 
   Future<void> _onProfileUpdate(

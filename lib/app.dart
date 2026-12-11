@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'core/bloc/sync_cubit.dart';
-import 'core/database/db_helper.dart';
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/services/service_locator.dart';
@@ -31,7 +30,7 @@ class _BookHiveAppState extends State<BookHiveApp> {
   void initState() {
     super.initState();
     _router = AppRouter.createRouter(
-      initiallyLoggedIn: DbHelper.instance.isLoggedIn,
+      initiallyLoggedIn: ServiceLocator.isAuthenticated,
     );
   }
 
@@ -57,8 +56,8 @@ class _BookHiveAppState extends State<BookHiveApp> {
             ..add(const LibraryLoadRequested()),
         ),
         BlocProvider(
-          create: (_) => StoreBloc(ServiceLocator.store)
-            ..add(const StoreLoadRequested()),
+          create: (_) =>
+              StoreBloc(ServiceLocator.store)..add(const StoreLoadRequested()),
         ),
         BlocProvider(
           create: (_) => CommunityBloc(ServiceLocator.community)

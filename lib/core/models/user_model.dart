@@ -26,7 +26,7 @@ class UserFeedback extends Equatable {
       reviewerInitials: json['reviewerInitials'] as String? ?? 'BH',
       city: json['city'] as String? ?? '',
       timeAgo: json['timeAgo'] as String? ?? '',
-      rating: (json['rating'] as num?)?.toInt() ?? 5,
+      rating: (json['rating'] as num?)?.toInt() ?? 0,
       comment: json['comment'] as String? ?? '',
     );
   }
@@ -42,8 +42,7 @@ class UserFeedback extends Equatable {
       };
 
   @override
-  List<Object?> get props =>
-      [id, reviewerName, city, timeAgo, rating, comment];
+  List<Object?> get props => [id, reviewerName, city, timeAgo, rating, comment];
 }
 
 class UserModel extends Equatable {
@@ -72,19 +71,19 @@ class UserModel extends Equatable {
     required this.username,
     required this.email,
     required this.phone,
-    this.bio = 'Finding magic between the pages.',
-    this.city = 'Algiers',
-    this.memberSinceYear = 2023,
-    this.favoriteGenres = const ['Literary Fiction', 'Fantasy', 'Historical'],
-    this.sellerRating = 4.9,
-    this.sellerReviewCount = 28,
-    this.booksSold = 12,
-    this.responseRate = '98%',
-    this.avgReplyTime = '<1 hr',
-    this.ratingBreakdown = const {5: 89, 4: 8, 3: 2, 2: 1, 1: 0},
+    this.bio = '',
+    this.city = '',
+    this.memberSinceYear = 0,
+    this.favoriteGenres = const [],
+    this.sellerRating = 0,
+    this.sellerReviewCount = 0,
+    this.booksSold = 0,
+    this.responseRate = '',
+    this.avgReplyTime = '',
+    this.ratingBreakdown = const {},
     this.recentFeedback = const [],
-    this.yearlyGoalTarget = 24,
-    this.monthlyGoalTarget = 3,
+    this.yearlyGoalTarget = 0,
+    this.monthlyGoalTarget = 0,
   });
 
   String get firstName => fullName.trim().split(' ').first;
@@ -135,30 +134,28 @@ class UserModel extends Equatable {
       if (k != null) breakdown[k] = (entry.value as num).toInt();
     }
     return UserModel(
-      id: json['id'] as String? ?? 'u_lina',
-      fullName: json['fullName'] as String? ?? 'Lina Noui',
-      username: json['username'] as String? ?? 'linareads',
+      id: json['id'] as String? ?? '',
+      fullName: json['fullName'] as String? ?? '',
+      username: json['username'] as String? ?? '',
       email: json['email'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
-      bio: json['bio'] as String? ?? 'Finding magic between the pages.',
-      city: json['city'] as String? ?? 'Algiers',
-      memberSinceYear: (json['memberSinceYear'] as num?)?.toInt() ?? 2023,
+      bio: json['bio'] as String? ?? '',
+      city: json['city'] as String? ?? '',
+      memberSinceYear: (json['memberSinceYear'] as num?)?.toInt() ?? 0,
       favoriteGenres: (json['favoriteGenres'] as List<dynamic>? ?? [])
           .map((e) => e.toString())
           .toList(),
-      sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 4.9,
+      sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 0,
       sellerReviewCount: (json['sellerReviewCount'] as num?)?.toInt() ?? 0,
       booksSold: (json['booksSold'] as num?)?.toInt() ?? 0,
-      responseRate: json['responseRate'] as String? ?? '98%',
-      avgReplyTime: json['avgReplyTime'] as String? ?? '<1 hr',
-      ratingBreakdown: breakdown.isEmpty
-          ? const {5: 89, 4: 8, 3: 2, 2: 1, 1: 0}
-          : breakdown,
+      responseRate: json['responseRate'] as String? ?? '',
+      avgReplyTime: json['avgReplyTime'] as String? ?? '',
+      ratingBreakdown: breakdown,
       recentFeedback: (json['recentFeedback'] as List<dynamic>? ?? [])
           .map((e) => UserFeedback.fromJson(e as Map<String, dynamic>))
           .toList(),
-      yearlyGoalTarget: (json['yearlyGoalTarget'] as num?)?.toInt() ?? 24,
-      monthlyGoalTarget: (json['monthlyGoalTarget'] as num?)?.toInt() ?? 3,
+      yearlyGoalTarget: (json['yearlyGoalTarget'] as num?)?.toInt() ?? 0,
+      monthlyGoalTarget: (json['monthlyGoalTarget'] as num?)?.toInt() ?? 0,
     );
   }
 

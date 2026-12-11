@@ -149,7 +149,7 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  HexAvatar(initials: user?.initials ?? 'LN', size: 38),
+                  HexAvatar(initials: user?.initials ?? 'BH', size: 38),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -157,8 +157,8 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                       children: [
                         Text(
                           isEdit
-                              ? '${user?.fullName ?? 'Lina Noui'} · You'
-                              : (user?.fullName ?? 'Lina Noui'),
+                              ? '${user?.fullName ?? ''} · You'
+                              : (user?.fullName ?? ''),
                           style: Theme.of(ctx).textTheme.titleSmall,
                         ),
                         Text(

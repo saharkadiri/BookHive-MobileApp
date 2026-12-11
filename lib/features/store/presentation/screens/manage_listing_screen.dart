@@ -28,7 +28,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _priceCtrl;
   late final TextEditingController _descCtrl;
-  String _condition = 'Good';
+  String _condition = '';
   StoreListingModel? _listing;
 
   @override
@@ -41,7 +41,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
           : (_listing?.exchangeNote ?? ''),
     );
     _descCtrl = TextEditingController(text: _listing?.description ?? '');
-    _condition = _listing?.condition ?? 'Good';
+    _condition = _listing?.condition ?? '';
   }
 
   @override
@@ -158,9 +158,8 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
               label: listing.isForSale ? 'Selling price (DA)' : 'Exchange note',
               hint: listing.isForSale ? '1500' : 'Looking for fantasy',
               controller: _priceCtrl,
-              keyboardType: listing.isForSale
-                  ? TextInputType.number
-                  : TextInputType.text,
+              keyboardType:
+                  listing.isForSale ? TextInputType.number : TextInputType.text,
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Required field' : null,
             ),

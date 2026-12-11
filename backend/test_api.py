@@ -39,50 +39,49 @@ class BookHiveApiTests(unittest.TestCase):
         with urllib.request.urlopen(req, timeout=5) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
 
-    def test_health_and_seed_snapshot(self) -> None:
+    def test_health_and_empty_snapshot(self) -> None:
         status, health = self._req("GET", "/health")
         self.assertEqual(status, 200)
         self.assertEqual(health["status"], "ok")
 
         status, books_res = self._req("GET", "/api/books")
         self.assertEqual(status, 200)
-        self.assertGreaterEqual(len(books_res["books"]), 14)
+        self.assertEqual(books_res["books"], [])
 
     def test_auth_login_and_profile_update(self) -> None:
         status, res = self._req(
             "POST",
+            "/api/auth/signup",
+            {
+                "fullName": "Test Reader",
+                "email": "reader@example.test",
+                "phone": "",
+                "password": "secure-password",
+            },
+        )
+        self.assertEqual(status, 201)
+        user_id = res["user"]["id"]
+
+        status, logged_in = self._req(
+            "POST",
             "/api/auth/login",
-            {"email": "lina.noui@bookhive.dz", "password": "bookhive123"},
+            {"email": "reader@example.test", "password": "secure-password"},
         )
         self.assertEqual(status, 200)
-        self.assertEqual(res["user"]["id"], "u_lina")
+        self.assertEqual(logged_in["user"]["id"], user_id)
 
         status, updated = self._req(
             "PUT",
             "/api/auth/profile",
-            {"id": "u_lina", "fullName": "Lina Noui", "bio": "Sprint 1 API reader"},
+            {"id": user_id, "fullName": "Test Reader", "bio": "Profile updated"},
         )
         self.assertEqual(status, 200)
-        self.assertEqual(updated["user"]["bio"], "Sprint 1 API reader")
+        self.assertEqual(updated["user"]["bio"], "Profile updated")
 
-    def test_library_progress_and_notes_crud(self) -> None:
-        status, res = self._req(
-            "PUT",
-            "/api/library/b_midnight",
-            {"status": "reading", "currentPage": 150},
-        )
+    def test_library_starts_empty(self) -> None:
+        status, res = self._req("GET", "/api/library")
         self.assertEqual(status, 200)
-        midnight = next(e for e in res["entries"] if e["book"]["id"] == "b_midnight")
-        self.assertEqual(midnight["currentPage"], 150)
-
-        status, res = self._req(
-            "POST",
-            "/api/library/b_midnight/notes",
-            {"pageNumber": 150, "text": "Great chapter!"},
-        )
-        self.assertEqual(status, 201)
-        midnight = next(e for e in res["entries"] if e["book"]["id"] == "b_midnight")
-        self.assertTrue(any(n["text"] == "Great chapter!" for n in midnight["notes"]))
+        self.assertEqual(res["entries"], [])
 
     def test_store_listing_and_community_post_crud(self) -> None:
         status, created = self._req(
@@ -119,23 +118,14 @@ class BookHiveApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(liked["post"]["likesCount"], 1)
 
-    def test_fcm_register_and_test_push_and_sync(self) -> None:
+    def test_fcm_register_and_empty_sync(self) -> None:
         status, reg = self._req(
             "POST",
             "/api/fcm/register",
-            {"token": "dev-local-pixel7", "userId": "u_lina", "platform": "android"},
+            {"token": "test-registration-token", "userId": "", "platform": "android"},
         )
         self.assertEqual(status, 200)
-        self.assertEqual(reg["registered"]["token"], "dev-local-pixel7")
-
-        status, push = self._req(
-            "POST",
-            "/api/fcm/test-push",
-            {"token": "dev-local-pixel7", "title": "BookHive Demo", "body": "Sprint 1 Push OK"},
-        )
-        self.assertEqual(status, 200)
-        self.assertEqual(push["push"]["title"], "BookHive Demo")
-        self.assertTrue(any(n["actorName"] == "BookHive Demo" for n in push["notifications"]))
+        self.assertEqual(reg["registered"]["token"], "test-registration-token")
 
         status, sync_res = self._req("POST", "/api/sync", {"mutations": []})
         self.assertEqual(status, 200)

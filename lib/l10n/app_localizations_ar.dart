@@ -212,13 +212,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageArabic => 'العربية';
 
   @override
-  String get syncAndPushTitle => 'خادم Sprint 1 والإشعارات';
+  String get confirmationEmailSent =>
+      'أرسلنا رسالة تأكيد. تحقق من البريد الوارد ومجلد الرسائل غير المرغوب فيها.';
 
   @override
-  String get syncNow => 'مزامنة مع الخادم';
+  String get resendConfirmationEmail => 'إعادة إرسال رسالة التأكيد';
 
   @override
-  String get testPush => 'تجربة إشعار فوري';
+  String get noNotifications => 'لا توجد إشعارات حتى الآن.';
 
   @override
   String get myGoals => 'أهدافي';

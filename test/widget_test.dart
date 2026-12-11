@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bookhive_mvp/app.dart';
+import 'package:bookhive_mvp/core/database/db_helper.dart';
 import 'package:bookhive_mvp/core/localization/locale_cubit.dart';
 import 'package:bookhive_mvp/core/models/return_result.dart';
 import 'package:bookhive_mvp/core/services/service_locator.dart';
@@ -28,6 +29,17 @@ void main() {
     expect(err.success, isFalse);
     expect(err.message, 'Failed');
     expect(err.data, isNull);
+  });
+
+  test('Local database starts without sample content', () {
+    final db = DbHelper.instance;
+
+    expect(db.readers, isEmpty);
+    expect(db.books, isEmpty);
+    expect(db.libraryEntries, isEmpty);
+    expect(db.listings, isEmpty);
+    expect(db.posts, isEmpty);
+    expect(db.notifications, isEmpty);
   });
 
   test('LocaleCubit switches between en, fr, and ar', () async {

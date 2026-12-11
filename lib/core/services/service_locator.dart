@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/community/data/community_repository.dart';
 import '../../features/discovery/data/book_repository.dart';
@@ -6,8 +7,7 @@ import '../../features/library/data/library_repository.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/store/data/store_repository.dart';
 import '../database/db_helper.dart';
-import 'api_client.dart';
-import 'fcm_service.dart';
+import '../config/app_config.dart';
 import 'sync_service.dart';
 
 final GetIt sl = GetIt.instance;
@@ -18,53 +18,58 @@ class ServiceLocator {
 
   static bool _ready = false;
 
-  static Future<void> setup({String? apiBaseUrl}) async {
+  static Future<void> setup() async {
     if (_ready) return;
 
+    if (AppConfig.supabaseUrl.isEmpty ||
+        AppConfig.supabasePublishableKey.isEmpty) {
+      throw StateError('Supabase URL and publishable key must be configured.');
+    }
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabasePublishableKey,
+      debug: false,
+    );
+    final supabase = Supabase.instance.client;
     await DbHelper.instance.init();
 
     sl
       ..registerSingleton<DbHelper>(DbHelper.instance)
-      ..registerLazySingleton<ApiClient>(() => ApiClient(baseUrl: apiBaseUrl))
+      ..registerSingleton<SupabaseClient>(supabase)
       ..registerLazySingleton<SyncService>(
-        () => SyncService(sl<DbHelper>(), sl<ApiClient>()),
-      )
-      ..registerLazySingleton<FcmService>(
-        () => FcmService(sl<ApiClient>(), sl<DbHelper>()),
+        () => SyncService(sl<DbHelper>(), sl<SupabaseClient>()),
       )
       ..registerLazySingleton<AuthRepository>(
-        () => AuthRepository(sl<DbHelper>(), sl<ApiClient>()),
+        () => AuthRepository(sl<SupabaseClient>()),
       )
       ..registerLazySingleton<BookRepository>(
-        () => BookRepository(sl<DbHelper>(), sl<ApiClient>()),
+        () => BookRepository(sl<DbHelper>(), sl<SupabaseClient>()),
       )
       ..registerLazySingleton<LibraryRepository>(
-        () => LibraryRepository(sl<DbHelper>(), sl<ApiClient>()),
+        () => LibraryRepository(sl<DbHelper>(), sl<SupabaseClient>()),
       )
       ..registerLazySingleton<StoreRepository>(
-        () => StoreRepository(sl<DbHelper>(), sl<ApiClient>()),
+        () => StoreRepository(sl<DbHelper>(), sl<SupabaseClient>()),
       )
       ..registerLazySingleton<CommunityRepository>(
-        () => CommunityRepository(sl<DbHelper>(), sl<ApiClient>()),
+        () => CommunityRepository(sl<DbHelper>()),
       )
       ..registerLazySingleton<NotificationRepository>(
-        () => NotificationRepository(
-          sl<DbHelper>(),
-          sl<ApiClient>(),
-          sl<FcmService>(),
-        ),
+        () => NotificationRepository(sl<DbHelper>()),
       );
 
-    await sl<FcmService>().init(userId: DbHelper.instance.currentUser.id);
     _ready = true;
   }
+
+  static bool get isAuthenticated =>
+      _ready && sl<SupabaseClient>().auth.currentSession != null;
 
   static AuthRepository get auth => sl<AuthRepository>();
   static BookRepository get books => sl<BookRepository>();
   static LibraryRepository get library => sl<LibraryRepository>();
   static StoreRepository get store => sl<StoreRepository>();
   static CommunityRepository get community => sl<CommunityRepository>();
-  static NotificationRepository get notifications => sl<NotificationRepository>();
+  static NotificationRepository get notifications =>
+      sl<NotificationRepository>();
   static SyncService get sync => sl<SyncService>();
-  static FcmService get fcm => sl<FcmService>();
 }

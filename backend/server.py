@@ -14,10 +14,12 @@ from db import BookHiveBackendDB
 
 
 def _send_fcm_if_configured(token: str, title: str, body: str, data: dict[str, Any]) -> str:
-    """Dispatches a real FCM push if FCM_SERVER_KEY is configured, otherwise simulates delivery."""
+    """Dispatch a real FCM push using the configured server key."""
     server_key = os.environ.get("FCM_SERVER_KEY", "").strip()
-    if not server_key or token.startswith("dev-local-"):
-        return "recorded_sprint1_demo"
+    if not server_key:
+        raise RuntimeError("FCM_SERVER_KEY is not configured.")
+    if not token or token.startswith("dev-local-"):
+        raise ValueError("A real FCM registration token is required.")
 
     req = urllib.request.Request(
         "https://fcm.googleapis.com/fcm/send",
@@ -38,7 +40,7 @@ def _send_fcm_if_configured(token: str, title: str, body: str, data: dict[str, A
         with urllib.request.urlopen(req, timeout=5) as resp:
             return f"fcm_sent_{resp.status}"
     except urllib.error.URLError as exc:
-        return f"fcm_fallback_recorded ({exc.reason})"
+        raise RuntimeError(f"FCM delivery failed: {exc.reason}") from exc
 
 
 class BookHiveHandler(BaseHTTPRequestHandler):
@@ -147,10 +149,10 @@ class BookHiveHandler(BaseHTTPRequestHandler):
             elif len(parts) == 4 and parts[:2] == ["api", "books"] and parts[3] == "reviews":
                 book = self.db.add_review(
                     parts[2],
-                    body.get("authorName", "Reader"),
-                    body.get("authorInitials", "BH"),
-                    body.get("city", "Algiers"),
-                    int(body.get("rating", 5)),
+                    body.get("authorName", ""),
+                    body.get("authorInitials", ""),
+                    body.get("city", ""),
+                    int(body["rating"]),
                     body.get("comment", ""),
                 )
                 self._send_json(201, {"book": book})
@@ -171,8 +173,8 @@ class BookHiveHandler(BaseHTTPRequestHandler):
             elif len(parts) == 4 and parts[:2] == ["api", "posts"] and parts[3] == "comments":
                 post = self.db.add_post_comment(
                     parts[2],
-                    body.get("authorName", "Reader"),
-                    body.get("authorInitials", "BH"),
+                    body.get("authorName", ""),
+                    body.get("authorInitials", ""),
                     body.get("text", ""),
                 )
                 self._send_json(201, {"post": post})
@@ -188,16 +190,20 @@ class BookHiveHandler(BaseHTTPRequestHandler):
                     raise ValueError("FCM token is required")
                 record = self.db.register_fcm_token(
                     token=token,
-                    user_id=str(body.get("userId", "u_lina")),
+                    user_id=str(body.get("userId", "")),
                     platform=str(body.get("platform", "android")),
-                    device_label=str(body.get("deviceLabel", "BookHive Device")),
+                    device_label=str(body.get("deviceLabel", "")),
                 )
                 self._send_json(200, {"registered": record, "message": "Device token registered"})
             elif path == "/api/fcm/test-push":
                 tokens = self.db.get_fcm_tokens()
-                target_token = str(body.get("token") or (tokens[0]["token"] if tokens else "dev-local-token"))
-                title = str(body.get("title", "BookHive Buzz"))
-                msg_body = str(body.get("body", "New book match waiting in your hive!"))
+                target_token = str(body.get("token") or (tokens[0]["token"] if tokens else ""))
+                if not target_token:
+                    raise ValueError("A registered FCM token is required.")
+                title = str(body.get("title", "")).strip()
+                msg_body = str(body.get("body", "")).strip()
+                if not title or not msg_body:
+                    raise ValueError("A notification title and body are required.")
                 payload = body.get("data") if isinstance(body.get("data"), dict) else {}
                 status = _send_fcm_if_configured(target_token, title, msg_body, payload)
                 result = self.db.record_push_and_notification(

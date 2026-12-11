@@ -1,39 +1,66 @@
+import 'dart:async';
+import 'package:http/http.dart' show ClientException;
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/database/db_helper.dart';
 import '../../../core/models/book_model.dart';
 import '../../../core/models/library_entry_model.dart';
 import '../../../core/models/return_result.dart';
-import '../../../core/services/api_client.dart';
 
-/// Repository managing reading shelves, progress tracking, and private notes.
 class LibraryRepository {
   final DbHelper _db;
-  final ApiClient _api;
+  final SupabaseClient _supabase;
 
-  LibraryRepository(this._db, this._api);
+  LibraryRepository(this._db, this._supabase);
 
   Future<List<LibraryEntryModel>> fetchLibrary() async {
     await _db.init();
     try {
-      final res = await _api.getJson('/api/library');
-      final remote = (res['entries'] as List<dynamic>)
-          .map((e) => LibraryEntryModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-      if (remote.isNotEmpty) {
-        _db.libraryEntries
-          ..clear()
-          ..addAll(remote);
-        await _db.persistAll();
+      final rows = await _supabase
+          .from('library_entries')
+          .select('*, books(*), reading_notes(*)')
+          .order('updated_at', ascending: false);
+      final entries = rows.map((row) {
+        final bookRow = Map<String, dynamic>.from(row['books'] as Map);
+        final book = _bookFromRow(bookRow);
+        final notes = (row['reading_notes'] as List<dynamic>? ?? [])
+            .map((item) => _noteFromRow(Map<String, dynamic>.from(item as Map)))
+            .toList();
+        return LibraryEntryModel(
+          book: book,
+          status: _readingStatus(row['status'] as String),
+          currentPage: (row['current_page'] as num?)?.toInt() ?? 0,
+          customTotalPages: (row['custom_total_pages'] as num?)?.toInt(),
+          lastReadLabel: _dateLabel(row['updated_at'] as String?),
+          finishedDateLabel: _dateLabel(row['completed_at'] as String?),
+          personalRating: (row['personal_rating'] as num?)?.toInt(),
+          notes: notes,
+        );
+      }).toList();
+      _db.libraryEntries
+        ..clear()
+        ..addAll(entries);
+      await _db.persistAll();
+      return List.unmodifiable(entries);
+    } on Exception catch (error) {
+      if (error is! ClientException && error is! TimeoutException) rethrow;
+      if (_db.libraryEntries.isNotEmpty) {
+        return List.unmodifiable(_db.libraryEntries);
       }
-    } catch (_) {}
-    return List.unmodifiable(_db.libraryEntries);
+      rethrow;
+    }
   }
 
   Future<ReturnResult<List<LibraryEntryModel>>> setBookStatus({
     required BookModel book,
     required ReadingStatus status,
   }) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) {
+      return const ReturnResult.error('Sign in to update your library.');
+    }
     final idx = _db.libraryEntries.indexWhere((e) => e.book.id == book.id);
-    final existing = idx != -1 ? _db.libraryEntries[idx] : null;
+    final existing = idx == -1 ? null : _db.libraryEntries[idx];
     final total = existing?.totalPages ?? book.pages;
     final entry = LibraryEntryModel(
       book: book,
@@ -51,33 +78,35 @@ class LibraryRepository {
       finishedDateLabel: status == ReadingStatus.finished
           ? (existing?.finishedDateLabel ?? 'Today')
           : existing?.finishedDateLabel,
-      personalRating: book.userRating ?? existing?.personalRating ?? 5,
+      personalRating: book.userRating ?? existing?.personalRating,
       notes: existing?.notes ?? const [],
     );
-    if (idx != -1) {
-      _db.libraryEntries[idx] = entry;
-    } else {
-      _db.libraryEntries.insert(0, entry);
-    }
-    await _db.persistAll();
-
+    final payload = _entryPayload(userId, entry);
     try {
-      await _api.putJson('/api/library/${book.id}', {
-        'status': status.name,
-        'currentPage': entry.currentPage,
-        'customTotalPages': entry.customTotalPages,
-      });
-    } catch (_) {
+      await _supabase
+          .from('library_entries')
+          .upsert(payload, onConflict: 'user_id,book_id');
+      await _saveEntry(entry);
+      return ReturnResult.ok(
+        message: 'Added "${book.title}" to ${status.label}',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      if (error is AuthException) return ReturnResult.error(error.message);
+      if (error is! ClientException && error is! TimeoutException) rethrow;
       await _db.enqueueMutation(
-        type: 'library_status',
+        type: 'library_entry_upsert',
         bookId: book.id,
-        payload: {'status': status.name, 'currentPage': entry.currentPage},
+        payload: payload,
+      );
+      await _saveEntry(entry);
+      return ReturnResult.ok(
+        message: 'Library change saved on this device. Sync will retry: $error',
+        data: List.unmodifiable(_db.libraryEntries),
       );
     }
-    return ReturnResult.ok(
-      message: 'Added "${book.title}" to ${status.label}',
-      data: List.unmodifiable(_db.libraryEntries),
-    );
   }
 
   Future<ReturnResult<List<LibraryEntryModel>>> updateProgress({
@@ -87,11 +116,17 @@ class LibraryRepository {
   }) async {
     final idx = _db.libraryEntries.indexWhere((e) => e.book.id == bookId);
     if (idx == -1) return const ReturnResult.error('Book not in library.');
-
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) {
+      return const ReturnResult.error('Sign in to update reading progress.');
+    }
     final existing = _db.libraryEntries[idx];
     final total = customTotalPages ?? existing.totalPages;
+    if (total <= 0) {
+      return const ReturnResult.error('Total pages must be greater than zero.');
+    }
     final clampedPage = currentPage.clamp(0, total);
-    final isDone = clampedPage >= total && total > 0;
+    final isDone = clampedPage >= total;
     final updated = existing.copyWith(
       currentPage: clampedPage,
       customTotalPages: customTotalPages,
@@ -99,30 +134,32 @@ class LibraryRepository {
       status: isDone ? ReadingStatus.finished : existing.status,
       finishedDateLabel: isDone ? 'Today' : existing.finishedDateLabel,
     );
-    _db.libraryEntries[idx] = updated;
-    await _db.persistAll();
-
+    final payload = _entryPayload(userId, updated);
     try {
-      await _api.putJson('/api/library/$bookId', {
-        'status': updated.status.name,
-        'currentPage': clampedPage,
-        'customTotalPages': total,
-      });
-    } catch (_) {
+      await _supabase
+          .from('library_entries')
+          .upsert(payload, onConflict: 'user_id,book_id');
+      await _saveEntry(updated);
+      return ReturnResult.ok(
+        message: 'Progress updated to page $clampedPage of $total!',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      if (error is AuthException) return ReturnResult.error(error.message);
+      if (error is! ClientException && error is! TimeoutException) rethrow;
       await _db.enqueueMutation(
-        type: 'library_status',
+        type: 'library_entry_upsert',
         bookId: bookId,
-        payload: {
-          'status': updated.status.name,
-          'currentPage': clampedPage,
-          'customTotalPages': total,
-        },
+        payload: payload,
+      );
+      await _saveEntry(updated);
+      return ReturnResult.ok(
+        message: 'Progress saved on this device. Sync will retry: $error',
+        data: List.unmodifiable(_db.libraryEntries),
       );
     }
-    return ReturnResult.ok(
-      message: 'Progress updated to page $clampedPage of $total!',
-      data: List.unmodifiable(_db.libraryEntries),
-    );
   }
 
   Future<ReturnResult<List<LibraryEntryModel>>> addNote({
@@ -130,32 +167,68 @@ class LibraryRepository {
     int? pageNumber,
     required String text,
   }) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) {
+      return const ReturnResult.error('Sign in to add a private note.');
+    }
     final idx = _db.libraryEntries.indexWhere((e) => e.book.id == bookId);
     if (idx == -1) return const ReturnResult.error('Book not in library.');
-    final existing = _db.libraryEntries[idx];
+    if (text.trim().isEmpty) {
+      return const ReturnResult.error('A note cannot be empty.');
+    }
+    final tempId = 'local_${DateTime.now().microsecondsSinceEpoch}';
     final note = ReadingNote(
-      id: 'note_${DateTime.now().millisecondsSinceEpoch}',
+      id: tempId,
       bookId: bookId,
       pageNumber: pageNumber,
       text: text.trim(),
       dateLabel: 'Just now',
     );
-    _db.libraryEntries[idx] = existing.copyWith(
-      notes: [note, ...existing.notes],
+    final entry = _db.libraryEntries[idx].copyWith(
+      notes: [note, ..._db.libraryEntries[idx].notes],
     );
-    await _db.persistAll();
-
+    final payload = {
+      'user_id': userId,
+      'book_id': bookId,
+      'page_number': pageNumber,
+      'text': text.trim(),
+      'local_note_id': tempId,
+    };
     try {
-      await _api.postJson('/api/library/$bookId/notes', {
-        'pageNumber': pageNumber,
-        'text': text.trim(),
-      });
-    } catch (_) {}
-
-    return ReturnResult.ok(
-      message: 'Reading note saved.',
-      data: List.unmodifiable(_db.libraryEntries),
-    );
+      final row = await _supabase
+          .from('reading_notes')
+          .insert({
+            'user_id': userId,
+            'book_id': bookId,
+            'page_number': pageNumber,
+            'text': text.trim(),
+          })
+          .select()
+          .single();
+      final saved = _noteFromRow(Map<String, dynamic>.from(row));
+      await _saveEntry(entry.copyWith(
+        notes: [saved, ...entry.notes.where((item) => item.id != tempId)],
+      ));
+      return ReturnResult.ok(
+        message: 'Reading note saved.',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      if (error is AuthException) return ReturnResult.error(error.message);
+      if (error is! ClientException && error is! TimeoutException) rethrow;
+      await _db.enqueueMutation(
+        type: 'reading_note_insert',
+        bookId: bookId,
+        payload: payload,
+      );
+      await _saveEntry(entry);
+      return ReturnResult.ok(
+        message: 'Note saved on this device. Sync will retry: $error',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    }
   }
 
   Future<ReturnResult<List<LibraryEntryModel>>> editNote({
@@ -164,32 +237,54 @@ class LibraryRepository {
     int? pageNumber,
     required String text,
   }) async {
+    if (text.trim().isEmpty) {
+      return const ReturnResult.error('A note cannot be empty.');
+    }
     final idx = _db.libraryEntries.indexWhere((e) => e.book.id == bookId);
     if (idx == -1) return const ReturnResult.error('Book not in library.');
-    final existing = _db.libraryEntries[idx];
-    final nextNotes = existing.notes.map((n) {
-      if (n.id != noteId) return n;
-      return n.copyWith(
-        pageNumber: pageNumber,
-        clearPageNumber: pageNumber == null,
-        text: text.trim(),
-        dateLabel: 'Edited just now',
-      );
-    }).toList();
-    _db.libraryEntries[idx] = existing.copyWith(notes: nextNotes);
-    await _db.persistAll();
-
-    try {
-      await _api.putJson('/api/library/$bookId/notes/$noteId', {
-        'pageNumber': pageNumber,
-        'text': text.trim(),
-      });
-    } catch (_) {}
-
-    return ReturnResult.ok(
-      message: 'Reading note updated.',
-      data: List.unmodifiable(_db.libraryEntries),
+    final entry = _db.libraryEntries[idx];
+    final oldNote = entry.notes.where((note) => note.id == noteId);
+    if (oldNote.isEmpty) return const ReturnResult.error('Note not found.');
+    final updatedNote = oldNote.first.copyWith(
+      pageNumber: pageNumber,
+      clearPageNumber: pageNumber == null,
+      text: text.trim(),
+      dateLabel: 'Edited just now',
     );
+    final updatedEntry = entry.copyWith(
+      notes: entry.notes
+          .map((note) => note.id == noteId ? updatedNote : note)
+          .toList(),
+    );
+    final payload = {
+      'id': noteId,
+      'page_number': pageNumber,
+      'text': text.trim(),
+    };
+    try {
+      await _supabase.from('reading_notes').update(
+          {'page_number': pageNumber, 'text': text.trim()}).eq('id', noteId);
+      await _saveEntry(updatedEntry);
+      return ReturnResult.ok(
+        message: 'Reading note updated.',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      if (error is AuthException) return ReturnResult.error(error.message);
+      if (error is! ClientException && error is! TimeoutException) rethrow;
+      await _db.enqueueMutation(
+        type: 'reading_note_update',
+        bookId: bookId,
+        payload: payload,
+      );
+      await _saveEntry(updatedEntry);
+      return ReturnResult.ok(
+        message: 'Note update saved on this device. Sync will retry: $error',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    }
   }
 
   Future<ReturnResult<List<LibraryEntryModel>>> deleteNote({
@@ -198,32 +293,169 @@ class LibraryRepository {
   }) async {
     final idx = _db.libraryEntries.indexWhere((e) => e.book.id == bookId);
     if (idx == -1) return const ReturnResult.error('Book not in library.');
-    final existing = _db.libraryEntries[idx];
-    final nextNotes = existing.notes.where((n) => n.id != noteId).toList();
-    _db.libraryEntries[idx] = existing.copyWith(notes: nextNotes);
-    await _db.persistAll();
-
-    try {
-      await _api.deleteJson('/api/library/$bookId/notes/$noteId');
-    } catch (_) {}
-
-    return ReturnResult.ok(
-      message: 'Note deleted.',
-      data: List.unmodifiable(_db.libraryEntries),
+    final entry = _db.libraryEntries[idx];
+    if (!entry.notes.any((note) => note.id == noteId)) {
+      return const ReturnResult.error('Note not found.');
+    }
+    final updatedEntry = entry.copyWith(
+      notes: entry.notes.where((note) => note.id != noteId).toList(),
     );
+    try {
+      await _supabase.from('reading_notes').delete().eq('id', noteId);
+      await _saveEntry(updatedEntry);
+      return ReturnResult.ok(
+        message: 'Note deleted.',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      if (error is AuthException) return ReturnResult.error(error.message);
+      if (error is! ClientException && error is! TimeoutException) rethrow;
+      await _db.enqueueMutation(
+        type: 'reading_note_delete',
+        bookId: bookId,
+        payload: {'id': noteId},
+      );
+      await _saveEntry(updatedEntry);
+      return ReturnResult.ok(
+        message: 'Note removal saved on this device. Sync will retry: $error',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    }
   }
 
   Future<ReturnResult<List<LibraryEntryModel>>> removeBook(
     String bookId,
   ) async {
-    _db.libraryEntries.removeWhere((e) => e.book.id == bookId);
-    await _db.persistAll();
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) {
+      return const ReturnResult.error('Sign in to update your library.');
+    }
+    final idx =
+        _db.libraryEntries.indexWhere((entry) => entry.book.id == bookId);
+    if (idx == -1) return const ReturnResult.error('Book not in library.');
     try {
-      await _api.deleteJson('/api/library/$bookId');
-    } catch (_) {}
-    return ReturnResult.ok(
-      message: 'Removed book from library.',
-      data: List.unmodifiable(_db.libraryEntries),
+      await _supabase
+          .from('library_entries')
+          .delete()
+          .eq('user_id', userId)
+          .eq('book_id', bookId);
+      _db.libraryEntries.removeAt(idx);
+      await _db.persistAll();
+      return ReturnResult.ok(
+        message: 'Removed book from library.',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    } on PostgrestException catch (error) {
+      return ReturnResult.error(error.message);
+    } on Exception catch (error) {
+      if (error is AuthException) return ReturnResult.error(error.message);
+      if (error is! ClientException && error is! TimeoutException) rethrow;
+      await _db.enqueueMutation(
+        type: 'library_entry_delete',
+        bookId: bookId,
+        payload: {'user_id': userId, 'book_id': bookId},
+      );
+      _db.libraryEntries.removeAt(idx);
+      await _db.persistAll();
+      return ReturnResult.ok(
+        message: 'Removal saved on this device. Sync will retry: $error',
+        data: List.unmodifiable(_db.libraryEntries),
+      );
+    }
+  }
+
+  Map<String, dynamic> _entryPayload(
+    String userId,
+    LibraryEntryModel entry,
+  ) {
+    return {
+      'user_id': userId,
+      'book_id': entry.book.id,
+      'status': _databaseStatus(entry.status),
+      'current_page': entry.currentPage,
+      'custom_total_pages': entry.customTotalPages,
+      'personal_rating': entry.personalRating,
+      'completed_at': entry.status == ReadingStatus.finished
+          ? DateTime.now().toUtc().toIso8601String()
+          : null,
+    };
+  }
+
+  String _databaseStatus(ReadingStatus status) {
+    return switch (status) {
+      ReadingStatus.reading => 'currently_reading',
+      ReadingStatus.finished => 'completed',
+      ReadingStatus.wantToRead => 'want_to_read',
+    };
+  }
+
+  ReadingStatus _readingStatus(String status) {
+    return switch (status) {
+      'currently_reading' => ReadingStatus.reading,
+      'completed' => ReadingStatus.finished,
+      'want_to_read' || 'abandoned' => ReadingStatus.wantToRead,
+      _ => ReadingStatus.wantToRead,
+    };
+  }
+
+  BookModel _bookFromRow(Map<String, dynamic> row) {
+    return BookModel(
+      id: row['id'] as String,
+      title: row['title'] as String,
+      author: row['author'] as String,
+      description: row['description'] as String? ?? '',
+      genre: row['genre'] as String? ?? '',
+      tags: (row['tags'] as List<dynamic>? ?? [])
+          .map((tag) => tag.toString())
+          .toList(),
+      language: row['language'] as String? ?? '',
+      year: (row['published_year'] as num?)?.toInt() ?? 0,
+      pages: (row['pages'] as num?)?.toInt() ?? 0,
+      averageRating: 0,
+      ratingCount: 0,
+      coverStartColor: Color(
+        ((row['cover_start_color'] as num?)?.toInt() ?? 0xFFF6C619) &
+            0xFFFFFFFF,
+      ),
+      coverEndColor: Color(
+        ((row['cover_end_color'] as num?)?.toInt() ?? 0xFFD69F10) & 0xFFFFFFFF,
+      ),
+      coverTextColor: Color(
+        ((row['cover_text_color'] as num?)?.toInt() ?? 0xFFFFFFFF) & 0xFFFFFFFF,
+      ),
     );
+  }
+
+  ReadingNote _noteFromRow(Map<String, dynamic> row) {
+    return ReadingNote(
+      id: row['id'] as String,
+      bookId: row['book_id'] as String,
+      pageNumber: (row['page_number'] as num?)?.toInt(),
+      text: row['text'] as String,
+      dateLabel: _dateLabel(row['created_at'] as String?) ?? '',
+    );
+  }
+
+  Future<void> _saveEntry(LibraryEntryModel entry) async {
+    final index =
+        _db.libraryEntries.indexWhere((item) => item.book.id == entry.book.id);
+    if (index == -1) {
+      _db.libraryEntries.insert(0, entry);
+    } else {
+      _db.libraryEntries[index] = entry;
+    }
+    await _db.persistAll();
+  }
+
+  String? _dateLabel(String? value) {
+    final date = DateTime.tryParse(value ?? '');
+    if (date == null) return null;
+    final difference = DateTime.now().difference(date);
+    if (difference.inDays > 0) return '${difference.inDays} days ago';
+    if (difference.inHours > 0) return '${difference.inHours} hours ago';
+    if (difference.inMinutes > 0) return '${difference.inMinutes} minutes ago';
+    return 'Just now';
   }
 }

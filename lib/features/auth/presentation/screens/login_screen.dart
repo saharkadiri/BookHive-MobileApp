@@ -20,8 +20,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController(text: 'lina.noui@bookhive.dz');
-  final _passwordCtrl = TextEditingController(text: 'bookhive123');
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
 
   @override
   void dispose() {
@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
           safetyCaption: l10n.safePlaceFooter,
           fields: [
             HiveTextField(
-              label: 'Email or username',
+              label: 'Email',
               hint: 'you@example.com',
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,

@@ -167,7 +167,7 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
               'Show listings available for purchase',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            activeColor: AppColors.honey,
+            activeThumbColor: AppColors.honey,
             value: _forSaleOnly,
             onChanged: (v) => setState(() => _forSaleOnly = v),
           ),

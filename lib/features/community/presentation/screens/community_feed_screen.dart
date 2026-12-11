@@ -58,7 +58,7 @@ class CommunityFeedScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    HexAvatar(initials: user?.initials ?? 'LN', size: 38),
+                    HexAvatar(initials: user?.initials ?? 'BH', size: 38),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Container(
@@ -91,8 +91,7 @@ class CommunityFeedScreen extends StatelessWidget {
                     onLikeTap: () => context
                         .read<CommunityBloc>()
                         .add(CommunityPostLikeToggled(post.id)),
-                    onCommentTap: () =>
-                        showPostCommentsSheet(context, post.id),
+                    onCommentTap: () => showPostCommentsSheet(context, post.id),
                     onBookTagTap: post.taggedBookId == null
                         ? null
                         : () => context.push(

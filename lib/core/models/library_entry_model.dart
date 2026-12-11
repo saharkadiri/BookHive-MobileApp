@@ -86,7 +86,8 @@ class ReadingNote extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, bookId, pageNumber, text, dateLabel, isPrivate];
+  List<Object?> get props =>
+      [id, bookId, pageNumber, text, dateLabel, isPrivate];
 }
 
 class LibraryEntryModel extends Equatable {
@@ -112,10 +113,9 @@ class LibraryEntryModel extends Equatable {
     this.notes = const [],
   });
 
-  int get totalPages =>
-      (customTotalPages != null && customTotalPages! > 0)
-          ? customTotalPages!
-          : book.pages;
+  int get totalPages => (customTotalPages != null && customTotalPages! > 0)
+      ? customTotalPages!
+      : book.pages;
 
   double get progress =>
       totalPages > 0 ? (currentPage / totalPages).clamp(0.0, 1.0) : 0.0;
@@ -145,11 +145,11 @@ class LibraryEntryModel extends Equatable {
       notes: notes ?? this.notes,
     );
   }
+
   factory LibraryEntryModel.fromJson(Map<String, dynamic> json) {
-    final rawStatus = json['status'] as String? ?? 'wantToRead';
+    final rawStatus = json['status'] as String;
     final status = ReadingStatus.values.firstWhere(
       (s) => s.name == rawStatus,
-      orElse: () => ReadingStatus.wantToRead,
     );
     return LibraryEntryModel(
       book: BookModel.fromJson(json['book'] as Map<String, dynamic>),
