@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
-import '../../../../core/bloc/sync_cubit.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/fcm_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_cubit.dart';
@@ -66,18 +66,18 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 14),
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Full name'),
+              decoration: InputDecoration(labelText: l10n.fullNameLabel),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: bioCtrl,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Bio'),
+              decoration: InputDecoration(labelText: l10n.bioLabel),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: phoneCtrl,
-              decoration: const InputDecoration(labelText: 'Phone number'),
+              decoration: InputDecoration(labelText: l10n.phoneNumberLabel),
             ),
             const SizedBox(height: 18),
             MyProgressButton(
@@ -103,11 +103,11 @@ class ProfileScreen extends StatelessWidget {
                 if (!ctx.mounted || !context.mounted) return;
                 if (savedState.lastResult?.success == true) {
                   Navigator.of(ctx).pop();
-                  MySnackBar.showSuccess(context, 'Profile updated.');
+                  MySnackBar.showSuccess(context, l10n.profileUpdated);
                 } else {
                   MySnackBar.showError(
                     context,
-                    savedState.lastResult?.message ?? 'Profile update failed.',
+                    savedState.lastResult?.message ?? l10n.profileUpdateFailed,
                   );
                 }
               },
@@ -148,7 +148,7 @@ class ProfileScreen extends StatelessWidget {
       if (contentType == null) {
         MySnackBar.showError(
           context,
-          'Choose a JPG, PNG, or WebP image.',
+          AppLocalizations.of(context).chooseImageFormat,
         );
         return;
       }
@@ -170,11 +170,13 @@ class ProfileScreen extends StatelessWidget {
       if (!context.mounted) return;
       if (savedState.lastResult?.success == true &&
           (savedState.user?.avatarUrl?.isNotEmpty ?? false)) {
-        MySnackBar.showSuccess(context, 'Profile image uploaded.');
+        MySnackBar.showSuccess(
+            context, AppLocalizations.of(context).profileImageUploaded);
       } else {
         MySnackBar.showError(
           context,
-          savedState.lastResult?.message ?? 'Profile image upload failed.',
+          savedState.lastResult?.message ??
+              AppLocalizations.of(context).profileImageUploadFailed,
         );
       }
     } on Exception catch (error) {
@@ -200,13 +202,12 @@ class ProfileScreen extends StatelessWidget {
               return BlocBuilder<LocaleCubit, Locale>(
                 builder: (ctx, currentLocale) {
                   final l10n = AppLocalizations.of(ctx);
-                  final syncState = ctx.watch<SyncCubit>().state;
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Settings',
+                        l10n.settingsTitle,
                         style: Theme.of(ctx).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 12),
@@ -219,13 +220,13 @@ class ProfileScreen extends StatelessWidget {
                           color: AppColors.honeyDark,
                         ),
                         title: Text(
-                          'Dark appearance',
+                          l10n.darkAppearance,
                           style: Theme.of(ctx).textTheme.titleSmall,
                         ),
                         subtitle: Text(
                           themeMode == ThemeMode.dark
-                              ? 'Dark mode'
-                              : 'Light mode',
+                              ? l10n.darkMode
+                              : l10n.lightMode,
                           style: Theme.of(ctx).textTheme.bodySmall,
                         ),
                         activeThumbColor: AppColors.honey,
@@ -234,28 +235,31 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(
-                          Icons.sync_rounded,
-                          color: AppColors.honeyDark,
-                        ),
-                        title: Text(
-                          'Sync with BookHive cloud',
-                          style: Theme.of(ctx).textTheme.titleSmall,
-                        ),
-                        subtitle: Text(
-                          syncState.status.isLoading
-                              ? 'Syncing...'
-                              : (syncState.lastResult?.message ??
-                                  (syncState.isOnline
-                                      ? 'Connected'
-                                      : 'Offline or pending sync')),
-                          style: Theme.of(ctx).textTheme.bodySmall,
-                        ),
-                        trailing: TextButton(
-                          onPressed: syncState.status.isLoading
-                              ? null
-                              : () => ctx.read<SyncCubit>().syncNow(),
-                          child: const Text('Sync'),
+                        leading: const Icon(Icons.notifications_active_outlined,
+                            color: AppColors.honeyDark),
+                        title: Text(l10n.testNotification,
+                            style: Theme.of(ctx).textTheme.titleSmall),
+                        subtitle: Text(l10n.testNotificationHelp,
+                            style: Theme.of(ctx).textTheme.bodySmall),
+                        trailing: IconButton(
+                          tooltip: l10n.testNotification,
+                          icon: const Icon(Icons.send_rounded),
+                          onPressed: () async {
+                            try {
+                              await FcmService.showTestNotification(
+                                title: l10n.testNotificationTitle,
+                                body: l10n.testNotificationBody,
+                              );
+                            } catch (_) {
+                              if (ctx.mounted) {
+                                ScaffoldMessenger.of(ctx).showSnackBar(
+                                  SnackBar(
+                                      content:
+                                          Text(l10n.notificationTestFailed)),
+                                );
+                              }
+                            }
+                          },
                         ),
                       ),
                       const Divider(height: 20),
@@ -403,7 +407,17 @@ class ProfileScreen extends StatelessWidget {
                               border: Border.all(color: context.borderColor),
                             ),
                             child: Text(
-                              entry.value,
+                              switch (entry.value) {
+                                'Fiction' => l10n.categoryFiction,
+                                'Romance' => l10n.categoryRomance,
+                                'Mystery' => l10n.categoryMystery,
+                                'Fantasy' => l10n.categoryFantasy,
+                                'Nonfiction' => l10n.categoryNonfiction,
+                                'Contemporary' => l10n.categoryContemporary,
+                                'Historical' => l10n.categoryHistorical,
+                                'Satire' => l10n.categorySatire,
+                                _ => entry.value,
+                              },
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -466,8 +480,9 @@ class ProfileScreen extends StatelessWidget {
                         metric: effectiveTarget > 0
                             ? '${libState.finished.length} / $effectiveTarget'
                             : '${libState.finished.length}',
-                        subtitle: 'books finished',
-                        footer: '${libState.reading.length} currently reading',
+                        subtitle: l10n.booksFinished,
+                        footer:
+                            '${libState.reading.length} ${l10n.currentlyReadingCount}',
                         onTap: () => context.push(AppRoutes.myGoals),
                       );
                     },
@@ -478,9 +493,9 @@ class ProfileScreen extends StatelessWidget {
                   child: _QuickNavTile(
                     title: l10n.myLibraryTitle,
                     metric: '${libState.finished.length}',
-                    subtitle: 'finished books',
-                    footer:
-                        '${libState.reading.length} reading · ${libState.wantToRead.length} saved',
+                    subtitle: l10n.finishedBooks,
+                    footer: l10n
+                        .readingAndSaved(libState.wantToRead.length.toString()),
                     onTap: () => context.push(AppRoutes.myLibrary),
                   ),
                 ),
@@ -489,10 +504,10 @@ class ProfileScreen extends StatelessWidget {
                   child: _QuickNavTile(
                     title: l10n.myShop,
                     metric: '${myListings.length}',
-                    subtitle: 'active listings',
+                    subtitle: l10n.activeListings,
                     footer: (user?.sellerReviewCount ?? 0) > 0
                         ? '${user!.sellerRating} ★ · ${user.sellerReviewCount} rev'
-                        : 'No seller reviews yet',
+                        : l10n.noSellerReviews,
                     onTap: () => context.push(AppRoutes.myStore),
                   ),
                 ),
@@ -518,7 +533,7 @@ class ProfileScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: HiveCard(
                 child: Text(
-                  'Your community posts will appear here once you share with the hive.',
+                  l10n.communityPostsEmpty,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),

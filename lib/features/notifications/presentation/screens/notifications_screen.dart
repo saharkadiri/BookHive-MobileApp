@@ -15,8 +15,25 @@ import '../../../../l10n/app_localizations.dart';
 import '../../logic/notifications_bloc.dart';
 
 ///Notifications
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context
+            .read<NotificationsBloc>()
+            .add(const NotificationsLoadRequested());
+      }
+    });
+  }
 
   void _handleNotificationTap(BuildContext context, NotificationModel item) {
     context.read<NotificationsBloc>().add(NotificationMarkedRead(item.id));
@@ -45,6 +62,12 @@ class NotificationsScreen extends StatelessWidget {
         if (item.targetBookId != null) {
           context.push(AppRoutes.bookDetailsPath(item.targetBookId!));
         }
+        break;
+      case NotificationType.postLiked:
+        // Community is already a branch in the persistent indexed shell.
+        // Replace the notification route and activate that branch rather than
+        // pushing a second copy of the same shell route on the root navigator.
+        context.go(AppRoutes.community);
         break;
     }
   }
@@ -173,6 +196,10 @@ class NotificationsScreen extends StatelessWidget {
         builder: (context, state) {
           final today = state.byGroup('TODAY');
           final yesterday = state.byGroup('YESTERDAY');
+          final earlier = state.items
+              .where((item) =>
+                  item.groupLabel != 'TODAY' && item.groupLabel != 'YESTERDAY')
+              .toList();
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
@@ -261,6 +288,19 @@ class NotificationsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (earlier.isNotEmpty) ...[
+                  Text(
+                    l10n.earlierLabel,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  const SizedBox(height: 10),
+                  ...earlier.map(
+                    (n) => _NotificationTile(
+                      item: n,
+                      onTap: () => _handleNotificationTap(context, n),
+                    ),
+                  ),
+                ],
               ],
             ],
           );
@@ -331,12 +371,18 @@ class _NotificationTile extends StatelessWidget {
                         style: baseStyle,
                         children: [
                           TextSpan(
-                            text: item.actorName,
+                            text: item.type == NotificationType.postLiked
+                                ? '${item.actorName} '
+                                : item.actorName,
                             style: item.actorName.startsWith('Your')
                                 ? baseStyle
                                 : boldStyle,
                           ),
-                          TextSpan(text: item.bodyPrefix),
+                          TextSpan(
+                            text: item.type == NotificationType.postLiked
+                                ? AppLocalizations.of(context).likedYourPost
+                                : item.bodyPrefix,
+                          ),
                           if (item.primaryBold != null)
                             TextSpan(text: item.primaryBold, style: boldStyle),
                           if (item.middleText != null)

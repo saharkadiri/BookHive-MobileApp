@@ -7,6 +7,15 @@ import 'core/services/service_locator.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
+    try {
+      await FcmService.initializeLocalNotifications();
+    } catch (error) {
+      debugPrint('Local notification startup failed: $error');
+    }
+  }
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     try {
       await Firebase.initializeApp();

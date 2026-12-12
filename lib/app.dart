@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
-import 'core/bloc/sync_cubit.dart';
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
@@ -59,9 +58,6 @@ class _BookHiveAppState extends State<BookHiveApp> {
         BlocProvider(create: (_) => ThemeCubit()),
         BlocProvider(create: (_) => LocaleCubit()..loadSavedLocale()),
         BlocProvider(
-          create: (_) => SyncCubit(ServiceLocator.sync)..syncNow(),
-        ),
-        BlocProvider(
           create: (_) =>
               AuthBloc(ServiceLocator.auth)..add(const AuthCheckRequested()),
         ),
@@ -98,37 +94,39 @@ class _BookHiveAppState extends State<BookHiveApp> {
                 initialYearly: u?.yearlyGoalTarget ?? 0,
                 initialMonthly: u?.monthlyGoalTarget ?? 0,
               );
+          context.read<LibraryBloc>().add(const LibraryLoadRequested());
+          context.read<CommunityBloc>().add(const CommunityLoadRequested());
+          context
+              .read<NotificationsBloc>()
+              .add(const NotificationsLoadRequested());
           if (u != null) {
             FcmService.syncTokenForUser(sl<SupabaseClient>(), u.id);
-            context
-                .read<NotificationsBloc>()
-                .add(const NotificationsLoadRequested());
           }
         },
         child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) {
-          return BlocBuilder<LocaleCubit, Locale>(
-            builder: (context, locale) {
-              return MaterialApp.router(
-                title: 'BookHive',
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: themeMode,
-                locale: locale,
-                routerConfig: _router,
-                supportedLocales: AppLocalizations.supportedLocales,
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-              );
-            },
-          );
-        },
-      ),
+          builder: (context, themeMode) {
+            return BlocBuilder<LocaleCubit, Locale>(
+              builder: (context, locale) {
+                return MaterialApp.router(
+                  title: 'BookHive',
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: themeMode,
+                  locale: locale,
+                  routerConfig: _router,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

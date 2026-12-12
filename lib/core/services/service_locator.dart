@@ -55,7 +55,7 @@ class ServiceLocator {
         () => CommunityRepository(sl<SupabaseClient>()),
       )
       ..registerLazySingleton<NotificationRepository>(
-        () => NotificationRepository(sl<DbHelper>()),
+        () => NotificationRepository(sl<DbHelper>(), sl<SupabaseClient>()),
       );
 
     _ready = true;

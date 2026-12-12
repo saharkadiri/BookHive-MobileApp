@@ -30,6 +30,7 @@ class FcmService {
       StreamController<RemoteMessage>.broadcast();
 
   static bool _initialized = false;
+  static bool _localNotificationsInitialized = false;
   static String? _currentToken;
   static StreamSubscription<String>? _tokenRefreshSub;
 
@@ -41,30 +42,9 @@ class FcmService {
 
   static Future<void> initialize() async {
     if (_initialized) return;
-    _initialized = true;
 
     try {
-      const initializationSettings = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      );
-      await _localNotifications.initialize(
-        settings: initializationSettings,
-        onDidReceiveNotificationResponse: (response) {
-          _notificationTapController.add({'payload': response.payload});
-        },
-      );
-
-      const channel = AndroidNotificationChannel(
-        _channelId,
-        _channelName,
-        description: 'BookHive updates and exchange proposal notifications.',
-        importance: Importance.high,
-      );
-      final androidNotifications = _localNotifications
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
-      await androidNotifications?.createNotificationChannel(channel);
-      await androidNotifications?.requestNotificationsPermission();
+      await initializeLocalNotifications();
 
       FirebaseMessaging.onBackgroundMessage(bookHiveFcmBackgroundHandler);
 
@@ -83,6 +63,7 @@ class FcmService {
 
       if (settings.authorizationStatus == AuthorizationStatus.denied) {
         debugPrint('FCM notification permission was denied.');
+        _initialized = true;
         return;
       }
 
@@ -138,9 +119,65 @@ class FcmService {
       } catch (error) {
         debugPrint('FCM topic subscription failed: $error');
       }
+      _initialized = true;
     } catch (error) {
       debugPrint('FCM initialization failed: $error');
     }
+  }
+
+  static Future<void> initializeLocalNotifications() async {
+    if (_localNotificationsInitialized) return;
+    const initializationSettings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      iOS: DarwinInitializationSettings(),
+    );
+    await _localNotifications.initialize(
+      settings: initializationSettings,
+      onDidReceiveNotificationResponse: (response) {
+        _notificationTapController.add({'payload': response.payload});
+      },
+    );
+    const channel = AndroidNotificationChannel(
+      _channelId,
+      _channelName,
+      description: 'BookHive updates and exchange proposal notifications.',
+      importance: Importance.high,
+    );
+    final androidNotifications =
+        _localNotifications.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    await androidNotifications?.createNotificationChannel(channel);
+    await androidNotifications?.requestNotificationsPermission();
+    await _localNotifications
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
+    _localNotificationsInitialized = true;
+  }
+
+  /// Shows a local notification so delivery and notification permissions can
+  /// be checked on a device without a server-side FCM sender.
+  static Future<void> showTestNotification({
+    required String title,
+    required String body,
+  }) async {
+    await _localNotifications.show(
+      id: DateTime.now().millisecondsSinceEpoch.remainder(0x7fffffff),
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription:
+              'BookHive updates and exchange proposal notifications.',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      payload: 'test',
+    );
   }
 
   /// Syncs the current device FCM token to Supabase `user_fcm_tokens` when
@@ -152,7 +189,8 @@ class FcmService {
     if (userId.isEmpty) return;
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {
-      final token = _currentToken ?? await FirebaseMessaging.instance.getToken();
+      final token =
+          _currentToken ?? await FirebaseMessaging.instance.getToken();
       if (token == null || token.isEmpty) return;
       _currentToken = token;
       await supabase.from('user_fcm_tokens').upsert(

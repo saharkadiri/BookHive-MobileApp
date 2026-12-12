@@ -68,6 +68,8 @@ class DbHelper {
   final List<PostModel> posts = [];
   final List<NotificationModel> notifications = [];
   final List<Map<String, dynamic>> pendingMutations = [];
+  String? libraryCacheOwnerId;
+  String? notificationCacheOwnerId;
 
   bool get isSqliteActive => _sqlite != null;
 
@@ -201,6 +203,8 @@ class DbHelper {
         ..addAll((map['notifications'] as List)
             .map((e) => NotificationModel.fromJson(e as Map<String, dynamic>)));
     }
+    libraryCacheOwnerId = map['libraryCacheOwnerId'] as String?;
+    notificationCacheOwnerId = map['notificationCacheOwnerId'] as String?;
   }
 
   void _removeLegacyDemoData() {
@@ -225,6 +229,8 @@ class DbHelper {
       'listings': listings.map((e) => e.toJson()).toList(),
       'posts': posts.map((e) => e.toJson()).toList(),
       'notifications': notifications.map((e) => e.toJson()).toList(),
+      'libraryCacheOwnerId': libraryCacheOwnerId,
+      'notificationCacheOwnerId': notificationCacheOwnerId,
     });
     if (_sqlite != null) {
       await _sqlite!.insert(

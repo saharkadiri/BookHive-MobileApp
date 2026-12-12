@@ -253,4 +253,128 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addNote => 'إضافة ملاحظة';
+
+  @override
+  String get categoryForYou => 'مقترح لك';
+
+  @override
+  String get categoryFiction => 'روايات';
+
+  @override
+  String get categoryRomance => 'رومانسي';
+
+  @override
+  String get categoryMystery => 'غموض';
+
+  @override
+  String get categoryFantasy => 'فانتازيا';
+
+  @override
+  String get categoryNonfiction => 'غير روائي';
+
+  @override
+  String get categoryContemporary => 'معاصر';
+
+  @override
+  String get categoryHistorical => 'تاريخي';
+
+  @override
+  String get categorySatire => 'ساخر';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get darkAppearance => 'المظهر الداكن';
+
+  @override
+  String get darkMode => 'الوضع الداكن';
+
+  @override
+  String get lightMode => 'الوضع الفاتح';
+
+  @override
+  String get syncWithCloud => 'المزامنة مع BookHive';
+
+  @override
+  String get syncing => 'جارٍ المزامنة...';
+
+  @override
+  String get connected => 'متصل';
+
+  @override
+  String get offlineOrPendingSync => 'غير متصل أو مزامنة معلقة';
+
+  @override
+  String get syncButton => 'مزامنة';
+
+  @override
+  String get testNotification => 'إرسال إشعار تجريبي';
+
+  @override
+  String get testNotificationHelp => 'تحقق من ظهور الإشعارات على هذا الجهاز.';
+
+  @override
+  String get testNotificationTitle => 'اختبار BookHive';
+
+  @override
+  String get testNotificationBody => 'الإشعارات تعمل على هذا الجهاز.';
+
+  @override
+  String get notificationTestFailed =>
+      'تعذر عرض الإشعار. تحقق من أذونات الإشعارات.';
+
+  @override
+  String get booksFinished => 'كتب منتهية';
+
+  @override
+  String get currentlyReadingCount => 'تُقرأ حالياً';
+
+  @override
+  String get finishedBooks => 'كتب منتهية';
+
+  @override
+  String readingAndSaved(String count) {
+    return 'قيد القراءة · $count محفوظة';
+  }
+
+  @override
+  String get activeListings => 'إعلانات نشطة';
+
+  @override
+  String get noSellerReviews => 'لا توجد تقييمات للبائع بعد';
+
+  @override
+  String get communityPostsEmpty =>
+      'ستظهر منشوراتك هنا عندما تشاركها مع الخلية.';
+
+  @override
+  String get fullNameLabel => 'الاسم الكامل';
+
+  @override
+  String get bioLabel => 'نبذة تعريفية';
+
+  @override
+  String get phoneNumberLabel => 'رقم الهاتف';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي.';
+
+  @override
+  String get profileUpdateFailed => 'تعذر تحديث الملف الشخصي.';
+
+  @override
+  String get profileImageUploaded => 'تم رفع صورة الملف الشخصي.';
+
+  @override
+  String get profileImageUploadFailed => 'تعذر رفع صورة الملف الشخصي.';
+
+  @override
+  String get chooseImageFormat => 'اختر صورة بصيغة JPG أو PNG أو WebP.';
+
+  @override
+  String get likedYourPost => 'أُعجب بمنشورك.';
+
+  @override
+  String get earlierLabel => 'سابقاً';
 }
