@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/bloc/async_status.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/models/book_model.dart';
 import '../../../../core/models/post_model.dart';
@@ -145,7 +146,10 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
     }
 
     final resultState = await communityBloc.stream.firstWhere(
-      (state) => !identical(state.lastResult, previousResult),
+      (state) =>
+          !state.status.isLoading &&
+          state.lastResult != null &&
+          !identical(state.lastResult, previousResult),
     );
     if (!mounted) return;
     if (resultState.lastResult?.success == true) {

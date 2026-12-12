@@ -14,6 +14,7 @@ import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
+import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
 
@@ -84,6 +85,8 @@ class UserInfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentUserId =
+        context.select((AuthBloc b) => b.state.user?.id ?? '');
     final reader = context.select(
       (BookCatalogBloc b) => b.state.findReaderById(userId),
     );
@@ -104,13 +107,13 @@ class UserInfoScreen extends StatelessWidget {
 
     if (reader == null) {
       return const Scaffold(
-        appBar: HiveAppBar(showBack: true, showBrand: false),
+        appBar: HiveAppBar(showBack: true),
         body: Center(child: Text('Reader not found.')),
       );
     }
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
         children: [
@@ -133,7 +136,17 @@ class UserInfoScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${reader.city} · Member since ${reader.memberSinceYear}',
+                            [
+                              if (reader.city.isNotEmpty) reader.city,
+                              if (reader.memberSinceYear > 0)
+                                'Member since ${reader.memberSinceYear}',
+                            ].isEmpty
+                                ? 'BookHive reader'
+                                : [
+                                    if (reader.city.isNotEmpty) reader.city,
+                                    if (reader.memberSinceYear > 0)
+                                      'Member since ${reader.memberSinceYear}',
+                                  ].join(' · '),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 6),
@@ -161,7 +174,9 @@ class UserInfoScreen extends StatelessWidget {
                       color: context.borderColor,
                     ),
                     _MetricCell(
-                      value: reader.responseRate,
+                      value: reader.responseRate.isEmpty
+                          ? '—'
+                          : reader.responseRate,
                       label: 'Response rate',
                     ),
                     Container(
@@ -170,13 +185,15 @@ class UserInfoScreen extends StatelessWidget {
                       color: context.borderColor,
                     ),
                     _MetricCell(
-                      value: reader.avgReplyTime,
+                      value: reader.avgReplyTime.isEmpty
+                          ? '—'
+                          : reader.avgReplyTime,
                       label: 'Avg. reply',
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (contactListing != null)
+                if (contactListing != null && userId != currentUserId)
                   HiveButton(
                     label: 'Contact seller',
                     borderRadius: 12,

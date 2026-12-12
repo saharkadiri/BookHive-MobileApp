@@ -16,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
+import '../../../profile/logic/goals_cubit.dart';
 
 /// Home with
 class HomeScreen extends StatelessWidget {
@@ -30,8 +31,10 @@ class HomeScreen extends StatelessWidget {
         b.state.reading.isNotEmpty ? b.state.reading.first : null);
     final finishedCount =
         context.select((LibraryBloc b) => b.state.finished.length);
-    final yearlyGoal =
+    final localGoal = context.select((GoalsCubit g) => g.state.yearlyTarget);
+    final userGoal =
         context.select((AuthBloc b) => b.state.user?.yearlyGoalTarget ?? 0);
+    final yearlyGoal = localGoal > 0 ? localGoal : userGoal;
 
     return Scaffold(
       appBar: const HiveAppBar(),

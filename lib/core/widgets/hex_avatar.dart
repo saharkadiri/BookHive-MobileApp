@@ -103,6 +103,8 @@ class ReaderCircleAvatar extends StatelessWidget {
                       width: radius * 2,
                       height: radius * 2,
                       fit: BoxFit.cover,
+                      loadingBuilder: (_, child, progress) =>
+                          progress == null ? child : _initials(initials, radius),
                       errorBuilder: (_, __, ___) => _initials(initials, radius),
                     ),
                   ),

@@ -11,6 +11,7 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_dialogs.dart';
+import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
@@ -29,7 +30,7 @@ class ListingDetailsScreen extends StatelessWidget {
 
     if (listing == null) {
       return const Scaffold(
-        appBar: HiveAppBar(showBack: true, showBrand: false),
+        appBar: HiveAppBar(showBack: true),
         body: Center(child: Text('Listing not found.')),
       );
     }
@@ -38,7 +39,7 @@ class ListingDetailsScreen extends StatelessWidget {
     final isOwn = listing.sellerId == currentUserId;
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
@@ -50,15 +51,24 @@ class ListingDetailsScreen extends StatelessWidget {
                     AppRoutes.manageListingPath(listing.id),
                   ),
                 )
-              : listing.status == ListingStatus.available &&
-                      listing.sellerPhone.trim().isNotEmpty
+              : !isSale
                   ? HiveButton(
-                      label: isSale ? 'Contact Seller' : 'Propose an Exchange',
+                      label: 'Propose an Exchange',
                       borderRadius: 14,
-                      onPressed: () =>
-                          showSellerContactSheet(context, listing: listing),
+                      onPressed: () => MySnackBar.showInfo(
+                        context,
+                        'This feature is left for Sprint 2.',
+                      ),
                     )
-                  : const SizedBox.shrink(),
+                  : listing.status == ListingStatus.available &&
+                          listing.sellerPhone.trim().isNotEmpty
+                      ? HiveButton(
+                          label: 'Contact Seller',
+                          borderRadius: 14,
+                          onPressed: () =>
+                              showSellerContactSheet(context, listing: listing),
+                        )
+                      : const SizedBox.shrink(),
         ),
       ),
       body: ListView(

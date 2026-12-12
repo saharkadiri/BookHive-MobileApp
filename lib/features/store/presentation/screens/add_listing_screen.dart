@@ -136,10 +136,16 @@ class _AddListingScreenState extends State<AddListingScreen> {
     final previousResult = storeBloc.state.lastResult;
     storeBloc.add(StoreListingAdded(listing));
     final resultState = await storeBloc.stream.firstWhere(
-      (state) => !identical(state.lastResult, previousResult),
+      (state) =>
+          !state.status.isLoading &&
+          state.lastResult != null &&
+          !identical(state.lastResult, previousResult),
     );
     if (!mounted) return;
     if (resultState.lastResult?.success == true) {
+      if (_phoneCtrl.text.trim().isNotEmpty) {
+        context.read<AuthBloc>().add(const AuthCheckRequested());
+      }
       MySnackBar.showSuccess(context, resultState.lastResult!.message);
       context.pop();
     } else {
@@ -155,7 +161,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
     final palette = _coverPalettes[_selectedCoverStyle];
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -299,24 +305,24 @@ class _AddListingScreenState extends State<AddListingScreen> {
             Text('Book language *',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedLanguage,
-              items: {
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: {
                 'English',
                 'French',
                 'Arabic',
-                _selectedLanguage,
+                if (_selectedLanguage.trim().isNotEmpty) _selectedLanguage,
               }
-                  .map((language) => DropdownMenuItem(
-                        value: language,
-                        child: Text(language),
-                      ))
+                  .map(
+                    (language) => HiveChip(
+                      label: language,
+                      isSelected: _selectedLanguage == language,
+                      onTap: () =>
+                          setState(() => _selectedLanguage = language),
+                    ),
+                  )
                   .toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() => _selectedLanguage = value);
-                }
-              },
             ),
             const SizedBox(height: 14),
 

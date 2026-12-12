@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/logic/auth_bloc.dart';
 import '../router/app_routes.dart';
+import '../services/service_locator.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -19,7 +22,15 @@ class BookHiveBrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: () => context.go(AppRoutes.home),
+      onTap: () {
+        AuthBloc? authBloc;
+        try {
+          authBloc = context.read<AuthBloc>();
+        } catch (_) {}
+        final isSignedIn =
+            authBloc?.state.isAuthenticated ?? ServiceLocator.isAuthenticated;
+        context.go(isSignedIn ? AppRoutes.home : AppRoutes.welcome);
+      },
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

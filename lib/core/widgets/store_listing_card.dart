@@ -123,12 +123,14 @@ class StoreListingCard extends StatelessWidget {
 /// Reusable Seller row card used inside Book Details Sellers Expanded (Screen 14).
 class SellerRowCard extends StatelessWidget {
   final StoreListingModel listing;
+  final bool isOwnListing;
   final VoidCallback onContactTap;
   final VoidCallback onBuyTap;
 
   const SellerRowCard({
     super.key,
     required this.listing,
+    this.isOwnListing = false,
     required this.onContactTap,
     required this.onBuyTap,
   });
@@ -191,19 +193,24 @@ class SellerRowCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(
-                child: HiveButton(
-                  label: 'Contact seller',
-                  variant: HiveButtonVariant.outlined,
-                  height: 38,
-                  borderRadius: 10,
-                  onPressed: onContactTap,
+              if (!isOwnListing &&
+                  listing.isForSale &&
+                  listing.status == ListingStatus.available &&
+                  listing.sellerPhone.trim().isNotEmpty) ...[
+                Expanded(
+                  child: HiveButton(
+                    label: 'Contact seller',
+                    variant: HiveButtonVariant.outlined,
+                    height: 38,
+                    borderRadius: 10,
+                    onPressed: onContactTap,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: HiveButton(
-                  label: 'Buy book',
+                  label: isOwnListing ? 'Manage listing' : 'Buy book',
                   variant: HiveButtonVariant.primary,
                   height: 38,
                   borderRadius: 10,

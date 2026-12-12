@@ -150,12 +150,16 @@ class StoreState extends Equatable {
     return unique.values.toList();
   }
 
-  List<StoreListingModel> sellersForBook(String bookId) => listings
-      .where((l) =>
-          l.bookId == bookId &&
-          l.isForSale &&
-          l.status == ListingStatus.available)
-      .toList();
+  List<StoreListingModel> sellersForBook(String bookId) {
+    final unique = <String, StoreListingModel>{};
+    for (final listing in listings.where((l) =>
+        l.bookId == bookId &&
+        l.isForSale &&
+        l.status == ListingStatus.available)) {
+      unique.putIfAbsent(listing.id, () => listing);
+    }
+    return unique.values.toList();
+  }
 
   StoreListingModel? findById(String id) {
     try {

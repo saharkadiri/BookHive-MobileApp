@@ -171,7 +171,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Store owner · Sale & exchange',
+                                    'Store owner · Books for sale',
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                   ),

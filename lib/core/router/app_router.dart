@@ -13,6 +13,8 @@ import '../../features/library/presentation/screens/library_shelf_grid_screen.da
 import '../../features/library/presentation/screens/my_library_screen.dart';
 import '../../features/library/presentation/screens/reading_companion_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/profile/presentation/screens/edit_goal_screen.dart';
+import '../../features/profile/presentation/screens/my_goals_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/user_info_screen.dart';
 import '../../features/profile/presentation/screens/your_posts_screen.dart';
@@ -132,6 +134,17 @@ class AppRouter {
           path: AppRoutes.yourPosts,
           parentNavigatorKey: _rootNavigatorKey,
           builder: (_, __) => const YourPostsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.myGoals,
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (_, __) => const MyGoalsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.editGoal,
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (_, state) =>
+              EditGoalScreen(bookId: state.pathParameters['id']!),
         ),
         GoRoute(
           path: AppRoutes.userInfo,

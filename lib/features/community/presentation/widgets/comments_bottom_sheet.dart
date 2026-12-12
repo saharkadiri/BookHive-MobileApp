@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/bloc/async_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
@@ -119,6 +120,8 @@ Future<void> showPostCommentsSheet(BuildContext context, String postId) {
                         final resultState =
                             await communityBloc.stream.firstWhere(
                           (state) =>
+                              !state.status.isLoading &&
+                              state.lastResult != null &&
                               !identical(state.lastResult, previousResult),
                         );
                         if (!context.mounted) return;

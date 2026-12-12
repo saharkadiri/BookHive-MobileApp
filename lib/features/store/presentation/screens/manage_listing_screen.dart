@@ -67,7 +67,10 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
     final previousResult = storeBloc.state.lastResult;
     storeBloc.add(StoreListingUpdated(updated));
     final resultState = await storeBloc.stream.firstWhere(
-      (state) => !identical(state.lastResult, previousResult),
+      (state) =>
+          !state.status.isLoading &&
+          state.lastResult != null &&
+          !identical(state.lastResult, previousResult),
     );
     if (!mounted) return;
     if (resultState.lastResult?.success == true) {
@@ -96,7 +99,10 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
       final previousResult = storeBloc.state.lastResult;
       storeBloc.add(StoreListingRemoved(_listing!.id));
       final resultState = await storeBloc.stream.firstWhere(
-        (state) => !identical(state.lastResult, previousResult),
+        (state) =>
+            !state.status.isLoading &&
+            state.lastResult != null &&
+            !identical(state.lastResult, previousResult),
       );
       if (!mounted) return;
       if (resultState.lastResult?.success == true) {
@@ -116,13 +122,13 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
     final listing = _listing;
     if (listing == null) {
       return const Scaffold(
-        appBar: HiveAppBar(showBack: true, showBrand: false),
+        appBar: HiveAppBar(showBack: true),
         body: Center(child: Text('Listing not found.')),
       );
     }
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       body: Form(
         key: _formKey,
         child: ListView(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/bloc/async_status.dart';
 import '../../../../core/models/post_model.dart';
 import '../../../../core/widgets/my_confirmation_dialog.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
@@ -66,7 +67,10 @@ Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
     final previousResult = communityBloc.state.lastResult;
     communityBloc.add(CommunityPostDeleted(post.id));
     final resultState = await communityBloc.stream.firstWhere(
-      (state) => !identical(state.lastResult, previousResult),
+      (state) =>
+          !state.status.isLoading &&
+          state.lastResult != null &&
+          !identical(state.lastResult, previousResult),
     );
     if (!context.mounted) return;
     if (resultState.lastResult?.success == true) {

@@ -113,7 +113,9 @@ class StoreRepository {
           'Listing was created, but its book or seller profile could not be loaded.',
         );
       }
-      _db.listings.insert(0, created);
+      _db.listings
+        ..removeWhere((item) => item.id == created.id)
+        ..insert(0, created);
       await _db.persistAll();
       return ReturnResult.ok(
         message: listing.isForExchange
@@ -123,6 +125,14 @@ class StoreRepository {
       );
     } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
+    } on ClientException {
+      return const ReturnResult.error(
+        'Cannot reach Supabase right now. Check the emulator/device internet & DNS connection and try again.',
+      );
+    } on TimeoutException {
+      return const ReturnResult.error(
+        'Connection timed out while contacting Supabase. Please try again.',
+      );
     } on Exception catch (error) {
       return ReturnResult.error(error.toString());
     }
@@ -157,6 +167,14 @@ class StoreRepository {
       return ReturnResult.ok(message: 'Listing changes saved!', data: listing);
     } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
+    } on ClientException {
+      return const ReturnResult.error(
+        'Cannot reach Supabase right now. Check the emulator/device internet & DNS connection and try again.',
+      );
+    } on TimeoutException {
+      return const ReturnResult.error(
+        'Connection timed out while contacting Supabase. Please try again.',
+      );
     } on Exception catch (error) {
       return ReturnResult.error(error.toString());
     }
@@ -180,6 +198,14 @@ class StoreRepository {
       return const ReturnResult.ok(message: 'Listing removed.');
     } on PostgrestException catch (error) {
       return ReturnResult.error(error.message);
+    } on ClientException {
+      return const ReturnResult.error(
+        'Cannot reach Supabase right now. Check the emulator/device internet & DNS connection and try again.',
+      );
+    } on TimeoutException {
+      return const ReturnResult.error(
+        'Connection timed out while contacting Supabase. Please try again.',
+      );
     } on Exception catch (error) {
       return ReturnResult.error(error.toString());
     }

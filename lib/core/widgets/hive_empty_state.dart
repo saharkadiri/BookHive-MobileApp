@@ -86,8 +86,6 @@ class HiveEmptyState extends StatelessWidget {
               'Publish an exchange proposal and discover a new story through another reader.',
           primaryLabel: 'Add an Exchange Proposal',
           onPrimaryTap: onPrimaryTap,
-          secondaryLabel: 'Back to My Store',
-          onSecondaryTap: onSecondaryTap,
         );
       case HiveEmptyVariant.noExchangeProposals:
         return HiveEmptyState(
@@ -108,8 +106,6 @@ class HiveEmptyState extends StatelessWidget {
               "Make room for your next read. Publish your first sale listing when you're ready.",
           primaryLabel: 'Add a Book for Sale',
           onPrimaryTap: onPrimaryTap,
-          secondaryLabel: 'Back to My Store',
-          onSecondaryTap: onSecondaryTap,
         );
       case HiveEmptyVariant.noFinishedBooks:
         return HiveEmptyState(

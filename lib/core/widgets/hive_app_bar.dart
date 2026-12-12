@@ -19,6 +19,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool isProfilePage;
   final bool isNotificationsPage;
   final VoidCallback? onBack;
+  final VoidCallback? onSettingsTap;
   final List<Widget>? extraActions;
 
   const HiveAppBar({
@@ -29,6 +30,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.isProfilePage = false,
     this.isNotificationsPage = false,
     this.onBack,
+    this.onSettingsTap,
     this.extraActions,
   });
 
@@ -79,8 +81,32 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
           },
         ),
         const SizedBox(width: 8),
-        if (isProfilePage)
-          // Profile page: Dark mode icon right next to Notifications
+        if (isProfilePage) ...[
+          if (onSettingsTap != null) ...[
+            Tooltip(
+              message: 'Settings',
+              child: InkWell(
+                onTap: onSettingsTap,
+                borderRadius: BorderRadius.circular(99),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: context.cardColor,
+                    border: Border.all(color: context.borderColor),
+                  ),
+                  child: Icon(
+                    Icons.settings_outlined,
+                    size: 19,
+                    color: context.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          // Profile page: Dark mode icon right next to Notifications/Settings
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: Tooltip(
@@ -106,8 +132,8 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-          )
-        else
+          ),
+        ] else
           // All other pages: Profile icon right next to Notifications
           Padding(
             padding: const EdgeInsets.only(right: 14),

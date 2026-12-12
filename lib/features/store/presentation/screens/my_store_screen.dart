@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
@@ -36,10 +35,9 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
         ? <StoreListingModel>[]
         : storeState.listingsForUser(user.id);
     final saleListings = myListings.where((l) => l.isForSale).toList();
-    final exchangeListings = myListings.where((l) => l.isForExchange).toList();
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
@@ -69,7 +67,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Text(
-                      '0 sale listings · 0 exchanges · 0 proposals',
+                      '0 sale listings',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -78,8 +76,10 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             HiveEmptyState.variant(
               HiveEmptyVariant.emptyMyStore,
               onPrimaryTap: () => context.push(AppRoutes.addListing),
-              onSecondaryTap: () =>
-                  context.push('${AppRoutes.addListing}?type=exchange'),
+              onSecondaryTap: () => MySnackBar.showInfo(
+                context,
+                'This feature is left for Sprint 2.',
+              ),
             ),
           ] else ...[
             // Awning banner card
@@ -97,6 +97,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                 ReaderCircleAvatar(
                   initials: user?.initials ?? 'BH',
                   radius: 22,
+                  imageUrl: user?.avatarUrl,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -140,8 +141,10 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                     variant: HiveButtonVariant.outlined,
                     height: 44,
                     borderRadius: 12,
-                    onPressed: () =>
-                        context.push('${AppRoutes.addListing}?type=exchange'),
+                    onPressed: () => MySnackBar.showInfo(
+                      context,
+                      'This feature is left for Sprint 2.',
+                    ),
                   ),
                 ),
               ],
@@ -152,7 +155,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: ['All', 'Sales Books', 'Exchange Books']
+                children: ['All', 'Sales Books']
                     .map(
                       (tab) => Padding(
                         padding: const EdgeInsets.only(right: 8),
@@ -229,74 +232,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-            ],
-
-            // Books for exchange
-            if (_selectedTab == 'All' || _selectedTab == 'Exchange Books') ...[
-              Text('Books for exchange',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 10),
-              if (exchangeListings.isEmpty)
-                // Screen 31: No exchange listings
-                HiveEmptyState.variant(
-                  HiveEmptyVariant.noExchangeListings,
-                  onPrimaryTap: () =>
-                      context.push('${AppRoutes.addListing}?type=exchange'),
-                )
-              else
-                ...exchangeListings.map(
-                  (l) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: StoreListingCard(
-                      listing: l,
-                      isOwnListing: true,
-                      actionLabel: 'Manage listing',
-                      onActionTap: () =>
-                          context.push(AppRoutes.manageListingPath(l.id)),
-                    ),
-                  ),
-                ),
-            ],
-
-            // Active exchange proposals
-            if (_selectedTab == 'All') ...[
-              const SizedBox(height: 8),
-              HiveCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Active exchange proposals · 1',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      "You offered Honey & Spice for Nina's The Bee Sting.",
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: context.textPrimary,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "Awaiting Nina's reply · Today",
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 12),
-                    HiveButton(
-                      label: 'Review proposal',
-                      variant: HiveButtonVariant.outlined,
-                      height: 40,
-                      borderRadius: 10,
-                      onPressed: () {
-                        MySnackBar.showInfo(
-                          context,
-                          'Full exchange proposal workflow is scheduled post-MVP.',
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
             ],
           ],
         ],
