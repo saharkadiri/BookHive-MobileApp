@@ -8,7 +8,9 @@ import 'package:bookhive_mvp/core/database/db_helper.dart';
 import 'package:bookhive_mvp/core/localization/locale_cubit.dart';
 import 'package:bookhive_mvp/core/models/book_model.dart';
 import 'package:bookhive_mvp/core/models/listing_model.dart';
+import 'package:bookhive_mvp/core/models/notification_model.dart';
 import 'package:bookhive_mvp/core/models/return_result.dart';
+import 'package:bookhive_mvp/core/router/app_routes.dart';
 import 'package:bookhive_mvp/core/services/service_locator.dart';
 import 'package:bookhive_mvp/core/theme/theme_cubit.dart';
 import 'package:bookhive_mvp/core/widgets/hive_chip.dart';
@@ -21,16 +23,21 @@ import 'package:bookhive_mvp/features/community/logic/community_bloc.dart';
 import 'package:bookhive_mvp/features/discovery/logic/book_catalog_bloc.dart';
 import 'package:bookhive_mvp/features/discovery/presentation/screens/discover_filters_screen.dart';
 import 'package:bookhive_mvp/features/library/logic/library_bloc.dart';
+import 'package:bookhive_mvp/features/notifications/data/notification_repository.dart';
 import 'package:bookhive_mvp/features/notifications/logic/notifications_bloc.dart';
+import 'package:bookhive_mvp/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:bookhive_mvp/features/profile/logic/goals_cubit.dart';
 import 'package:bookhive_mvp/features/profile/presentation/screens/my_goals_screen.dart';
 import 'package:bookhive_mvp/features/profile/presentation/screens/profile_screen.dart';
+import 'package:bookhive_mvp/features/profile/presentation/screens/your_posts_screen.dart';
 import 'package:bookhive_mvp/features/store/logic/store_bloc.dart';
 import 'package:bookhive_mvp/features/store/presentation/screens/add_listing_screen.dart';
 import 'package:bookhive_mvp/features/store/presentation/screens/my_store_screen.dart';
 import 'package:bookhive_mvp/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -542,4 +549,74 @@ void main() {
 
     expect(find.text('This feature is left for Sprint 2.'), findsOneWidget);
   });
+
+  testWidgets('Tapping postLiked notification navigates to YourPostsScreen',
+      (WidgetTester tester) async {
+    final repo = _FakePostLikedNotificationRepo();
+    final router = GoRouter(
+      initialLocation: AppRoutes.notifications,
+      routes: [
+        GoRoute(
+          path: AppRoutes.notifications,
+          builder: (_, __) => const NotificationsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.yourPosts,
+          builder: (_, __) => const YourPostsScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => AuthBloc(ServiceLocator.auth)),
+          BlocProvider(create: (_) => CommunityBloc(ServiceLocator.community)),
+          BlocProvider(create: (_) => NotificationsBloc(repo)),
+          BlocProvider(create: (_) => ThemeCubit()),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Nina', findRichText: true), findsOneWidget);
+    await tester.tap(find.textContaining('Nina', findRichText: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your posts'), findsOneWidget);
+  });
+}
+
+class _FakePostLikedNotificationRepo extends NotificationRepository {
+  _FakePostLikedNotificationRepo()
+      : super(DbHelper.instance, sl<SupabaseClient>());
+
+  final List<NotificationModel> _items = const [
+    NotificationModel(
+      id: 'n_post_like_1',
+      type: NotificationType.postLiked,
+      groupLabel: 'TODAY',
+      actorInitials: 'NA',
+      actorName: 'Nina',
+      bodyPrefix: ' liked your post',
+      targetPostId: 'p_1',
+    ),
+  ];
+
+  @override
+  Future<List<NotificationModel>> fetchNotifications() async => _items;
+
+  @override
+  Future<List<NotificationModel>> markAsRead(String id) async =>
+      _items.map((e) => e.id == id ? e.copyWith(isRead: true) : e).toList();
 }

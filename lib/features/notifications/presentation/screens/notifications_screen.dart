@@ -64,10 +64,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         }
         break;
       case NotificationType.postLiked:
-        // Community is already a branch in the persistent indexed shell.
-        // Replace the notification route and activate that branch rather than
-        // pushing a second copy of the same shell route on the root navigator.
-        context.go(AppRoutes.community);
+        context.push(AppRoutes.yourPosts);
         break;
     }
   }
