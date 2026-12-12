@@ -8,8 +8,12 @@ import 'core/services/service_locator.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    await Firebase.initializeApp();
-    await FcmService.initialize();
+    try {
+      await Firebase.initializeApp();
+      await FcmService.initialize();
+    } catch (error) {
+      debugPrint('Firebase startup failed: $error');
+    }
   }
   await ServiceLocator.setup();
   runApp(const BookHiveApp());

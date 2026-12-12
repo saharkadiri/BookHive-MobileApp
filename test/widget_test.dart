@@ -3,12 +3,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bookhive_mvp/app.dart';
+import 'package:bookhive_mvp/core/bloc/sync_cubit.dart';
 import 'package:bookhive_mvp/core/database/db_helper.dart';
 import 'package:bookhive_mvp/core/localization/locale_cubit.dart';
+import 'package:bookhive_mvp/core/models/book_model.dart';
+import 'package:bookhive_mvp/core/models/listing_model.dart';
 import 'package:bookhive_mvp/core/models/return_result.dart';
 import 'package:bookhive_mvp/core/services/service_locator.dart';
+import 'package:bookhive_mvp/core/theme/theme_cubit.dart';
+import 'package:bookhive_mvp/core/widgets/hive_chip.dart';
+import 'package:bookhive_mvp/core/widgets/hive_empty_state.dart';
 import 'package:bookhive_mvp/core/widgets/my_confirmation_dialog.dart';
 import 'package:bookhive_mvp/core/widgets/my_progress_button.dart';
+import 'package:bookhive_mvp/core/widgets/store_listing_card.dart';
+import 'package:bookhive_mvp/features/auth/logic/auth_bloc.dart';
+import 'package:bookhive_mvp/features/community/logic/community_bloc.dart';
+import 'package:bookhive_mvp/features/discovery/logic/book_catalog_bloc.dart';
+import 'package:bookhive_mvp/features/discovery/presentation/screens/discover_filters_screen.dart';
+import 'package:bookhive_mvp/features/library/logic/library_bloc.dart';
+import 'package:bookhive_mvp/features/notifications/logic/notifications_bloc.dart';
+import 'package:bookhive_mvp/features/profile/logic/goals_cubit.dart';
+import 'package:bookhive_mvp/features/profile/presentation/screens/my_goals_screen.dart';
+import 'package:bookhive_mvp/features/profile/presentation/screens/profile_screen.dart';
+import 'package:bookhive_mvp/features/store/logic/store_bloc.dart';
+import 'package:bookhive_mvp/features/store/presentation/screens/add_listing_screen.dart';
+import 'package:bookhive_mvp/features/store/presentation/screens/my_store_screen.dart';
+import 'package:bookhive_mvp/l10n/app_localizations.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -131,5 +153,393 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(confirmed, isTrue);
+  });
+
+  test('GoalsCubit saves and restores targets and deadlines locally', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cubit = GoalsCubit();
+    await cubit.loadForUser(userId: 'u_test');
+    await cubit.setYearlyTarget(18);
+    await cubit.setMonthlyTarget(3);
+    await cubit.setBookDeadline('book_1', DateTime(2026, 11, 20));
+    await cubit.close();
+
+    final reloaded = GoalsCubit();
+    await reloaded.loadForUser(userId: 'u_test');
+    expect(reloaded.state.yearlyTarget, 18);
+    expect(reloaded.state.monthlyTarget, 3);
+    expect(reloaded.state.deadlineFor('book_1'), DateTime(2026, 11, 20));
+
+    await reloaded.removeBookDeadline('book_1');
+    expect(reloaded.state.deadlineFor('book_1'), isNull);
+    await reloaded.close();
+  });
+
+  test('StoreState deduplicates listings across browse, user, and book sellers',
+      () {
+    const duplicateExchange = StoreListingModel(
+      id: 'lst_1',
+      bookId: 'b_1',
+      title: 'Test Book',
+      author: 'Author A',
+      description: 'Copy',
+      genre: 'Fiction',
+      condition: 'Good',
+      language: 'English',
+      type: ListingType.exchange,
+      sellerId: 'u_1',
+      sellerName: 'Reader One',
+      sellerUsername: 'Reader One',
+      sellerCity: 'Algiers',
+      sellerPhone: '0555000001',
+      coverStartColor: Color(0xFFF6C619),
+      coverEndColor: Color(0xFFD69F10),
+    );
+    const saleListing = StoreListingModel(
+      id: 'lst_2',
+      bookId: 'b_1',
+      title: 'Test Book',
+      author: 'Author A',
+      description: 'Copy',
+      genre: 'Fiction',
+      condition: 'Like new',
+      language: 'English',
+      type: ListingType.sale,
+      priceDa: 1200,
+      sellerId: 'u_2',
+      sellerName: 'Reader Two',
+      sellerUsername: 'Reader Two',
+      sellerCity: 'Oran',
+      sellerPhone: '0555000002',
+      coverStartColor: Color(0xFFF6C619),
+      coverEndColor: Color(0xFFD69F10),
+    );
+    const state = StoreState(
+      listings: [duplicateExchange, duplicateExchange, saleListing, saleListing],
+    );
+
+    expect(state.browseListings.length, 2);
+    expect(state.listingsForUser('u_1').length, 1);
+    expect(state.sellersForBook('b_1').length, 1);
+  });
+
+  testWidgets(
+      'SellerRowCard hides Contact seller when phone empty or own listing',
+      (WidgetTester tester) async {
+    const noPhoneSale = StoreListingModel(
+      id: 'l_no_phone',
+      bookId: 'b_1',
+      title: 'Book',
+      author: 'Author',
+      description: '',
+      genre: 'Fiction',
+      condition: 'Good',
+      language: 'English',
+      type: ListingType.sale,
+      priceDa: 1000,
+      sellerId: 'u_other',
+      sellerName: 'Seller A',
+      sellerUsername: 'Seller A',
+      sellerCity: 'Algiers',
+      sellerPhone: '',
+      coverStartColor: Color(0xFFF6C619),
+      coverEndColor: Color(0xFFD69F10),
+    );
+    const withPhoneSale = StoreListingModel(
+      id: 'l_with_phone',
+      bookId: 'b_1',
+      title: 'Book',
+      author: 'Author',
+      description: '',
+      genre: 'Fiction',
+      condition: 'Good',
+      language: 'English',
+      type: ListingType.sale,
+      priceDa: 1000,
+      sellerId: 'u_other',
+      sellerName: 'Seller B',
+      sellerUsername: 'Seller B',
+      sellerCity: 'Algiers',
+      sellerPhone: '0555123456',
+      coverStartColor: Color(0xFFF6C619),
+      coverEndColor: Color(0xFFD69F10),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              SellerRowCard(
+                listing: noPhoneSale,
+                onContactTap: () {},
+                onBuyTap: () {},
+              ),
+              SellerRowCard(
+                listing: withPhoneSale,
+                isOwnListing: true,
+                onContactTap: () {},
+                onBuyTap: () {},
+              ),
+              SellerRowCard(
+                listing: withPhoneSale,
+                isOwnListing: false,
+                onContactTap: () {},
+                onBuyTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Contact seller'), findsOneWidget);
+    expect(find.text('Manage listing'), findsOneWidget);
+    expect(find.text('Buy book'), findsNWidgets(2));
+  });
+
+  testWidgets('My Store empty variants omit Back to My Store button',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                HiveEmptyState.variant(
+                  HiveEmptyVariant.noExchangeListings,
+                  onPrimaryTap: () {},
+                  onSecondaryTap: () {},
+                ),
+                HiveEmptyState.variant(
+                  HiveEmptyVariant.noSaleListings,
+                  onPrimaryTap: () {},
+                  onSecondaryTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Back to My Store'), findsNothing);
+    expect(find.text('Add an Exchange Proposal'), findsOneWidget);
+    expect(find.text('Add a Book for Sale'), findsOneWidget);
+  });
+
+  testWidgets('DiscoverFiltersScreen omits Read/Readed and filters catalog',
+      (WidgetTester tester) async {
+    const books = [
+      BookModel(
+        id: 'b_satire',
+        title: 'Satire Tale',
+        author: 'Author X',
+        description: 'Desc',
+        genre: 'Satire',
+        language: 'English',
+        year: 2023,
+        pages: 300,
+        averageRating: 4.5,
+        ratingCount: 10,
+        lowestPriceDa: 1500,
+        coverStartColor: Color(0xFFF6C619),
+        coverEndColor: Color(0xFFD69F10),
+      ),
+      BookModel(
+        id: 'b_fantasy',
+        title: 'Fantasy Quest',
+        author: 'Author Y',
+        description: 'Desc',
+        genre: 'Fantasy',
+        language: 'French',
+        year: 2022,
+        pages: 250,
+        averageRating: 3.5,
+        ratingCount: 4,
+        coverStartColor: Color(0xFF28594B),
+        coverEndColor: Color(0xFF1A3A31),
+      ),
+    ];
+
+    const state = BookCatalogState(
+      books: books,
+      filterGenre: 'Satire',
+      filterLanguage: 'English',
+      filterMinRating: 4.0,
+      filterForSaleOnly: true,
+    );
+    expect(state.discoverResults.map((b) => b.id).toList(), ['b_satire']);
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => BookCatalogBloc(ServiceLocator.books)),
+          BlocProvider(create: (_) => AuthBloc(ServiceLocator.auth)),
+          BlocProvider(
+            create: (_) => NotificationsBloc(ServiceLocator.notifications),
+          ),
+          BlocProvider(create: (_) => ThemeCubit()),
+        ],
+        child: const MaterialApp(
+          home: DiscoverFiltersScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Read'), findsNothing);
+    expect(find.text('Readed'), findsNothing);
+    expect(find.text('For sale only'), findsOneWidget);
+  });
+
+  testWidgets('MyGoalsScreen renders yearly/monthly steppers and updates target',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final goalsCubit = GoalsCubit();
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: goalsCubit),
+          BlocProvider(create: (_) => LibraryBloc(ServiceLocator.library)),
+          BlocProvider(create: (_) => AuthBloc(ServiceLocator.auth)),
+          BlocProvider(
+            create: (_) => NotificationsBloc(ServiceLocator.notifications),
+          ),
+          BlocProvider(create: (_) => ThemeCubit()),
+        ],
+        child: const MaterialApp(
+          home: MyGoalsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Goals'), findsOneWidget);
+    expect(find.text('This year'), findsOneWidget);
+    expect(find.text('This month'), findsOneWidget);
+    expect(find.text('Finish a book by...'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.add_rounded).first);
+    await tester.pump();
+    expect(goalsCubit.state.yearlyTarget, 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await goalsCubit.close();
+  });
+
+  testWidgets('AddListingScreen renders book languages as HiveChip buttons',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => AuthBloc(ServiceLocator.auth)),
+          BlocProvider(create: (_) => BookCatalogBloc(ServiceLocator.books)),
+          BlocProvider(create: (_) => StoreBloc(ServiceLocator.store)),
+          BlocProvider(
+            create: (_) => NotificationsBloc(ServiceLocator.notifications),
+          ),
+          BlocProvider(create: (_) => ThemeCubit()),
+        ],
+        child: const MaterialApp(
+          home: AddListingScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Book language *'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(HiveChip, 'English'), findsOneWidget);
+    expect(find.widgetWithText(HiveChip, 'French'), findsOneWidget);
+    expect(find.widgetWithText(HiveChip, 'Arabic'), findsOneWidget);
+  });
+
+  testWidgets(
+      'ProfileScreen shows Settings icon in AppBar and opens sheet without overflow',
+      (WidgetTester tester) async {
+    final localeCubit = LocaleCubit();
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => AuthBloc(ServiceLocator.auth)),
+          BlocProvider(create: (_) => LibraryBloc(ServiceLocator.library)),
+          BlocProvider(create: (_) => StoreBloc(ServiceLocator.store)),
+          BlocProvider(create: (_) => CommunityBloc(ServiceLocator.community)),
+          BlocProvider(
+            create: (_) => NotificationsBloc(ServiceLocator.notifications),
+          ),
+          BlocProvider(create: (_) => GoalsCubit()),
+          BlocProvider(create: (_) => ThemeCubit()),
+          BlocProvider.value(value: localeCubit),
+          BlocProvider(create: (_) => SyncCubit(ServiceLocator.sync)),
+        ],
+        child: BlocBuilder<LocaleCubit, Locale>(
+          builder: (_, locale) => MaterialApp(
+            locale: locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: const ProfileScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Image'), findsNothing);
+    expect(find.text('Change Image'), findsNothing);
+    expect(find.byIcon(Icons.add_a_photo_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Français'), findsOneWidget);
+    await tester.tap(find.text('Français'));
+    await tester.pumpAndSettle();
+    expect(localeCubit.state.languageCode, 'fr');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await localeCubit.close();
+  });
+
+  testWidgets('MyStoreScreen omits Settings icon and notifies exchange Sprint 2',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => AuthBloc(ServiceLocator.auth)),
+          BlocProvider(create: (_) => StoreBloc(ServiceLocator.store)),
+          BlocProvider(
+            create: (_) => NotificationsBloc(ServiceLocator.notifications),
+          ),
+          BlocProvider(create: (_) => ThemeCubit()),
+        ],
+        child: const MaterialApp(
+          home: MyStoreScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.settings_outlined), findsNothing);
+    await tester.tap(find.text('Add an Exchange Proposal'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This feature is left for Sprint 2.'), findsOneWidget);
   });
 }

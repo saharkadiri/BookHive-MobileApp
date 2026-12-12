@@ -33,6 +33,7 @@ Future<void> showSellerContactSheet(
   BuildContext context, {
   required StoreListingModel listing,
 }) {
+  if (listing.sellerPhone.trim().isEmpty) return Future<void>.value();
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -83,9 +84,10 @@ Future<void> showSellerContactSheet(
                         Expanded(
                           child: Text(
                             listing.sellerPhone,
-                            style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
+                            style:
+                                Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
                           ),
                         ),
                       ],
@@ -98,8 +100,11 @@ Future<void> showSellerContactSheet(
                 label: 'Copy phone number',
                 leadingIcon: Icons.copy_rounded,
                 borderRadius: 12,
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: listing.sellerPhone));
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: listing.sellerPhone),
+                  );
+                  if (!context.mounted || !ctx.mounted) return;
                   Navigator.of(ctx).pop();
                   MySnackBar.showSuccess(
                     context,

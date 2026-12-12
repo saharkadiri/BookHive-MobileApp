@@ -110,7 +110,8 @@ class StoreState extends Equatable {
 
   List<StoreListingModel> get browseListings {
     final q = query.trim().toLowerCase();
-    return listings.where((l) {
+    final visible = listings.where((l) {
+      if (l.status != ListingStatus.available) return false;
       final typeOk = activeFilter == 'All listings' ||
           (activeFilter == 'For sale' && l.isForSale) ||
           (activeFilter == 'For exchange' && l.isForExchange);
@@ -133,14 +134,32 @@ class StoreState extends Equatable {
       }
 
       return typeOk && queryOk && genreOk && condOk && priceOk;
-    }).toList();
+    });
+    final unique = <String, StoreListingModel>{};
+    for (final listing in visible) {
+      unique.putIfAbsent(listing.id, () => listing);
+    }
+    return unique.values.toList();
   }
 
-  List<StoreListingModel> listingsForUser(String userId) =>
-      listings.where((l) => l.sellerId == userId).toList();
+  List<StoreListingModel> listingsForUser(String userId) {
+    final unique = <String, StoreListingModel>{};
+    for (final listing in listings.where((l) => l.sellerId == userId)) {
+      unique.putIfAbsent(listing.id, () => listing);
+    }
+    return unique.values.toList();
+  }
 
-  List<StoreListingModel> sellersForBook(String bookId) =>
-      listings.where((l) => l.bookId == bookId && l.isForSale).toList();
+  List<StoreListingModel> sellersForBook(String bookId) {
+    final unique = <String, StoreListingModel>{};
+    for (final listing in listings.where((l) =>
+        l.bookId == bookId &&
+        l.isForSale &&
+        l.status == ListingStatus.available)) {
+      unique.putIfAbsent(listing.id, () => listing);
+    }
+    return unique.values.toList();
+  }
 
   StoreListingModel? findById(String id) {
     try {
@@ -241,10 +260,16 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
     final res = await _storeRepository.addListing(event.listing);
-    final created = res.data ?? event.listing;
+    final nextListings = res.success && res.data != null
+        ? [
+            res.data!,
+            ...state.listings.where((item) => item.id != res.data!.id),
+          ]
+        : state.listings;
     emit(state.copyWith(
-      status: AsyncStatus.success,
-      listings: [created, ...state.listings],
+      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
+      listings: nextListings,
+      errorMessage: res.success ? null : res.message,
       lastResult: res,
     ));
   }
@@ -255,12 +280,14 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
     final res = await _storeRepository.updateListing(event.listing);
-    final updated = res.data ?? event.listing;
-    final next =
-        state.listings.map((l) => l.id == updated.id ? updated : l).toList();
+    final updated = res.data;
+    final next = res.success && updated != null
+        ? state.listings.map((l) => l.id == updated.id ? updated : l).toList()
+        : state.listings;
     emit(state.copyWith(
-      status: AsyncStatus.success,
+      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
       listings: next,
+      errorMessage: res.success ? null : res.message,
       lastResult: res,
     ));
   }
@@ -271,11 +298,13 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
     final res = await _storeRepository.removeListing(event.listingId);
-    final next =
-        state.listings.where((l) => l.id != event.listingId).toList();
+    final next = res.success
+        ? state.listings.where((l) => l.id != event.listingId).toList()
+        : state.listings;
     emit(state.copyWith(
-      status: AsyncStatus.success,
+      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
       listings: next,
+      errorMessage: res.success ? null : res.message,
       lastResult: res,
     ));
   }

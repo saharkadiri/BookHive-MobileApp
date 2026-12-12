@@ -122,7 +122,10 @@ class NotificationsScreen extends StatelessWidget {
                       borderRadius: 12,
                       onPressed: () {
                         Navigator.of(ctx).pop();
-                        MySnackBar.showInfo(context, 'Proposal declined.');
+                        MySnackBar.showInfo(
+                          context,
+                          'This feature is left for Sprint 2.',
+                        );
                       },
                     ),
                   ),
@@ -134,9 +137,9 @@ class NotificationsScreen extends StatelessWidget {
                       borderRadius: 12,
                       onPressed: () {
                         Navigator.of(ctx).pop();
-                        MySnackBar.showSuccess(
+                        MySnackBar.showInfo(
                           context,
-                          'Swap accepted! Reach ${item.actorName} at ${item.contactPhone ?? 'their phone'}.',
+                          'This feature is left for Sprint 2.',
                         );
                       },
                     ),
@@ -157,7 +160,6 @@ class NotificationsScreen extends StatelessWidget {
     return Scaffold(
       appBar: const HiveAppBar(
         showBack: true,
-        showBrand: false,
         isNotificationsPage: true,
       ),
       body: BlocConsumer<NotificationsBloc, NotificationsState>(

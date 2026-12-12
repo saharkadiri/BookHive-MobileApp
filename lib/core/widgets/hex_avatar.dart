@@ -69,12 +69,16 @@ class ReaderCircleAvatar extends StatelessWidget {
   final String initials;
   final double radius;
   final bool showEditBadge;
+  final String? imageUrl;
+  final IconData badgeIcon;
 
   const ReaderCircleAvatar({
     super.key,
     required this.initials,
     this.radius = 24,
     this.showEditBadge = false,
+    this.imageUrl,
+    this.badgeIcon = Icons.edit_rounded,
   });
 
   @override
@@ -91,14 +95,19 @@ class ReaderCircleAvatar extends StatelessWidget {
           child: CircleAvatar(
             radius: radius,
             backgroundColor: const Color(0xFFFFF4D6),
-            child: Text(
-              initials,
-              style: TextStyle(
-                color: AppColors.espresso,
-                fontSize: radius * 0.65,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            child: imageUrl == null || imageUrl!.isEmpty
+                ? _initials(initials, radius)
+                : ClipOval(
+                    child: Image.network(
+                      imageUrl!,
+                      width: radius * 2,
+                      height: radius * 2,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (_, child, progress) =>
+                          progress == null ? child : _initials(initials, radius),
+                      errorBuilder: (_, __, ___) => _initials(initials, radius),
+                    ),
+                  ),
           ),
         ),
         if (showEditBadge)
@@ -113,10 +122,21 @@ class ReaderCircleAvatar extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
               ),
-              child: const Icon(Icons.edit_rounded, size: 13, color: Colors.white),
+              child: Icon(badgeIcon, size: 13, color: Colors.white),
             ),
           ),
       ],
+    );
+  }
+
+  Widget _initials(String value, double avatarRadius) {
+    return Text(
+      value,
+      style: TextStyle(
+        color: AppColors.espresso,
+        fontSize: avatarRadius * 0.65,
+        fontWeight: FontWeight.w800,
+      ),
     );
   }
 }

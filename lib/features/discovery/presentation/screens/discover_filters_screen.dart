@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
@@ -15,15 +16,9 @@ class DiscoverFiltersScreen extends StatefulWidget {
 }
 
 class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
-  static const _genres = [
+  static final _genres = [
     'All genres',
-    'Fiction',
-    'Contemporary',
-    'Romance',
-    'Fantasy',
-    'Mystery',
-    'Historical',
-    'Nonfiction',
+    ...AppGenres.bookCategories,
   ];
 
   static const _languages = [

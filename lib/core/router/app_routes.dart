@@ -8,6 +8,7 @@ class AppRoutes {
   static const String welcome = '/welcome';
   static const String login = '/login';
   static const String signUp = '/signup';
+  static const String authCallback = '/login-callback';
 
   // Bottom-nav root tabs
   static const String home = '/home';
@@ -21,6 +22,9 @@ class AppRoutes {
   static const String storeFilters = '/store/filters';
   static const String notifications = '/notifications';
   static const String yourPosts = '/profile/posts';
+  static const String myGoals = '/profile/goals';
+  static const String editGoal = '/profile/goals/edit/:id';
+  static String editGoalPath(String bookId) => '/profile/goals/edit/$bookId';
 
   static const String userInfo = '/user/:id';
   static String userInfoPath(String id) => '/user/$id';

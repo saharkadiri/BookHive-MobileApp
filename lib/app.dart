@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'core/bloc/sync_cubit.dart';
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_router.dart';
+import 'core/router/app_routes.dart';
+import 'core/services/fcm_service.dart';
 import 'core/services/service_locator.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
@@ -13,6 +18,7 @@ import 'features/community/logic/community_bloc.dart';
 import 'features/discovery/logic/book_catalog_bloc.dart';
 import 'features/library/logic/library_bloc.dart';
 import 'features/notifications/logic/notifications_bloc.dart';
+import 'features/profile/logic/goals_cubit.dart';
 import 'features/store/logic/store_bloc.dart';
 import 'l10n/app_localizations.dart';
 
@@ -25,6 +31,7 @@ class BookHiveApp extends StatefulWidget {
 
 class _BookHiveAppState extends State<BookHiveApp> {
   late final GoRouter _router;
+  StreamSubscription<Map<String, dynamic>>? _fcmTapSub;
 
   @override
   void initState() {
@@ -32,6 +39,17 @@ class _BookHiveAppState extends State<BookHiveApp> {
     _router = AppRouter.createRouter(
       initiallyLoggedIn: ServiceLocator.isAuthenticated,
     );
+    _fcmTapSub = FcmService.onNotificationTap.listen((_) {
+      if (ServiceLocator.isAuthenticated) {
+        _router.push(AppRoutes.notifications);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _fcmTapSub?.cancel();
+    super.dispose();
   }
 
   @override
@@ -67,8 +85,27 @@ class _BookHiveAppState extends State<BookHiveApp> {
           create: (_) => NotificationsBloc(ServiceLocator.notifications)
             ..add(const NotificationsLoadRequested()),
         ),
+        BlocProvider(
+          create: (_) => GoalsCubit()..loadForUser(),
+        ),
       ],
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
+      child: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (prev, curr) => prev.user?.id != curr.user?.id,
+        listener: (context, authState) {
+          final u = authState.user;
+          context.read<GoalsCubit>().loadForUser(
+                userId: u?.id,
+                initialYearly: u?.yearlyGoalTarget ?? 0,
+                initialMonthly: u?.monthlyGoalTarget ?? 0,
+              );
+          if (u != null) {
+            FcmService.syncTokenForUser(sl<SupabaseClient>(), u.id);
+            context
+                .read<NotificationsBloc>()
+                .add(const NotificationsLoadRequested());
+          }
+        },
+        child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
           return BlocBuilder<LocaleCubit, Locale>(
             builder: (context, locale) {
@@ -91,6 +128,7 @@ class _BookHiveAppState extends State<BookHiveApp> {
             },
           );
         },
+      ),
       ),
     );
   }

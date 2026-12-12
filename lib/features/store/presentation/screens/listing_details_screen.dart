@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/models/listing_model.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cover_art.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_dialogs.dart';
+import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
@@ -23,11 +25,12 @@ class ListingDetailsScreen extends StatelessWidget {
     final listing = context.select(
       (StoreBloc b) => b.state.findById(listingId),
     );
-    final currentUserId = context.select((AuthBloc b) => b.state.user?.id ?? '');
+    final currentUserId =
+        context.select((AuthBloc b) => b.state.user?.id ?? '');
 
     if (listing == null) {
       return const Scaffold(
-        appBar: HiveAppBar(showBack: true, showBrand: false),
+        appBar: HiveAppBar(showBack: true),
         body: Center(child: Text('Listing not found.')),
       );
     }
@@ -36,7 +39,7 @@ class ListingDetailsScreen extends StatelessWidget {
     final isOwn = listing.sellerId == currentUserId;
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
@@ -48,12 +51,24 @@ class ListingDetailsScreen extends StatelessWidget {
                     AppRoutes.manageListingPath(listing.id),
                   ),
                 )
-              : HiveButton(
-                  label: isSale ? 'Contact Seller' : 'Propose an Exchange',
-                  borderRadius: 14,
-                  onPressed: () =>
-                      showSellerContactSheet(context, listing: listing),
-                ),
+              : !isSale
+                  ? HiveButton(
+                      label: 'Propose an Exchange',
+                      borderRadius: 14,
+                      onPressed: () => MySnackBar.showInfo(
+                        context,
+                        'This feature is left for Sprint 2.',
+                      ),
+                    )
+                  : listing.status == ListingStatus.available &&
+                          listing.sellerPhone.trim().isNotEmpty
+                      ? HiveButton(
+                          label: 'Contact Seller',
+                          borderRadius: 14,
+                          onPressed: () =>
+                              showSellerContactSheet(context, listing: listing),
+                        )
+                      : const SizedBox.shrink(),
         ),
       ),
       body: ListView(
@@ -113,9 +128,7 @@ class ListingDetailsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        isSale
-                            ? listing.formattedPrice
-                            : 'Open to a book swap',
+                        isSale ? listing.formattedPrice : 'Open to a book swap',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -152,7 +165,7 @@ class ListingDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${listing.sellerName} · @${listing.sellerUsername}',
+                        listing.sellerName,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -168,14 +181,6 @@ class ListingDetailsScreen extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Phone: ${listing.sellerPhone}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: context.textPrimary,
-                            ),
                       ),
                     ],
                   ),

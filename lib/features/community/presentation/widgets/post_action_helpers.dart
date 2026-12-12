@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/bloc/async_status.dart';
 import '../../../../core/models/post_model.dart';
 import '../../../../core/widgets/my_confirmation_dialog.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
@@ -50,9 +51,8 @@ Future<void> handlePostMenuAction(
 
 /// Delete post confirmation guarded by [MyConfirmationDialog].
 Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
-  final preview = post.text.length > 90
-      ? '${post.text.substring(0, 90)}...'
-      : post.text;
+  final preview =
+      post.text.length > 90 ? '${post.text.substring(0, 90)}...' : post.text;
   final confirmed = await MyConfirmationDialog.show(
     context,
     title: 'Delete post?',
@@ -63,8 +63,24 @@ Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
   );
 
   if (confirmed && context.mounted) {
-    context.read<CommunityBloc>().add(CommunityPostDeleted(post.id));
-    MySnackBar.showSuccess(context, 'Post deleted.');
+    final communityBloc = context.read<CommunityBloc>();
+    final previousResult = communityBloc.state.lastResult;
+    communityBloc.add(CommunityPostDeleted(post.id));
+    final resultState = await communityBloc.stream.firstWhere(
+      (state) =>
+          !state.status.isLoading &&
+          state.lastResult != null &&
+          !identical(state.lastResult, previousResult),
+    );
+    if (!context.mounted) return;
+    if (resultState.lastResult?.success == true) {
+      MySnackBar.showSuccess(context, resultState.lastResult!.message);
+    } else {
+      MySnackBar.showError(
+        context,
+        resultState.lastResult?.message ?? 'Could not delete the post.',
+      );
+    }
   }
 }
 
@@ -103,9 +119,9 @@ Future<void> _showReportPostSheet(BuildContext context, PostModel post) async {
                         CommunityPostReported(postId: post.id, reason: reason),
                       );
                   Navigator.of(ctx).pop();
-                  MySnackBar.showSuccess(
+                  MySnackBar.showInfo(
                     context,
-                    'Thank you. Post reported and hidden from your feed.',
+                    'Post hidden from your feed. Reports are not stored yet.',
                   );
                 },
               ),

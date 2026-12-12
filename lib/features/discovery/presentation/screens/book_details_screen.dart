@@ -86,18 +86,42 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         return;
                       }
                       final user = context.read<AuthBloc>().state.user;
-                      if (user != null) {
-                        context.read<BookCatalogBloc>().add(
-                              BookCommentAdded(
-                                bookId: book.id,
-                                author: user,
-                                rating: selectedRating,
-                                comment: text,
-                              ),
-                            );
+                      if (user == null) {
+                        MySnackBar.showError(
+                          ctx,
+                          'Sign in to post a review.',
+                        );
+                        return;
                       }
-                      Navigator.of(ctx).pop();
-                      MySnackBar.showSuccess(context, 'Review posted!');
+                      final catalogBloc = context.read<BookCatalogBloc>();
+                      final previousResult = catalogBloc.state.lastResult;
+                      catalogBloc.add(
+                        BookCommentAdded(
+                          bookId: book.id,
+                          author: user,
+                          rating: selectedRating,
+                          comment: text,
+                        ),
+                      );
+                      final savedState = await catalogBloc.stream.firstWhere(
+                        (state) =>
+                            state.lastResult != null &&
+                            !identical(state.lastResult, previousResult),
+                      );
+                      if (!ctx.mounted || !context.mounted) return;
+                      if (savedState.lastResult?.success == true) {
+                        Navigator.of(ctx).pop();
+                        MySnackBar.showSuccess(
+                          context,
+                          savedState.lastResult?.message ?? 'Review posted!',
+                        );
+                      } else {
+                        MySnackBar.showError(
+                          ctx,
+                          savedState.lastResult?.message ??
+                              'Could not post review.',
+                        );
+                      }
                     },
                   ),
                 ],
@@ -115,6 +139,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     final book = context.select(
       (BookCatalogBloc b) => b.state.findById(widget.bookId),
     );
+    final currentUserId =
+        context.select((AuthBloc b) => b.state.user?.id ?? '');
     final readingStatus = context.select(
       (LibraryBloc b) => b.state.statusForBook(widget.bookId),
     );
@@ -137,7 +163,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
             .fold<int?>(null, (a, b) => a == null || b < a ? b : a);
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
@@ -241,16 +267,25 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         child: _StatusToggleButton(
                           label: status.label,
                           isSelected: selected,
-                          onTap: () {
-                            context.read<LibraryBloc>().add(
-                                  LibraryStatusUpdated(
-                                    book: book,
-                                    status: status,
-                                  ),
-                                );
-                            MySnackBar.showSuccess(
+                          onTap: () async {
+                            final libraryBloc = context.read<LibraryBloc>();
+                            final previousResult = libraryBloc.state.lastResult;
+                            libraryBloc.add(
+                              LibraryStatusUpdated(
+                                book: book,
+                                status: status,
+                              ),
+                            );
+                            final savedState =
+                                await libraryBloc.stream.firstWhere(
+                              (state) =>
+                                  state.lastResult != null &&
+                                  !identical(state.lastResult, previousResult),
+                            );
+                            if (!context.mounted) return;
+                            MySnackBar.showFromResult(
                               context,
-                              'Added "${book.title}" to ${status.label}',
+                              savedState.lastResult!,
                             );
                           },
                         ),
@@ -311,14 +346,17 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 const SizedBox(height: 6),
                 InteractiveStarRating(
                   currentRating: book.userRating ?? 0,
-                  onRated: (star) {
-                    context
-                        .read<BookCatalogBloc>()
-                        .add(BookRated(bookId: book.id, rating: star));
-                    MySnackBar.showSuccess(
-                      context,
-                      'Saved your $star-star rating!',
+                  onRated: (star) async {
+                    final catalogBloc = context.read<BookCatalogBloc>();
+                    final previousResult = catalogBloc.state.lastResult;
+                    catalogBloc.add(BookRated(bookId: book.id, rating: star));
+                    final savedState = await catalogBloc.stream.firstWhere(
+                      (state) =>
+                          state.lastResult != null &&
+                          !identical(state.lastResult, previousResult),
                     );
+                    if (!context.mounted) return;
+                    MySnackBar.showFromResult(context, savedState.lastResult!);
                   },
                 ),
                 Text(
@@ -396,16 +434,22 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     )
                   else ...[
                     ...sellers.map(
-                      (listing) => SellerRowCard(
-                        listing: listing,
-                        onContactTap: () => showSellerContactSheet(
-                          context,
+                      (listing) {
+                        final isOwn = listing.sellerId == currentUserId;
+                        return SellerRowCard(
                           listing: listing,
-                        ),
-                        onBuyTap: () => context.push(
-                          AppRoutes.listingDetailsPath(listing.id),
-                        ),
-                      ),
+                          isOwnListing: isOwn,
+                          onContactTap: () => showSellerContactSheet(
+                            context,
+                            listing: listing,
+                          ),
+                          onBuyTap: () => context.push(
+                            isOwn
+                                ? AppRoutes.manageListingPath(listing.id)
+                                : AppRoutes.listingDetailsPath(listing.id),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 6),
                     Text(

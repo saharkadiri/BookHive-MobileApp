@@ -3,12 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../core/widgets/store_listing_card.dart';
@@ -36,15 +34,16 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final currentUserId = context.select((AuthBloc b) => b.state.user?.id ?? '');
+    final currentUserId =
+        context.select((AuthBloc b) => b.state.user?.id ?? '');
 
     return Scaffold(
       appBar: const HiveAppBar(),
       body: BlocBuilder<StoreBloc, StoreState>(
         builder: (context, state) {
           final listings = state.browseListings;
-          final uniqueOwners =
-              <String, ({String id, String name, String username, String initials})>{};
+          final uniqueOwners = <String,
+              ({String id, String name, String username, String initials})>{};
           for (final l in state.listings) {
             uniqueOwners.putIfAbsent(
               l.sellerId,
@@ -56,10 +55,6 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
               ),
             );
           }
-
-          final filterSummary = state.activeFilterCount > 0
-              ? '${state.activeFilterCount} active · tap to edit'
-              : 'Genre, condition & price';
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
@@ -83,67 +78,44 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                 onPressed: () => context.push(AppRoutes.myStore),
               ),
               const SizedBox(height: 12),
-              HiveSearchBar(
-                controller: _searchCtrl,
-                hint: l10n.searchStoreHint,
-                onChanged: (v) =>
-                    context.read<StoreBloc>().add(StoreQueryChanged(v)),
-              ),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: ['All listings', 'For sale', 'For exchange']
-                      .map(
-                        (f) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: HiveChip(
-                            label: f,
-                            isSelected: state.activeFilter == f,
-                            onTap: () => context
-                                .read<StoreBloc>()
-                                .add(StoreFilterChanged(f)),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  HiveSearchBar(
+                    controller: _searchCtrl,
+                    hint: l10n.searchStoreHint,
+                    onChanged: (v) =>
+                        context.read<StoreBloc>().add(StoreQueryChanged(v)),
+                    onFilterTap: () => context.push(AppRoutes.storeFilters),
+                  ),
+                  if (state.activeFilterCount > 0)
+                    Positioned(
+                      right: 2,
+                      top: -4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.honey,
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(
+                            color: AppColors.espresso,
+                            width: 1.2,
                           ),
                         ),
-                      )
-                      .toList(),
-                ),
-              ),
-              const SizedBox(height: 10),
-              HiveCard(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                onTap: () => context.push(AppRoutes.storeFilters),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.tune_rounded,
-                      size: 18,
-                      color: state.activeFilterCount > 0
-                          ? AppColors.honeyDark
-                          : context.textPrimary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(l10n.filtersLabel,
-                        style: Theme.of(context).textTheme.titleSmall),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        filterSummary,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: state.activeFilterCount > 0
-                                  ? AppColors.honeyDark
-                                  : context.textSecondary,
-                              fontWeight: state.activeFilterCount > 0
-                                  ? FontWeight.w700
-                                  : FontWeight.normal,
-                            ),
+                        child: Text(
+                          '${state.activeFilterCount}',
+                          style: const TextStyle(
+                            color: AppColors.espresso,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded,
-                        color: context.textSecondary),
-                  ],
-                ),
+                ],
               ),
               const SizedBox(height: 18),
               Text(l10n.fromTheHive,
@@ -193,13 +165,13 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${owner.name} · @${owner.username}',
+                                    owner.name,
                                     style:
                                         Theme.of(context).textTheme.titleSmall,
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Store owner · Sale & exchange',
+                                    'Store owner · Books for sale',
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                   ),

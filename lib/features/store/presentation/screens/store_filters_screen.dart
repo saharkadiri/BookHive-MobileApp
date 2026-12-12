@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_chip.dart';
+import '../../../../core/widgets/my_snack_bar.dart';
 import '../../logic/store_bloc.dart';
 
 ///  Working Store Filter
@@ -85,7 +86,7 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
@@ -111,7 +112,16 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
                 .map((t) => HiveChip(
                       label: t,
                       isSelected: _listingType == t,
-                      onTap: () => setState(() => _listingType = t),
+                      onTap: () {
+                        if (t == 'For exchange') {
+                          MySnackBar.showInfo(
+                            context,
+                            'This feature is left for Sprint 2.',
+                          );
+                          return;
+                        }
+                        setState(() => _listingType = t);
+                      },
                     ))
                 .toList(),
           ),

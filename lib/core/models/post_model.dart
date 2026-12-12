@@ -45,8 +45,7 @@ class PostModel extends Equatable {
   final String text;
   final String? taggedBookId;
   final String? taggedBookTitle;
-  final bool hasPhotoPlaceholder;
-  final String? photoCaption;
+  final String? photoUrl;
   final bool isSpoiler;
   final int likesCount;
   final bool isLiked;
@@ -61,13 +60,14 @@ class PostModel extends Equatable {
     required this.text,
     this.taggedBookId,
     this.taggedBookTitle,
-    this.hasPhotoPlaceholder = false,
-    this.photoCaption,
+    this.photoUrl,
     this.isSpoiler = false,
     this.likesCount = 0,
     this.isLiked = false,
     this.comments = const [],
   });
+
+  bool get hasPhotoPlaceholder => photoUrl != null && photoUrl!.isNotEmpty;
 
   PostModel copyWith({
     String? text,
@@ -84,8 +84,7 @@ class PostModel extends Equatable {
       text: text ?? this.text,
       taggedBookId: taggedBookId,
       taggedBookTitle: taggedBookTitle,
-      hasPhotoPlaceholder: hasPhotoPlaceholder,
-      photoCaption: photoCaption,
+      photoUrl: photoUrl,
       isSpoiler: isSpoiler,
       likesCount: likesCount ?? this.likesCount,
       isLiked: isLiked ?? this.isLiked,
@@ -103,8 +102,7 @@ class PostModel extends Equatable {
       text: json['text'] as String? ?? '',
       taggedBookId: json['taggedBookId'] as String?,
       taggedBookTitle: json['taggedBookTitle'] as String?,
-      hasPhotoPlaceholder: json['hasPhotoPlaceholder'] as bool? ?? false,
-      photoCaption: json['photoCaption'] as String?,
+      photoUrl: json['photoUrl'] as String?,
       isSpoiler: json['isSpoiler'] as bool? ?? false,
       likesCount: (json['likesCount'] as num?)?.toInt() ?? 0,
       isLiked: json['isLiked'] as bool? ?? false,
@@ -123,8 +121,7 @@ class PostModel extends Equatable {
         'text': text,
         'taggedBookId': taggedBookId,
         'taggedBookTitle': taggedBookTitle,
-        'hasPhotoPlaceholder': hasPhotoPlaceholder,
-        'photoCaption': photoCaption,
+        'photoUrl': photoUrl,
         'isSpoiler': isSpoiler,
         'likesCount': likesCount,
         'isLiked': isLiked,

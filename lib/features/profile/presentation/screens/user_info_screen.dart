@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
+import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
 
@@ -21,7 +23,11 @@ class UserInfoScreen extends StatelessWidget {
   final String userId;
   const UserInfoScreen({super.key, required this.userId});
 
-  void _showContactSheet(BuildContext context, UserModel reader) {
+  void _showContactSheet(
+    BuildContext context,
+    UserModel reader,
+    String phone,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -49,7 +55,7 @@ class UserInfoScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        reader.phone,
+                        phone,
                         style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -63,10 +69,11 @@ class UserInfoScreen extends StatelessWidget {
                 label: 'Copy phone number',
                 leadingIcon: Icons.copy_rounded,
                 borderRadius: 12,
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: reader.phone));
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: phone));
+                  if (!context.mounted || !ctx.mounted) return;
                   Navigator.of(ctx).pop();
-                  MySnackBar.showSuccess(context, 'Copied ${reader.phone}');
+                  MySnackBar.showSuccess(context, 'Copied $phone');
                 },
               ),
             ],
@@ -78,22 +85,35 @@ class UserInfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentUserId =
+        context.select((AuthBloc b) => b.state.user?.id ?? '');
     final reader = context.select(
       (BookCatalogBloc b) => b.state.findReaderById(userId),
     );
     final listings = context.select(
       (StoreBloc b) => b.state.listingsForUser(userId),
     );
+    final activeListings = listings
+        .where((listing) => listing.status == ListingStatus.available)
+        .toList();
+    final contactListings = activeListings
+        .where(
+          (listing) =>
+              listing.isForSale && listing.sellerPhone.trim().isNotEmpty,
+        )
+        .toList();
+    final contactListing =
+        contactListings.isEmpty ? null : contactListings.first;
 
     if (reader == null) {
       return const Scaffold(
-        appBar: HiveAppBar(showBack: true, showBrand: false),
+        appBar: HiveAppBar(showBack: true),
         body: Center(child: Text('Reader not found.')),
       );
     }
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, showBrand: false),
+      appBar: const HiveAppBar(showBack: true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
         children: [
@@ -116,7 +136,17 @@ class UserInfoScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${reader.city} · Member since ${reader.memberSinceYear}',
+                            [
+                              if (reader.city.isNotEmpty) reader.city,
+                              if (reader.memberSinceYear > 0)
+                                'Member since ${reader.memberSinceYear}',
+                            ].isEmpty
+                                ? 'BookHive reader'
+                                : [
+                                    if (reader.city.isNotEmpty) reader.city,
+                                    if (reader.memberSinceYear > 0)
+                                      'Member since ${reader.memberSinceYear}',
+                                  ].join(' · '),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 6),
@@ -144,7 +174,9 @@ class UserInfoScreen extends StatelessWidget {
                       color: context.borderColor,
                     ),
                     _MetricCell(
-                      value: reader.responseRate,
+                      value: reader.responseRate.isEmpty
+                          ? '—'
+                          : reader.responseRate,
                       label: 'Response rate',
                     ),
                     Container(
@@ -153,18 +185,25 @@ class UserInfoScreen extends StatelessWidget {
                       color: context.borderColor,
                     ),
                     _MetricCell(
-                      value: reader.avgReplyTime,
+                      value: reader.avgReplyTime.isEmpty
+                          ? '—'
+                          : reader.avgReplyTime,
                       label: 'Avg. reply',
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                HiveButton(
-                  label: 'Contact seller',
-                  borderRadius: 12,
-                  height: 46,
-                  onPressed: () => _showContactSheet(context, reader),
-                ),
+                if (contactListing != null && userId != currentUserId)
+                  HiveButton(
+                    label: 'Contact seller',
+                    borderRadius: 12,
+                    height: 46,
+                    onPressed: () => _showContactSheet(
+                      context,
+                      reader,
+                      contactListing.sellerPhone,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -204,12 +243,12 @@ class UserInfoScreen extends StatelessWidget {
           ),
 
           // Active books
-          if (listings.isNotEmpty) ...[
+          if (activeListings.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text('Books from ${reader.firstName}',
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            ...listings.map(
+            ...activeListings.map(
               (l) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: StoreListingCard(
@@ -251,9 +290,8 @@ class UserInfoScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(fb.reviewerName,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall),
+                                    style:
+                                        Theme.of(context).textTheme.titleSmall),
                                 Text('${fb.city} · ${fb.timeAgo}',
                                     style:
                                         Theme.of(context).textTheme.bodySmall),

@@ -16,6 +16,7 @@ class HiveButton extends StatelessWidget {
   final bool isExpanded;
   final double? height;
   final double borderRadius;
+  final Color? foregroundColor;
 
   const HiveButton({
     super.key,
@@ -28,6 +29,7 @@ class HiveButton extends StatelessWidget {
     this.isExpanded = true,
     this.height,
     this.borderRadius = AppDimensions.radiusPill,
+    this.foregroundColor,
   });
 
   @override
@@ -54,6 +56,9 @@ class HiveButton extends StatelessWidget {
         bg = AppColors.danger;
         fg = Colors.white;
         break;
+    }
+    if (foregroundColor != null) {
+      fg = foregroundColor!;
     }
 
     final child = isLoading

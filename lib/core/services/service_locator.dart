@@ -52,7 +52,7 @@ class ServiceLocator {
         () => StoreRepository(sl<DbHelper>(), sl<SupabaseClient>()),
       )
       ..registerLazySingleton<CommunityRepository>(
-        () => CommunityRepository(sl<DbHelper>()),
+        () => CommunityRepository(sl<SupabaseClient>()),
       )
       ..registerLazySingleton<NotificationRepository>(
         () => NotificationRepository(sl<DbHelper>()),

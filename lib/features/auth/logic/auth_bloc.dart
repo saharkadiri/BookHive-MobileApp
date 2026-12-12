@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/bloc/async_status.dart';
@@ -52,6 +54,21 @@ final class AuthProfileUpdated extends AuthEvent {
   List<Object?> get props => [user];
 }
 
+final class AuthAvatarUploadRequested extends AuthEvent {
+  final Uint8List bytes;
+  final String extension;
+  final String contentType;
+
+  const AuthAvatarUploadRequested({
+    required this.bytes,
+    required this.extension,
+    required this.contentType,
+  });
+
+  @override
+  List<Object?> get props => [bytes, extension, contentType];
+}
+
 final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
@@ -99,6 +116,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSignUpSubmitted>(_onSignUp);
     on<AuthResendConfirmationRequested>(_onResendConfirmation);
     on<AuthProfileUpdated>(_onProfileUpdate);
+    on<AuthAvatarUploadRequested>(_onAvatarUpload);
     on<AuthLogoutRequested>(_onLogout);
   }
 
@@ -197,7 +215,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final result = await _authRepository.updateProfile(event.user);
     emit(state.copyWith(
       status: result.success ? AsyncStatus.success : AsyncStatus.failure,
-      user: result.data ?? event.user,
+      user: result.data ?? state.user,
+      errorMessage: result.success ? null : result.message,
+      lastResult: result,
+    ));
+  }
+
+  Future<void> _onAvatarUpload(
+    AuthAvatarUploadRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(status: AsyncStatus.loading));
+    final result = await _authRepository.uploadAvatar(
+      bytes: event.bytes,
+      extension: event.extension,
+      contentType: event.contentType,
+    );
+    emit(state.copyWith(
+      status: result.success ? AsyncStatus.success : AsyncStatus.failure,
+      user: result.data ?? state.user,
+      errorMessage: result.success ? null : result.message,
       lastResult: result,
     ));
   }

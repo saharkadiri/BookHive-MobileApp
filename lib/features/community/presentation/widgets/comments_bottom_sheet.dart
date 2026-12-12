@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/bloc/async_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hex_avatar.dart';
+import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/community_bloc.dart';
 
@@ -102,18 +104,36 @@ Future<void> showPostCommentsSheet(BuildContext context, String postId) {
                         foregroundColor: AppColors.espresso,
                       ),
                       icon: const Icon(Icons.send_rounded),
-                      onPressed: () {
+                      onPressed: () async {
                         final text = ctrl.text.trim();
                         final user = context.read<AuthBloc>().state.user;
                         if (text.isEmpty || user == null) return;
-                        context.read<CommunityBloc>().add(
-                              CommunityCommentAdded(
-                                postId: postId,
-                                author: user,
-                                text: text,
-                              ),
-                            );
-                        ctrl.clear();
+                        final communityBloc = context.read<CommunityBloc>();
+                        final previousResult = communityBloc.state.lastResult;
+                        communityBloc.add(
+                          CommunityCommentAdded(
+                            postId: postId,
+                            author: user,
+                            text: text,
+                          ),
+                        );
+                        final resultState =
+                            await communityBloc.stream.firstWhere(
+                          (state) =>
+                              !state.status.isLoading &&
+                              state.lastResult != null &&
+                              !identical(state.lastResult, previousResult),
+                        );
+                        if (!context.mounted) return;
+                        if (resultState.lastResult?.success == true) {
+                          ctrl.clear();
+                        } else {
+                          MySnackBar.showError(
+                            context,
+                            resultState.lastResult?.message ??
+                                'Could not add comment.',
+                          );
+                        }
                       },
                     ),
                   ],
