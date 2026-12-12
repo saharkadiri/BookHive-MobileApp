@@ -75,7 +75,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     NotificationsLoadRequested event,
     Emitter<NotificationsState> emit,
   ) async {
-    emit(state.copyWith(status: AsyncStatus.loading));
+    emit(state.copyWith(status: AsyncStatus.loading, items: const []));
     try {
       final list = await _repository.fetchNotifications();
       emit(state.copyWith(status: AsyncStatus.success, items: list));

@@ -254,4 +254,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addNote => 'Add note';
+
+  @override
+  String get categoryForYou => 'For you';
+
+  @override
+  String get categoryFiction => 'Fiction';
+
+  @override
+  String get categoryRomance => 'Romance';
+
+  @override
+  String get categoryMystery => 'Mystery';
+
+  @override
+  String get categoryFantasy => 'Fantasy';
+
+  @override
+  String get categoryNonfiction => 'Nonfiction';
+
+  @override
+  String get categoryContemporary => 'Contemporary';
+
+  @override
+  String get categoryHistorical => 'Historical';
+
+  @override
+  String get categorySatire => 'Satire';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get darkAppearance => 'Dark appearance';
+
+  @override
+  String get darkMode => 'Dark mode';
+
+  @override
+  String get lightMode => 'Light mode';
+
+  @override
+  String get syncWithCloud => 'Sync with BookHive cloud';
+
+  @override
+  String get syncing => 'Syncing...';
+
+  @override
+  String get connected => 'Connected';
+
+  @override
+  String get offlineOrPendingSync => 'Offline or pending sync';
+
+  @override
+  String get syncButton => 'Sync';
+
+  @override
+  String get testNotification => 'Send a test notification';
+
+  @override
+  String get testNotificationHelp =>
+      'Check that notifications appear on this device.';
+
+  @override
+  String get testNotificationTitle => 'BookHive test';
+
+  @override
+  String get testNotificationBody =>
+      'Notifications are working on this device.';
+
+  @override
+  String get notificationTestFailed =>
+      'Could not show the test notification. Check notification permissions.';
+
+  @override
+  String get booksFinished => 'books finished';
+
+  @override
+  String get currentlyReadingCount => 'currently reading';
+
+  @override
+  String get finishedBooks => 'finished books';
+
+  @override
+  String readingAndSaved(String count) {
+    return 'reading · $count saved';
+  }
+
+  @override
+  String get activeListings => 'active listings';
+
+  @override
+  String get noSellerReviews => 'No seller reviews yet';
+
+  @override
+  String get communityPostsEmpty =>
+      'Your community posts will appear here once you share with the hive.';
+
+  @override
+  String get fullNameLabel => 'Full name';
+
+  @override
+  String get bioLabel => 'Bio';
+
+  @override
+  String get phoneNumberLabel => 'Phone number';
+
+  @override
+  String get profileUpdated => 'Profile updated.';
+
+  @override
+  String get profileUpdateFailed => 'Profile update failed.';
+
+  @override
+  String get profileImageUploaded => 'Profile image uploaded.';
+
+  @override
+  String get profileImageUploadFailed => 'Profile image upload failed.';
+
+  @override
+  String get chooseImageFormat => 'Choose a JPG, PNG, or WebP image.';
+
+  @override
+  String get likedYourPost => 'liked your post.';
+
+  @override
+  String get earlierLabel => 'EARLIER';
 }

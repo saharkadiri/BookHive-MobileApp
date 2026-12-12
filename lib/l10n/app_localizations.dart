@@ -579,6 +579,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add note'**
   String get addNote;
+
+  /// No description provided for @categoryForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get categoryForYou;
+
+  /// No description provided for @categoryFiction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiction'**
+  String get categoryFiction;
+
+  /// No description provided for @categoryRomance.
+  ///
+  /// In en, this message translates to:
+  /// **'Romance'**
+  String get categoryRomance;
+
+  /// No description provided for @categoryMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery'**
+  String get categoryMystery;
+
+  /// No description provided for @categoryFantasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fantasy'**
+  String get categoryFantasy;
+
+  /// No description provided for @categoryNonfiction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nonfiction'**
+  String get categoryNonfiction;
+
+  /// No description provided for @categoryContemporary.
+  ///
+  /// In en, this message translates to:
+  /// **'Contemporary'**
+  String get categoryContemporary;
+
+  /// No description provided for @categoryHistorical.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical'**
+  String get categoryHistorical;
+
+  /// No description provided for @categorySatire.
+  ///
+  /// In en, this message translates to:
+  /// **'Satire'**
+  String get categorySatire;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @darkAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark appearance'**
+  String get darkAppearance;
+
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get darkMode;
+
+  /// No description provided for @lightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light mode'**
+  String get lightMode;
+
+  /// No description provided for @syncWithCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with BookHive cloud'**
+  String get syncWithCloud;
+
+  /// No description provided for @syncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing...'**
+  String get syncing;
+
+  /// No description provided for @connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connected;
+
+  /// No description provided for @offlineOrPendingSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline or pending sync'**
+  String get offlineOrPendingSync;
+
+  /// No description provided for @syncButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncButton;
+
+  /// No description provided for @testNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test notification'**
+  String get testNotification;
+
+  /// No description provided for @testNotificationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that notifications appear on this device.'**
+  String get testNotificationHelp;
+
+  /// No description provided for @testNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BookHive test'**
+  String get testNotificationTitle;
+
+  /// No description provided for @testNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are working on this device.'**
+  String get testNotificationBody;
+
+  /// No description provided for @notificationTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not show the test notification. Check notification permissions.'**
+  String get notificationTestFailed;
+
+  /// No description provided for @booksFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'books finished'**
+  String get booksFinished;
+
+  /// No description provided for @currentlyReadingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'currently reading'**
+  String get currentlyReadingCount;
+
+  /// No description provided for @finishedBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'finished books'**
+  String get finishedBooks;
+
+  /// No description provided for @readingAndSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'reading · {count} saved'**
+  String readingAndSaved(String count);
+
+  /// No description provided for @activeListings.
+  ///
+  /// In en, this message translates to:
+  /// **'active listings'**
+  String get activeListings;
+
+  /// No description provided for @noSellerReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No seller reviews yet'**
+  String get noSellerReviews;
+
+  /// No description provided for @communityPostsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your community posts will appear here once you share with the hive.'**
+  String get communityPostsEmpty;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullNameLabel;
+
+  /// No description provided for @bioLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get bioLabel;
+
+  /// No description provided for @phoneNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumberLabel;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated.'**
+  String get profileUpdated;
+
+  /// No description provided for @profileUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile update failed.'**
+  String get profileUpdateFailed;
+
+  /// No description provided for @profileImageUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile image uploaded.'**
+  String get profileImageUploaded;
+
+  /// No description provided for @profileImageUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile image upload failed.'**
+  String get profileImageUploadFailed;
+
+  /// No description provided for @chooseImageFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPG, PNG, or WebP image.'**
+  String get chooseImageFormat;
+
+  /// No description provided for @likedYourPost.
+  ///
+  /// In en, this message translates to:
+  /// **'liked your post.'**
+  String get likedYourPost;
+
+  /// No description provided for @earlierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EARLIER'**
+  String get earlierLabel;
 }
 
 class _AppLocalizationsDelegate

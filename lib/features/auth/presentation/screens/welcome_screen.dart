@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
@@ -18,9 +20,35 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          AuthHeroIllustration(
+          SizedBox(
             height: screenHeight * 0.48,
-            showBrandLogo: true,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AuthHeroIllustration(
+                  height: screenHeight * 0.48,
+                  showBrandLogo: true,
+                ),
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 6,
+                  right: 16,
+                  child: PopupMenuButton<String>(
+                    tooltip: l10n.languageLabel,
+                    icon: const Icon(Icons.language_rounded),
+                    onSelected: (code) =>
+                        context.read<LocaleCubit>().setLocale(Locale(code)),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                          value: 'en', child: Text(l10n.languageEnglish)),
+                      PopupMenuItem(
+                          value: 'fr', child: Text(l10n.languageFrench)),
+                      PopupMenuItem(
+                          value: 'ar', child: Text(l10n.languageArabic)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: SingleChildScrollView(

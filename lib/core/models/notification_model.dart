@@ -5,6 +5,7 @@ enum NotificationType {
   exchangeProposal,
   listingSaved,
   reviewLiked,
+  postLiked,
 }
 
 class NotificationModel extends Equatable {
@@ -24,6 +25,7 @@ class NotificationModel extends Equatable {
   final String? timeAgo;
   final String? targetBookId;
   final String? targetListingId;
+  final String? targetPostId;
   final String? proposalNote;
   final bool isRead;
 
@@ -44,6 +46,7 @@ class NotificationModel extends Equatable {
     this.timeAgo,
     this.targetBookId,
     this.targetListingId,
+    this.targetPostId,
     this.proposalNote,
     this.isRead = false,
   });
@@ -66,6 +69,7 @@ class NotificationModel extends Equatable {
       timeAgo: timeAgo,
       targetBookId: targetBookId,
       targetListingId: targetListingId,
+      targetPostId: targetPostId,
       proposalNote: proposalNote,
       isRead: isRead ?? this.isRead,
     );
@@ -92,6 +96,7 @@ class NotificationModel extends Equatable {
       timeAgo: json['timeAgo'] as String?,
       targetBookId: json['targetBookId'] as String?,
       targetListingId: json['targetListingId'] as String?,
+      targetPostId: json['targetPostId'] as String?,
       proposalNote: json['proposalNote'] as String?,
       isRead: json['isRead'] as bool? ?? false,
     );
@@ -114,6 +119,7 @@ class NotificationModel extends Equatable {
         'timeAgo': timeAgo,
         'targetBookId': targetBookId,
         'targetListingId': targetListingId,
+        'targetPostId': targetPostId,
         'proposalNote': proposalNote,
         'isRead': isRead,
       };

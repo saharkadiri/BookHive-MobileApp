@@ -79,6 +79,12 @@ class CommunityRepository {
           .add(row['user_id'] as String);
     }
     final currentUserId = _supabase.auth.currentUser?.id;
+    final likedPostIds = currentUserId == null
+        ? <String>{}
+        : likes
+            .where((row) => row['user_id'] == currentUserId)
+            .map((row) => row['post_id'] as String)
+            .toSet();
 
     return List.unmodifiable(rows.map((row) {
       final authorName = profilesById[row['author_id']] ?? 'BookHive Reader';
@@ -95,7 +101,7 @@ class CommunityRepository {
         isSpoiler: row['is_spoiler'] as bool? ?? false,
         photoUrl: row['photo_url'] as String?,
         likesCount: postLikes.length,
-        isLiked: currentUserId != null && postLikes.contains(currentUserId),
+        isLiked: likedPostIds.contains(row['id'] as String),
         comments: commentsByPost[row['id']] ?? const [],
       );
     }));

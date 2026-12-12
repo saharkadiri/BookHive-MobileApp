@@ -155,8 +155,17 @@ class HomeScreen extends StatelessWidget {
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final genre = AppGenres.homeFilters[index];
+                      final genreLabel = switch (genre) {
+                        'For you' => l10n.categoryForYou,
+                        'Fiction' => l10n.categoryFiction,
+                        'Romance' => l10n.categoryRomance,
+                        'Mystery' => l10n.categoryMystery,
+                        'Fantasy' => l10n.categoryFantasy,
+                        'Nonfiction' => l10n.categoryNonfiction,
+                        _ => genre,
+                      };
                       return HiveChip(
-                        label: genre,
+                        label: genreLabel,
                         isSelected: state.selectedHomeGenre == genre,
                         useDarkSelection: true,
                         onTap: () => context

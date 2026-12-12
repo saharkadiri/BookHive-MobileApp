@@ -256,4 +256,131 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addNote => 'Ajouter une note';
+
+  @override
+  String get categoryForYou => 'Pour vous';
+
+  @override
+  String get categoryFiction => 'Fiction';
+
+  @override
+  String get categoryRomance => 'Romance';
+
+  @override
+  String get categoryMystery => 'Mystère';
+
+  @override
+  String get categoryFantasy => 'Fantastique';
+
+  @override
+  String get categoryNonfiction => 'Documentaire';
+
+  @override
+  String get categoryContemporary => 'Contemporain';
+
+  @override
+  String get categoryHistorical => 'Historique';
+
+  @override
+  String get categorySatire => 'Satire';
+
+  @override
+  String get settingsTitle => 'Paramètres';
+
+  @override
+  String get darkAppearance => 'Apparence sombre';
+
+  @override
+  String get darkMode => 'Mode sombre';
+
+  @override
+  String get lightMode => 'Mode clair';
+
+  @override
+  String get syncWithCloud => 'Synchroniser avec BookHive';
+
+  @override
+  String get syncing => 'Synchronisation...';
+
+  @override
+  String get connected => 'Connecté';
+
+  @override
+  String get offlineOrPendingSync => 'Hors ligne ou synchronisation en attente';
+
+  @override
+  String get syncButton => 'Synchroniser';
+
+  @override
+  String get testNotification => 'Envoyer une notification test';
+
+  @override
+  String get testNotificationHelp =>
+      'Vérifiez l’affichage des notifications sur cet appareil.';
+
+  @override
+  String get testNotificationTitle => 'Test BookHive';
+
+  @override
+  String get testNotificationBody =>
+      'Les notifications fonctionnent sur cet appareil.';
+
+  @override
+  String get notificationTestFailed =>
+      'Impossible d’afficher la notification. Vérifiez les autorisations.';
+
+  @override
+  String get booksFinished => 'livres terminés';
+
+  @override
+  String get currentlyReadingCount => 'en cours de lecture';
+
+  @override
+  String get finishedBooks => 'livres terminés';
+
+  @override
+  String readingAndSaved(String count) {
+    return 'en lecture · $count enregistrés';
+  }
+
+  @override
+  String get activeListings => 'annonces actives';
+
+  @override
+  String get noSellerReviews => 'Aucun avis vendeur pour le moment';
+
+  @override
+  String get communityPostsEmpty =>
+      'Vos publications apparaîtront ici lorsque vous partagerez avec la ruche.';
+
+  @override
+  String get fullNameLabel => 'Nom complet';
+
+  @override
+  String get bioLabel => 'Biographie';
+
+  @override
+  String get phoneNumberLabel => 'Numéro de téléphone';
+
+  @override
+  String get profileUpdated => 'Profil mis à jour.';
+
+  @override
+  String get profileUpdateFailed => 'Échec de la mise à jour du profil.';
+
+  @override
+  String get profileImageUploaded => 'Photo de profil envoyée.';
+
+  @override
+  String get profileImageUploadFailed =>
+      'Échec de l’envoi de la photo de profil.';
+
+  @override
+  String get chooseImageFormat => 'Choisissez une image JPG, PNG ou WebP.';
+
+  @override
+  String get likedYourPost => 'a aimé votre publication.';
+
+  @override
+  String get earlierLabel => 'PLUS TÔT';
 }

@@ -15,10 +15,20 @@ class LibraryRepository {
 
   Future<List<LibraryEntryModel>> fetchLibrary() async {
     await _db.init();
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) {
+      return const [];
+    }
+    if (_db.libraryCacheOwnerId != userId) {
+      _db.libraryEntries.clear();
+      _db.libraryCacheOwnerId = userId;
+      await _db.persistAll();
+    }
     try {
       final rows = await _supabase
           .from('library_entries')
           .select('*, books(*), reading_notes(*)')
+          .eq('user_id', userId)
           .order('updated_at', ascending: false);
       final entries = rows.map((row) {
         final bookRow = Map<String, dynamic>.from(row['books'] as Map);
@@ -40,11 +50,12 @@ class LibraryRepository {
       _db.libraryEntries
         ..clear()
         ..addAll(entries);
+      _db.libraryCacheOwnerId = userId;
       await _db.persistAll();
       return List.unmodifiable(entries);
     } on Exception catch (error) {
       if (error is! ClientException && error is! TimeoutException) rethrow;
-      if (_db.libraryEntries.isNotEmpty) {
+      if (_db.libraryCacheOwnerId == userId && _db.libraryEntries.isNotEmpty) {
         return List.unmodifiable(_db.libraryEntries);
       }
       rethrow;
@@ -446,6 +457,7 @@ class LibraryRepository {
     } else {
       _db.libraryEntries[index] = entry;
     }
+    _db.libraryCacheOwnerId = _supabase.auth.currentUser?.id;
     await _db.persistAll();
   }
 

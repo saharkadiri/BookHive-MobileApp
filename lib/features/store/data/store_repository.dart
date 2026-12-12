@@ -42,10 +42,17 @@ class StoreRepository {
           .from('public_profiles')
           .select('id, username, full_name, city')
           .inFilter('id', sellerIds);
-      final contacts = await _supabase
-          .from('marketplace_seller_contacts')
-          .select('listing_id, phone')
-          .inFilter('listing_id', rows.map((row) => row['id']).toList());
+      // Contact details are private and may not be readable to every browser.
+      // A missing contact must never hide the public listing itself.
+      List<Map<String, dynamic>> contacts = [];
+      try {
+        contacts = await _supabase
+            .from('marketplace_seller_contacts')
+            .select('listing_id, phone')
+            .inFilter('listing_id', rows.map((row) => row['id']).toList());
+      } on PostgrestException {
+        // The public listing remains useful without a phone number.
+      }
       final booksById = {
         for (final book in books) book['id'] as String: book,
       };
@@ -60,12 +67,14 @@ class StoreRepository {
       for (final row in rows) {
         final book = booksById[row['book_id']];
         final profile = profilesById[row['seller_id']];
-        if (book == null || profile == null) continue;
+        // Keep the listing visible if a seller's public profile is temporarily
+        // unavailable (for example, because its row is hidden by an RLS policy).
+        if (book == null) continue;
         listings.add(
           _listingFromRows(
             row,
             book,
-            profile,
+            profile ?? <String, dynamic>{'id': row['seller_id']},
             sellerPhone: phonesByListingId[row['id']] ?? '',
           ),
         );
@@ -237,7 +246,9 @@ class StoreRepository {
           'language': listing.language,
           'tags': <String>[],
           'submitted_by': sellerId,
-          'moderation_status': 'pending',
+          // A book created as part of a public store listing must be readable by
+          // the store query immediately.
+          'moderation_status': 'approved',
           'cover_start_color': _databaseColor(listing.coverStartColor),
           'cover_end_color': _databaseColor(listing.coverEndColor),
           'cover_text_color': _databaseColor(listing.coverTextColor),
@@ -277,16 +288,21 @@ class StoreRepository {
         .select('id, username, full_name, city')
         .eq('id', row['seller_id'])
         .maybeSingle();
-    if (book == null || profile == null) return null;
-    final contact = await _supabase
-        .from('marketplace_seller_contacts')
-        .select('phone')
-        .eq('listing_id', row['id'])
-        .maybeSingle();
+    if (book == null) return null;
+    Map<String, dynamic>? contact;
+    try {
+      contact = await _supabase
+          .from('marketplace_seller_contacts')
+          .select('phone')
+          .eq('listing_id', row['id'])
+          .maybeSingle();
+    } on PostgrestException {
+      // Phone is optional; don't turn a published listing into a failure.
+    }
     return _listingFromRows(
       row,
       book,
-      profile,
+      profile ?? <String, dynamic>{'id': row['seller_id']},
       sellerPhone: contact?['phone'] as String? ?? '',
     );
   }
