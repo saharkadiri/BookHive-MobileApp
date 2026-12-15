@@ -10,14 +10,13 @@ import '../../../../core/models/post_model.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/hex_avatar.dart';
-import '../../../../core/widgets/my_progress_button.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/community_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Shared sheet for Add Post
 Future<void> showAddPostBottomSheet(
   BuildContext context, {
   PostModel? existingPost,
@@ -306,7 +305,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
               isExpanded: true,
               decoration: InputDecoration(
                 hintText: l10n.tagBookOptional,
-                prefixIcon: Icon(Icons.menu_book_outlined, size: 19),
+                prefixIcon: const Icon(Icons.menu_book_outlined, size: 19),
               ),
               items: [
                 DropdownMenuItem<BookModel?>(

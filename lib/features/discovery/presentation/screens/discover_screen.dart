@@ -14,7 +14,6 @@ import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/book_catalog_bloc.dart';
 
-///  Discover Books and Readers
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
 

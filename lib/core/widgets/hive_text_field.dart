@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Labeled form text field reused across Auth (02, 03), Add/Edit Listing (22, 23), etc.
 class HiveTextField extends StatefulWidget {
   final String label;
   final String hint;
@@ -97,7 +96,6 @@ class _HiveTextFieldState extends State<HiveTextField> {
   }
 }
 
-/// Reusable BookHive search bar with optional dark espresso filter button (06, 07, 16, 48, 49).
 class HiveSearchBar extends StatelessWidget {
   final TextEditingController? controller;
   final String hint;

@@ -13,15 +13,14 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_text_field.dart';
-import '../../../../core/widgets/my_confirmation_dialog.dart';
-import '../../../../core/widgets/my_progress_button.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/confirmation_dialog.dart';
+import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../community/logic/community_bloc.dart';
 import '../../logic/library_bloc.dart';
 
-/// Currently Reading and Finished books.
 class ReadingCompanionScreen extends StatefulWidget {
   final String bookId;
   const ReadingCompanionScreen({super.key, required this.bookId});
@@ -98,7 +97,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
     );
   }
 
-  /// Add note Edit note
   Future<void> _showNoteEditorSheet(
     BuildContext context,
     LibraryEntryModel entry, {
@@ -276,7 +274,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
     );
   }
 
-  /// Delete note confirmation guarded by [MyConfirmationDialog].
   Future<void> _confirmDeleteNote(
     BuildContext context,
     LibraryEntryModel entry,
@@ -369,7 +366,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
         children: [
-          // Book summary card
           HiveCard(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -519,7 +515,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
 
           const SizedBox(height: 14),
 
-          // Editable Reading progress
           HiveCard(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -543,7 +538,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    // Page stepper input
                     Container(
                       decoration: BoxDecoration(
                         color: context.surfaceAltColor,
@@ -664,7 +658,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
 
           const SizedBox(height: 20),
 
-          // My notes
           Row(
             children: [
               Expanded(

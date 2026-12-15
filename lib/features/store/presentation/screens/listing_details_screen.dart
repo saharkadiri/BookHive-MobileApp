@@ -12,12 +12,11 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_dialogs.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// SSale Details and Exchangd Details
 class ListingDetailsScreen extends StatelessWidget {
   final String listingId;
   const ListingDetailsScreen({super.key, required this.listingId});

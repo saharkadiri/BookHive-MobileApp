@@ -9,13 +9,12 @@ import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../logic/goals_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// My Goals screen (Screens 50 & 52 in BookHive UI/UX).
 class MyGoalsScreen extends StatelessWidget {
   const MyGoalsScreen({super.key});
 
@@ -194,8 +193,6 @@ class MyGoalsScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
-
-          // Yearly reading target card
           _GoalTargetCard(
             title: l10n.goalsThisYear,
             periodLabel: '${goalsState.selectedYear}',
@@ -220,8 +217,6 @@ class MyGoalsScreen extends StatelessWidget {
                         yearlyTarget - finishedInYear, goalsState.selectedYear),
           ),
           const SizedBox(height: 14),
-
-          // Monthly reading target card
           _GoalTargetCard(
             title: l10n.goalsThisMonth,
             periodLabel: '$selectedMonthName ${goalsState.selectedYear}',
@@ -255,8 +250,6 @@ class MyGoalsScreen extends StatelessWidget {
                         goalsState.selectedYear),
           ),
           const SizedBox(height: 20),
-
-          // Finish a book by... header
           Row(
             children: [
               Expanded(
@@ -288,7 +281,6 @@ class MyGoalsScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-
           if (currentReads.isEmpty)
             HiveCard(
               child: Column(
@@ -332,7 +324,6 @@ class MyGoalsScreen extends StatelessWidget {
                 ),
               );
             }),
-
           const SizedBox(height: 8),
           Center(
             child: Text(
@@ -559,9 +550,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
     final today = DateTime.now();
     final todayStart = DateTime(today.year, today.month, today.day);
     final currentDeadline = deadline;
-    final daysLeft = currentDeadline == null
-        ? null
-        : currentDeadline.difference(todayStart).inDays;
+    final daysLeft = currentDeadline?.difference(todayStart).inDays;
 
     String? paceSummary;
     if (daysLeft != null) {

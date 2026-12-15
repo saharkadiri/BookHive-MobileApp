@@ -185,8 +185,7 @@ class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
     LibraryLoadRequested event,
     Emitter<LibraryState> emit,
   ) async {
-    // Never display another account's shelf while the signed-in user's entries
-    // are being fetched.
+    // Shelf entries belong to the signed-in account.
     emit(state.copyWith(status: AsyncStatus.loading, entries: const []));
     try {
       final entries = await _libraryRepository.fetchLibrary();

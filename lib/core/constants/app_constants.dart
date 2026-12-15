@@ -1,4 +1,3 @@
-/// Truly immutable, app-wide static constants.
 class AppDimensions {
   const AppDimensions._();
 

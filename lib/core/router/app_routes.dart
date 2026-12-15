@@ -1,6 +1,5 @@
 import '../models/library_entry_model.dart';
 
-/// Centralized route path constants for BookHive MVP.
 class AppRoutes {
   const AppRoutes._();
 

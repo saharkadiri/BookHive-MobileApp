@@ -11,13 +11,12 @@ import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_text_field.dart';
-import '../../../../core/widgets/my_confirmation_dialog.dart';
-import '../../../../core/widgets/my_progress_button.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/confirmation_dialog.dart';
+import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/store_bloc.dart';
 
-/// Manage listing
 class ManageListingScreen extends StatefulWidget {
   final String listingId;
   const ManageListingScreen({super.key, required this.listingId});
@@ -126,7 +125,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
     final listing = _listing;
     if (listing == null) {
       return Scaffold(
-        appBar: HiveAppBar(showBack: true),
+        appBar: const HiveAppBar(showBack: true),
         body: Center(child: Text(l10n.listingNotFound)),
       );
     }

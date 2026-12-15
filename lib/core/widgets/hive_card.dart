@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../theme/app_theme.dart';
 
-/// Base surface card used across the entire app for visual consistency.
 class HiveCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -43,7 +42,6 @@ class HiveCard extends StatelessWidget {
   }
 }
 
-/// Reusable section title row with optional eyebrow label and trailing action.
 class HiveSectionHeader extends StatelessWidget {
   final String title;
   final String? eyebrow;
@@ -94,7 +92,6 @@ class HiveSectionHeader extends StatelessWidget {
   }
 }
 
-/// Reusable 3-column metrics card shared by Profile (40) and Finished Reading (48).
 class HiveStatsCard extends StatelessWidget {
   final List<(String value, String label, IconData? icon)> items;
 

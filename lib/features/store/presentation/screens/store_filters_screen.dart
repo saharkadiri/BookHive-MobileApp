@@ -5,11 +5,10 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_chip.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/store_bloc.dart';
 
-///  Working Store Filter
 class StoreFiltersScreen extends StatefulWidget {
   const StoreFiltersScreen({super.key});
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Compact read-only star rating row.
 class StarRatingDisplay extends StatelessWidget {
   final double rating;
   final double iconSize;
@@ -43,8 +42,6 @@ class StarRatingDisplay extends StatelessWidget {
   }
 }
 
-/// Interactive tap-to-rate star bar used on Book Details (Screen 13).
-/// Saves rating instantly on tap (no Save button required per spec).
 class InteractiveStarRating extends StatelessWidget {
   final int currentRating;
   final ValueChanged<int> onRated;
@@ -77,7 +74,6 @@ class InteractiveStarRating extends StatelessWidget {
   }
 }
 
-/// Horizontal rating breakdown bars (5 down to 1) used on Book Details (13).
 class RatingBreakdownBars extends StatelessWidget {
   final Map<int, int> breakdown;
 

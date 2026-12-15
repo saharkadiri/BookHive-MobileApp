@@ -12,7 +12,7 @@ import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -20,7 +20,6 @@ import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
 
-/// User Info
 class UserInfoScreen extends StatelessWidget {
   final String userId;
   const UserInfoScreen({super.key, required this.userId});
@@ -120,7 +119,6 @@ class UserInfoScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
         children: [
-          // Main Reader
           HiveCard(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -213,7 +211,6 @@ class UserInfoScreen extends StatelessWidget {
 
           const SizedBox(height: 18),
 
-          // Reader ratings
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -245,7 +242,6 @@ class UserInfoScreen extends StatelessWidget {
             ),
           ),
 
-          // Active books
           if (activeListings.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text('Books from ${reader.firstName}',
@@ -264,7 +260,6 @@ class UserInfoScreen extends StatelessWidget {
             ),
           ],
 
-          // Recent feedback
           const SizedBox(height: 14),
           Text(l10n.recentFeedback,
               style: Theme.of(context).textTheme.titleMedium),

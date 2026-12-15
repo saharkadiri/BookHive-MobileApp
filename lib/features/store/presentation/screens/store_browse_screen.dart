@@ -14,7 +14,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// Store browse
 class StoreBrowseScreen extends StatefulWidget {
   const StoreBrowseScreen({super.key});
 

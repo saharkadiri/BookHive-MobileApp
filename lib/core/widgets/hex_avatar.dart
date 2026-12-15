@@ -2,8 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
-/// Signature BookHive hexagonal avatar used in Community Feed (36),
-/// Book Reviews (13), Sellers (14), and Add Post (35).
 class HexAvatar extends StatelessWidget {
   final String initials;
   final double size;
@@ -64,7 +62,6 @@ class _HexClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
-/// Circular warm-bordered reader avatar used on Profile (40) & Store (19-21).
 class ReaderCircleAvatar extends StatelessWidget {
   final String initials;
   final double radius;

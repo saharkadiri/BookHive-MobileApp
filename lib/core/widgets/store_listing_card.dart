@@ -9,7 +9,6 @@ import 'hex_avatar.dart';
 import 'hive_button.dart';
 import 'hive_card.dart';
 
-/// Reusable StoreListingCard shared across Store Browse (16) and My Store (21).
 class StoreListingCard extends StatelessWidget {
   final StoreListingModel listing;
   final String actionLabel;
@@ -127,7 +126,6 @@ class StoreListingCard extends StatelessWidget {
   }
 }
 
-/// Reusable Seller row card used inside Book Details Sellers Expanded (Screen 14).
 class SellerRowCard extends StatelessWidget {
   final StoreListingModel listing;
   final bool isOwnListing;

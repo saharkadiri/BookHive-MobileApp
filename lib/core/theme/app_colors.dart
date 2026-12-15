@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// BookHive warm honey, cream, and espresso color palette (matches UI/UX kit).
 class AppColors {
   const AppColors._();
 

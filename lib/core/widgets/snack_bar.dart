@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/return_result.dart';
 import '../theme/app_colors.dart';
 
-/// Standardized floating SnackBar helper for success, error, and info feedback.
 class MySnackBar {
   const MySnackBar._();
 

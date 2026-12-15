@@ -6,8 +6,6 @@ import 'book_cover_art.dart';
 import 'hive_card.dart';
 import 'star_rating_bar.dart';
 
-/// Reusable BookCoverCard used on Home (3-column compact shelf)
-/// and Library See-All grids (3-column shelf).
 class BookCoverCard extends StatelessWidget {
   final BookModel book;
   final VoidCallback onTap;
@@ -119,7 +117,6 @@ class BookCoverCard extends StatelessWidget {
   }
 }
 
-/// Reusable horizontal BookListCard used on Discover (Screen 07).
 class BookListCard extends StatelessWidget {
   final BookModel book;
   final VoidCallback onTap;

@@ -10,12 +10,11 @@ import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/notifications_bloc.dart';
 
-///Notifications
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 

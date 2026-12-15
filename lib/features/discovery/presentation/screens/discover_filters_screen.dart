@@ -8,7 +8,6 @@ import '../../../../core/widgets/hive_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/book_catalog_bloc.dart';
 
-/// Discover Filters
 class DiscoverFiltersScreen extends StatefulWidget {
   const DiscoverFiltersScreen({super.key});
 
@@ -110,7 +109,6 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Genre
           Text(l10n.filterGenre, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
@@ -125,7 +123,6 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Language & Minimum rating side by side (matches Screen 09)
           Row(
             children: [
               Expanded(
@@ -175,7 +172,6 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
           ),
           const SizedBox(height: 20),
 
-          // For sale
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: Text(
@@ -192,7 +188,6 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
           ),
           const SizedBox(height: 24),
 
-          // Reset and Show books buttons
           Row(
             children: [
               Expanded(

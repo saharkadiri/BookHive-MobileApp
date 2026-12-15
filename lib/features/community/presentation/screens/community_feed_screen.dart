@@ -17,7 +17,6 @@ import '../widgets/add_post_bottom_sheet.dart';
 import '../widgets/comments_bottom_sheet.dart';
 import '../widgets/post_action_helpers.dart';
 
-///  Community Feed
 class CommunityFeedScreen extends StatelessWidget {
   const CommunityFeedScreen({super.key});
 
@@ -68,7 +67,6 @@ class CommunityFeedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // Compose bar
               HiveCard(
                 onTap: () => showAddPostBottomSheet(context),
                 padding: const EdgeInsets.all(12),
@@ -97,7 +95,6 @@ class CommunityFeedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // Feed posts
               if (posts.isEmpty)
                 HiveEmptyState(
                   title: l10n.communityEmptyTitle,

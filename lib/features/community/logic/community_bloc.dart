@@ -194,8 +194,7 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     CommunityLoadRequested event,
     Emitter<CommunityState> emit,
   ) async {
-    // Do not leave one account's like state on screen while another account's
-    // feed is loading (or if the new account is offline).
+    // Like state belongs to the account whose feed is loaded.
     emit(state.copyWith(status: AsyncStatus.loading, posts: const []));
     try {
       final posts = await _communityRepository.fetchPosts();

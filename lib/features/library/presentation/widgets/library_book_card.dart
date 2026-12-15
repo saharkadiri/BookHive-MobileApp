@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -6,7 +6,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hive_card.dart';
 
-///  library card
 class LibraryBookCard extends StatelessWidget {
   final LibraryEntryModel entry;
   final VoidCallback onTap;

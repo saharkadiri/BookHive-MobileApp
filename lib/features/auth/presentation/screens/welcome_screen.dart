@@ -8,7 +8,6 @@ import '../../../../core/widgets/bookhive_artwork.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../l10n/app_localizations.dart';
 
-///  Welcome screen
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 

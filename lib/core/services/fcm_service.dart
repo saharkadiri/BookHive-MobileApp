@@ -31,10 +31,10 @@ class FcmService {
 
   static bool _initialized = false;
   static bool _localNotificationsInitialized = false;
-  static String? _currentToken;
-  static StreamSubscription<String>? _tokenRefreshSub;
+  static String? _registrationId;
+  static StreamSubscription<String>? _registrationSub;
 
-  static String? get currentToken => _currentToken;
+  static String? get registrationId => _registrationId;
   static Stream<Map<String, dynamic>> get onNotificationTap =>
       _notificationTapController.stream;
   static Stream<RemoteMessage> get onForegroundMessage =>
@@ -67,16 +67,19 @@ class FcmService {
         return;
       }
 
-      try {
-        _currentToken = await messaging.getToken();
-      } catch (error) {
-        debugPrint('FCM getToken failed: $error');
-      }
-
-      _tokenRefreshSub?.cancel();
-      _tokenRefreshSub = messaging.onTokenRefresh.listen((token) {
-        _currentToken = token;
+      _registrationSub?.cancel();
+      _registrationSub = messaging.onRegistered.listen((id) {
+        _registrationId = id;
+        final userId = Supabase.instance.client.auth.currentUser?.id;
+        if (userId != null) {
+          syncTokenForUser(Supabase.instance.client, userId);
+        }
       });
+      try {
+        await messaging.register();
+      } catch (error) {
+        debugPrint('FCM registration failed: $error');
+      }
 
       FirebaseMessaging.onMessage.listen((message) {
         _foregroundMessageController.add(message);
@@ -155,8 +158,6 @@ class FcmService {
     _localNotificationsInitialized = true;
   }
 
-  /// Shows a local notification so delivery and notification permissions can
-  /// be checked on a device without a server-side FCM sender.
   static Future<void> showTestNotification({
     required String title,
     required String body,
@@ -180,8 +181,6 @@ class FcmService {
     );
   }
 
-  /// Syncs the current device FCM token to Supabase `user_fcm_tokens` when
-  /// the table is present; safely logs without crashing if offline or unset.
   static Future<void> syncTokenForUser(
     SupabaseClient supabase,
     String userId,
@@ -189,14 +188,12 @@ class FcmService {
     if (userId.isEmpty) return;
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {
-      final token =
-          _currentToken ?? await FirebaseMessaging.instance.getToken();
-      if (token == null || token.isEmpty) return;
-      _currentToken = token;
+      final registrationId = _registrationId;
+      if (registrationId == null || registrationId.isEmpty) return;
       await supabase.from('user_fcm_tokens').upsert(
         {
           'user_id': userId,
-          'token': token,
+          'token': registrationId,
           'platform': 'android',
           'updated_at': DateTime.now().toUtc().toIso8601String(),
         },

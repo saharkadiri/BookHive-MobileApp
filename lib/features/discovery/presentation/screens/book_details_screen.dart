@@ -12,8 +12,8 @@ import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_dialogs.dart';
-import '../../../../core/widgets/my_progress_button.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -22,7 +22,6 @@ import '../../../library/logic/library_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
 import '../../logic/book_catalog_bloc.dart';
 
-/// Book Details
 class BookDetailsScreen extends StatefulWidget {
   final String bookId;
   const BookDetailsScreen({super.key, required this.bookId});
@@ -190,7 +189,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           ),
           const SizedBox(height: 8),
 
-          // Main book info card
           HiveCard(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -305,7 +303,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
           const SizedBox(height: 18),
 
-          // Book ratings card
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -341,7 +338,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
           const SizedBox(height: 14),
 
-          // star rating card
           HiveCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,7 +372,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
           const SizedBox(height: 14),
 
-          // Sellers
           HiveCard(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -469,7 +464,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
           const SizedBox(height: 18),
 
-          // Comments section
           Text(l10n.commentsAboutBook,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),

@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'async_status.dart';
 
-/// Reusable state
 class SearchableListState<T> extends Equatable {
   final AsyncStatus status;
   final List<T> allItems;
@@ -55,8 +54,6 @@ class SearchableListState<T> extends Equatable {
       ];
 }
 
-/// Generic reusable Cubit eliminating repetitive search/filter/sort boilerplate
-/// across Discovery, Store Browse, Want to Read, and Finished Reading.
 class SearchableListCubit<T> extends Cubit<SearchableListState<T>> {
   final Future<List<T>> Function() loader;
   final bool Function(T item, String query) matchesQuery;

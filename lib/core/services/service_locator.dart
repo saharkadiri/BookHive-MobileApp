@@ -12,7 +12,6 @@ import 'sync_service.dart';
 
 final GetIt sl = GetIt.instance;
 
-/// Centralized GetIt dependency injection container for BookHive services & repositories.
 class ServiceLocator {
   ServiceLocator._();
 

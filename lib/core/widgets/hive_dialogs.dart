@@ -4,11 +4,10 @@ import '../models/listing_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'hive_button.dart';
-import 'my_confirmation_dialog.dart';
-import 'my_snack_bar.dart';
+import 'confirmation_dialog.dart';
+import 'snack_bar.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Reusable confirmation bottom sheet delegating to [MyConfirmationDialog].
 Future<bool> showHiveConfirmSheet(
   BuildContext context, {
   required String title,
@@ -29,7 +28,6 @@ Future<bool> showHiveConfirmSheet(
   );
 }
 
-/// Shows seller name & phone number cleanly — contact happens outside the app per spec.
 Future<void> showSellerContactSheet(
   BuildContext context, {
   required StoreListingModel listing,

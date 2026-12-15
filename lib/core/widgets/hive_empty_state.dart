@@ -3,18 +3,16 @@ import 'bookhive_artwork.dart';
 import 'hive_button.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Named MVP empty state variants (Screen 11 + Screens 29-33).
 enum HiveEmptyVariant {
-  noBooksSearch, // Screen 11
-  emptyMyStore, // Screen 29
-  noAvailableBooks, // Screen 30
-  noExchangeListings, // Screen 31
-  noExchangeProposals, // Screen 32
-  noSaleListings, // Screen 33
-  noFinishedBooks, // Finished search empty
+  noBooksSearch,
+  emptyMyStore,
+  noAvailableBooks,
+  noExchangeListings,
+  noExchangeProposals,
+  noSaleListings,
+  noFinishedBooks,
 }
 
-/// ONE reusable bee empty-state component powering every empty screen in the app.
 class HiveEmptyState extends StatelessWidget {
   final String title;
   final String subtitle;

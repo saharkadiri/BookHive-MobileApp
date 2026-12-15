@@ -10,7 +10,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../logic/library_bloc.dart';
 import '../widgets/library_book_card.dart';
 
-///  My Library.
 class MyLibraryScreen extends StatefulWidget {
   const MyLibraryScreen({super.key});
 
@@ -141,7 +140,6 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
                 const SizedBox(height: 16),
               ],
 
-              // Want to Read
               if (showWant) ...[
                 HiveSectionHeader(
                   eyebrow: 'To be discovered',

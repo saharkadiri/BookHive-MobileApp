@@ -15,9 +15,9 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
-import '../../../../core/widgets/my_confirmation_dialog.dart';
-import '../../../../core/widgets/my_progress_button.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/confirmation_dialog.dart';
+import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/post_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
@@ -28,7 +28,6 @@ import '../../../library/logic/library_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
 import '../../logic/goals_cubit.dart';
 
-/// Profile
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -334,7 +333,6 @@ class ProfileScreen extends StatelessWidget {
     final myPosts = user == null ? const [] : commState.postsByUser(user.id);
 
     return Scaffold(
-      // Profile page
       appBar: HiveAppBar(
         isProfilePage: true,
         onSettingsTap: () => _openSettingsSheet(context),
@@ -445,7 +443,6 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
 
-          // Stats card
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: HiveStatsCard(
@@ -518,7 +515,6 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          // User's Posts section
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: HiveSectionHeader(
@@ -564,7 +560,6 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
 
-          // Disconnect btn
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
             child: HiveButton(

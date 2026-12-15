@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/models/post_model.dart';
-import '../../../../core/widgets/my_confirmation_dialog.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/confirmation_dialog.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/post_card.dart';
 import '../../logic/community_bloc.dart';
 import 'add_post_bottom_sheet.dart';
@@ -51,7 +51,6 @@ Future<void> handlePostMenuAction(
   }
 }
 
-/// Delete post confirmation guarded by [MyConfirmationDialog].
 Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
   final l10n = AppLocalizations.of(context);
   final preview =

@@ -10,8 +10,6 @@ import 'hive_card.dart';
 
 enum PostMenuAction { copyLink, hidePost, reportPost, editPost, deletePost }
 
-/// Reusable Community Post Card shared across Community Feed (36),
-/// Profile (40), and Your Posts (54-56), with working 3-dots menu & spoiler blur.
 class PostCard extends StatefulWidget {
   final PostModel post;
   final bool isOwnPost;
@@ -81,8 +79,8 @@ class _PostCardState extends State<PostCard> {
                     value: PostMenuAction.copyLink,
                     child: Row(
                       children: [
-                        Icon(Icons.link_rounded, size: 18),
-                        SizedBox(width: 10),
+                        const Icon(Icons.link_rounded, size: 18),
+                        const SizedBox(width: 10),
                         Text(l10n.copyLink),
                       ],
                     ),
@@ -92,8 +90,8 @@ class _PostCardState extends State<PostCard> {
                       value: PostMenuAction.editPost,
                       child: Row(
                         children: [
-                          Icon(Icons.edit_outlined, size: 18),
-                          SizedBox(width: 10),
+                          const Icon(Icons.edit_outlined, size: 18),
+                          const SizedBox(width: 10),
                           Text(l10n.editPost),
                         ],
                       ),
@@ -103,12 +101,12 @@ class _PostCardState extends State<PostCard> {
                       value: PostMenuAction.deletePost,
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline_rounded,
+                          const Icon(Icons.delete_outline_rounded,
                               size: 18, color: AppColors.danger),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(
                             l10n.deletePost,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.danger,
                               fontWeight: FontWeight.w600,
                             ),
@@ -121,8 +119,8 @@ class _PostCardState extends State<PostCard> {
                       value: PostMenuAction.hidePost,
                       child: Row(
                         children: [
-                          Icon(Icons.visibility_off_outlined, size: 18),
-                          SizedBox(width: 10),
+                          const Icon(Icons.visibility_off_outlined, size: 18),
+                          const SizedBox(width: 10),
                           Text(l10n.hidePost),
                         ],
                       ),
@@ -132,12 +130,12 @@ class _PostCardState extends State<PostCard> {
                       value: PostMenuAction.reportPost,
                       child: Row(
                         children: [
-                          Icon(Icons.flag_outlined,
+                          const Icon(Icons.flag_outlined,
                               size: 18, color: AppColors.danger),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(
                             l10n.reportPost,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.danger,
                               fontWeight: FontWeight.w600,
                             ),
@@ -188,7 +186,7 @@ class _PostCardState extends State<PostCard> {
                     ),
                     child: Text(
                       AppLocalizations.of(context).spoilerReveal,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.honey,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,

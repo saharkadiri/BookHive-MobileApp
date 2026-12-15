@@ -8,7 +8,6 @@ import '../services/service_locator.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// BookHive hexagon emblem + wordmark shown in top app bars & Welcome screen.
 class BookHiveBrandMark extends StatelessWidget {
   final double iconSize;
   final double fontSize;
@@ -110,7 +109,6 @@ class _HexLogoPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Cute BookHive Bee illustration reused in ALL empty states (Screens 11, 29-33).
 class BookHiveBeeIllustration extends StatelessWidget {
   final double size;
   final bool isSad;
@@ -246,7 +244,6 @@ class _BeePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Curved wave clipper used on Auth & Welcome headers (Screens 01, 02, 03).
 class BottomWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -273,7 +270,6 @@ class BottomWaveClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
-/// Hero illustration banner for Welcome (01), Login (02), and Sign Up (03).
 class AuthHeroIllustration extends StatelessWidget {
   final double height;
   final bool showBrandLogo;
@@ -497,7 +493,6 @@ class _AuthIllustrationPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Subtle honeycomb pattern background used on Home Banner (06) and Profile Header (40).
 class HoneycombPatternPainter extends CustomPainter {
   final Color lineColor;
   final double hexRadius;
@@ -543,7 +538,6 @@ class HoneycombPatternPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Striped bookshop awning header reused on My Store (21) & Storefront cards.
 class StoreAwningCard extends StatelessWidget {
   final String shopName;
   final double rating;

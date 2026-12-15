@@ -11,13 +11,12 @@ import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-///My Store  Empty State
 class MyStoreScreen extends StatefulWidget {
   const MyStoreScreen({super.key});
 
@@ -56,7 +55,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Screen 29: Empty My Store state when user has 0 listings
           if (myListings.isEmpty) ...[
             if (user != null)
               Padding(
@@ -89,7 +87,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
               onTertiaryTap: () => context.push(AppRoutes.store),
             ),
           ] else ...[
-            // Awning banner card
             StoreAwningCard(
               shopName: l10n.shopName(user?.firstName ?? ''),
               rating: user?.sellerRating ?? 0,
@@ -101,7 +98,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Owner identity
             Row(
               children: [
                 ReaderCircleAvatar(
@@ -133,7 +129,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Add Book and Exchange Book
             Row(
               children: [
                 Expanded(
@@ -161,7 +156,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Filter tabs
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -184,13 +178,11 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             ),
             const SizedBox(height: 18),
 
-            // Books for sale
             if (_selectedTab == 'All' || _selectedTab == 'Sales Books') ...[
               Text(l10n.booksForSale,
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 10),
               if (saleListings.isEmpty)
-                // Screen 33: No sale listings
                 HiveEmptyState(
                   title: l10n.noSaleBooksTitle,
                   subtitle: l10n.noSaleBooksSubtitle,
@@ -212,7 +204,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                 ),
             ],
 
-            // Reviews abt me
             if (_selectedTab == 'All') ...[
               const SizedBox(height: 8),
               Text(l10n.reviewsAboutMe,
