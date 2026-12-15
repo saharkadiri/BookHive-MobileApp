@@ -7,7 +7,6 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-    - backend/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
