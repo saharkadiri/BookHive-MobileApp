@@ -4,13 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/localization/reading_status_localization.dart';
 import '../../../../core/widgets/book_cards.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/hive_text_field.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../logic/library_bloc.dart';
-
 
 class LibraryShelfGridScreen extends StatefulWidget {
   final ReadingStatus shelf;
@@ -43,9 +44,13 @@ class _LibraryShelfGridScreenState extends State<LibraryShelfGridScreen> {
   @override
   Widget build(BuildContext context) {
     final shelf = widget.shelf;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: HiveAppBar(showBack: true, title: shelf.shelfTitle),
+      appBar: HiveAppBar(
+        showBack: true,
+        title: localizedReadingShelf(l10n, shelf),
+      ),
       body: BlocBuilder<LibraryBloc, LibraryState>(
         builder: (context, state) {
           final allInShelf = state.byStatus(shelf);
@@ -59,14 +64,15 @@ class _LibraryShelfGridScreenState extends State<LibraryShelfGridScreen> {
           if (_sortBy == 'Title') {
             filtered.sort((a, b) => a.book.title.compareTo(b.book.title));
           } else if (_sortBy == 'Rating') {
-            filtered.sort((a, b) =>
-                (b.personalRating ?? b.book.averageRating.round())
-                    .compareTo(a.personalRating ?? a.book.averageRating.round()));
+            filtered.sort((a, b) => (b.personalRating ??
+                    b.book.averageRating.round())
+                .compareTo(a.personalRating ?? a.book.averageRating.round()));
           }
 
           final totalPages = allInShelf.fold<int>(
             0,
-            (sum, e) => sum +
+            (sum, e) =>
+                sum +
                 (shelf == ReadingStatus.reading ? e.currentPage : e.totalPages),
           );
           final totalNotes =
@@ -130,10 +136,13 @@ class _LibraryShelfGridScreenState extends State<LibraryShelfGridScreen> {
                     PopupMenuButton<String>(
                       initialValue: _sortBy,
                       onSelected: (v) => setState(() => _sortBy = v),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'Recent', child: Text('Recent')),
-                        PopupMenuItem(value: 'Title', child: Text('Title')),
-                        PopupMenuItem(value: 'Rating', child: Text('Rating')),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                            value: 'Recent', child: Text(l10n.sortRecent)),
+                        PopupMenuItem(
+                            value: 'Title', child: Text(l10n.sortTitle)),
+                        PopupMenuItem(
+                            value: 'Rating', child: Text(l10n.sortRating)),
                       ],
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -149,7 +158,13 @@ class _LibraryShelfGridScreenState extends State<LibraryShelfGridScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              _sortBy == 'Recent' ? 'Sort by' : 'Sort: $_sortBy',
+                              _sortBy == 'Recent'
+                                  ? l10n.sortBy
+                                  : l10n.sortPrefix(switch (_sortBy) {
+                                      'Title' => l10n.sortTitle,
+                                      'Rating' => l10n.sortRating,
+                                      _ => l10n.sortRecent,
+                                    }),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                             const SizedBox(width: 4),

@@ -99,9 +99,9 @@ class CommunityFeedScreen extends StatelessWidget {
 
               // Feed posts
               if (posts.isEmpty)
-                const HiveEmptyState(
-                  title: 'No posts yet',
-                  subtitle: 'Be the first to share something with the hive.',
+                HiveEmptyState(
+                  title: l10n.communityEmptyTitle,
+                  subtitle: l10n.communityEmptySubtitle,
                 )
               else
                 ...posts.map(

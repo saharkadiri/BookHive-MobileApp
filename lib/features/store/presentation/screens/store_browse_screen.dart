@@ -138,7 +138,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                     child: StoreListingCard(
                       listing: listing,
                       isOwnListing: listing.sellerId == currentUserId,
-                      actionLabel: 'View book details',
+                      actionLabel: l10n.viewBookDetails,
                       onActionTap: () => context.push(
                         AppRoutes.listingDetailsPath(listing.id),
                       ),
@@ -171,7 +171,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Store owner · Books for sale',
+                                    l10n.storeOwnerBooksForSale,
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                   ),

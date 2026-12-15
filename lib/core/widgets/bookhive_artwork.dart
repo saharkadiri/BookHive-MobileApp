@@ -546,16 +546,20 @@ class HoneycombPatternPainter extends CustomPainter {
 /// Striped bookshop awning header reused on My Store (21) & Storefront cards.
 class StoreAwningCard extends StatelessWidget {
   final String shopName;
-  final int listingCount;
   final double rating;
   final int reviewCount;
+  final String listingsLabel;
+  final String reviewsLabel;
+  final String eyebrowLabel;
 
   const StoreAwningCard({
     super.key,
     required this.shopName,
-    required this.listingCount,
     required this.rating,
     required this.reviewCount,
+    required this.listingsLabel,
+    required this.reviewsLabel,
+    required this.eyebrowLabel,
   });
 
   @override
@@ -617,7 +621,7 @@ class StoreAwningCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'PRE-LOVED BOOKS',
+                            eyebrowLabel,
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
@@ -645,7 +649,7 @@ class StoreAwningCard extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    '$listingCount ${listingCount == 1 ? 'listing' : 'listings'}',
+                    listingsLabel,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: context.textPrimary,
@@ -660,7 +664,7 @@ class StoreAwningCard extends StatelessWidget {
                           color: AppColors.star, size: 16),
                       const SizedBox(width: 4),
                       Text(
-                        '${rating.toStringAsFixed(1)} · $reviewCount reviews',
+                        '${rating.toStringAsFixed(1)} · $reviewsLabel',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/post_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
+import '../localization/relative_time_localization.dart';
 import 'hex_avatar.dart';
 import 'hive_card.dart';
 
@@ -38,6 +40,7 @@ class _PostCardState extends State<PostCard> {
   @override
   Widget build(BuildContext context) {
     final post = widget.post;
+    final l10n = AppLocalizations.of(context);
     final blurSpoiler = post.isSpoiler && !_spoilerRevealed;
 
     return HiveCard(
@@ -60,7 +63,7 @@ class _PostCardState extends State<PostCard> {
                           ),
                     ),
                     Text(
-                      post.timeAgo,
+                      localizedRelativeTime(l10n, post.timeAgo),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -74,29 +77,29 @@ class _PostCardState extends State<PostCard> {
                 color: context.cardColor,
                 onSelected: (action) => widget.onMenuSelected?.call(action),
                 itemBuilder: (ctx) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: PostMenuAction.copyLink,
                     child: Row(
                       children: [
                         Icon(Icons.link_rounded, size: 18),
                         SizedBox(width: 10),
-                        Text('Copy link'),
+                        Text(l10n.copyLink),
                       ],
                     ),
                   ),
                   if (widget.isOwnPost) ...[
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: PostMenuAction.editPost,
                       child: Row(
                         children: [
                           Icon(Icons.edit_outlined, size: 18),
                           SizedBox(width: 10),
-                          Text('Edit post'),
+                          Text(l10n.editPost),
                         ],
                       ),
                     ),
                     const PopupMenuDivider(),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: PostMenuAction.deletePost,
                       child: Row(
                         children: [
@@ -104,7 +107,7 @@ class _PostCardState extends State<PostCard> {
                               size: 18, color: AppColors.danger),
                           SizedBox(width: 10),
                           Text(
-                            'Delete post',
+                            l10n.deletePost,
                             style: TextStyle(
                               color: AppColors.danger,
                               fontWeight: FontWeight.w600,
@@ -114,18 +117,18 @@ class _PostCardState extends State<PostCard> {
                       ),
                     ),
                   ] else ...[
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: PostMenuAction.hidePost,
                       child: Row(
                         children: [
                           Icon(Icons.visibility_off_outlined, size: 18),
                           SizedBox(width: 10),
-                          Text('Hide post'),
+                          Text(l10n.hidePost),
                         ],
                       ),
                     ),
                     const PopupMenuDivider(),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: PostMenuAction.reportPost,
                       child: Row(
                         children: [
@@ -133,7 +136,7 @@ class _PostCardState extends State<PostCard> {
                               size: 18, color: AppColors.danger),
                           SizedBox(width: 10),
                           Text(
-                            'Report post',
+                            l10n.reportPost,
                             style: TextStyle(
                               color: AppColors.danger,
                               fontWeight: FontWeight.w600,
@@ -183,8 +186,8 @@ class _PostCardState extends State<PostCard> {
                       color: AppColors.espresso.withAlpha(220),
                       borderRadius: BorderRadius.circular(99),
                     ),
-                    child: const Text(
-                      'Spoiler blurred · Tap to reveal',
+                    child: Text(
+                      AppLocalizations.of(context).spoilerReveal,
                       style: TextStyle(
                         color: AppColors.honey,
                         fontSize: 12,

@@ -15,6 +15,7 @@ import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/community_bloc.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Shared sheet for Add Post
 Future<void> showAddPostBottomSheet(
@@ -165,6 +166,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final user = context.watch<AuthBloc>().state.user;
     final books = context.watch<BookCatalogBloc>().state.books;
 
@@ -184,7 +186,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Edit post',
+                  Text(l10n.editPost,
                       style: Theme.of(context).textTheme.titleLarge),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
@@ -215,7 +217,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       Text(
-                        'Sharing with the hive',
+                        l10n.postSharingHive,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -245,8 +247,8 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
                 controller: _textCtrl,
                 maxLines: 5,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: "What's on your mind?",
+                decoration: InputDecoration(
+                  hintText: l10n.postWhatsMind,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -301,14 +303,16 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
             const SizedBox(height: 10),
             DropdownButtonFormField<BookModel?>(
               initialValue: _taggedBook,
-              decoration: const InputDecoration(
-                hintText: 'Tag a book (optional)',
+              isExpanded: true,
+              decoration: InputDecoration(
+                hintText: l10n.tagBookOptional,
                 prefixIcon: Icon(Icons.menu_book_outlined, size: 19),
               ),
               items: [
-                const DropdownMenuItem<BookModel?>(
+                DropdownMenuItem<BookModel?>(
                   value: null,
-                  child: Text('No book tagged'),
+                  child:
+                      Text(l10n.noBookTagged, overflow: TextOverflow.ellipsis),
                 ),
                 ...books.map(
                   (b) => DropdownMenuItem<BookModel?>(
@@ -324,11 +328,11 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  'Blur as spoiler',
+                  l10n.postBlurSpoiler,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 subtitle: Text(
-                  'Keep the hive spoiler-free — readers tap to reveal.',
+                  l10n.postSpoilerHelp,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 activeThumbColor: AppColors.honey,
@@ -338,7 +342,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
             ],
             const SizedBox(height: 12),
             MyProgressButton(
-              label: _isEditing ? 'Save changes' : 'Post to the hive',
+              label: _isEditing ? l10n.postSaveChanges : l10n.postSubmit,
               borderRadius: 14,
               onPressedAsync: _submit,
             ),

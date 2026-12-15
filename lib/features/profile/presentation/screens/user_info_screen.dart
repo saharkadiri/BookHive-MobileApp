@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
+import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -14,6 +15,7 @@ import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
@@ -85,6 +87,7 @@ class UserInfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final currentUserId =
         context.select((AuthBloc b) => b.state.user?.id ?? '');
     final reader = context.select(
@@ -195,7 +198,7 @@ class UserInfoScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 if (contactListing != null && userId != currentUserId)
                   HiveButton(
-                    label: 'Contact seller',
+                    label: l10n.contactSeller,
                     borderRadius: 12,
                     height: 46,
                     onPressed: () => _showContactSheet(
@@ -253,7 +256,7 @@ class UserInfoScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: StoreListingCard(
                   listing: l,
-                  actionLabel: 'View book details',
+                  actionLabel: l10n.viewBookDetails,
                   onActionTap: () =>
                       context.push(AppRoutes.listingDetailsPath(l.id)),
                 ),
@@ -263,13 +266,13 @@ class UserInfoScreen extends StatelessWidget {
 
           // Recent feedback
           const SizedBox(height: 14),
-          Text('Recent feedback',
+          Text(l10n.recentFeedback,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           if (reader.recentFeedback.isEmpty)
             HiveCard(
               child: Text(
-                'No feedback comments yet.',
+                l10n.noFeedbackComments,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             )
@@ -292,7 +295,8 @@ class UserInfoScreen extends StatelessWidget {
                                 Text(fb.reviewerName,
                                     style:
                                         Theme.of(context).textTheme.titleSmall),
-                                Text('${fb.city} · ${fb.timeAgo}',
+                                Text(
+                                    '${fb.city} · ${localizedRelativeTime(l10n, fb.timeAgo)}',
                                     style:
                                         Theme.of(context).textTheme.bodySmall),
                               ],

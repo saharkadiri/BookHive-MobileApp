@@ -26,6 +26,13 @@ final class NotificationsAllMarkedRead extends NotificationsEvent {
   const NotificationsAllMarkedRead();
 }
 
+final class NotificationRemoved extends NotificationsEvent {
+  final String notificationId;
+  const NotificationRemoved(this.notificationId);
+  @override
+  List<Object?> get props => [notificationId];
+}
+
 class NotificationsState extends Equatable {
   final AsyncStatus status;
   final List<NotificationModel> items;
@@ -69,6 +76,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<NotificationsLoadRequested>(_onLoad);
     on<NotificationMarkedRead>(_onMarkRead);
     on<NotificationsAllMarkedRead>(_onMarkAllRead);
+    on<NotificationRemoved>(_onRemove);
   }
 
   Future<void> _onLoad(
@@ -101,5 +109,20 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
   ) async {
     final updated = await _repository.markAllAsRead();
     emit(state.copyWith(items: updated));
+  }
+
+  Future<void> _onRemove(
+    NotificationRemoved event,
+    Emitter<NotificationsState> emit,
+  ) async {
+    try {
+      final items = await _repository.removeNotification(event.notificationId);
+      emit(state.copyWith(status: AsyncStatus.success, items: items));
+    } catch (error) {
+      emit(state.copyWith(
+        status: AsyncStatus.failure,
+        errorMessage: error.toString(),
+      ));
+    }
   }
 }

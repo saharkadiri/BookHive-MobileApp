@@ -46,8 +46,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
               _selectedTab == 'Overview' || _selectedTab == 'Reading';
           final showFinished =
               _selectedTab == 'Overview' || _selectedTab == 'Finished';
-          final showWant =
-              _selectedTab == 'Overview' || _selectedTab == 'Want';
+          final showWant = _selectedTab == 'Overview' || _selectedTab == 'Want';
           final isOverview = _selectedTab == 'Overview';
 
           return ListView(
@@ -62,10 +61,10 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    ('Overview', 'Overview'),
-                    ('Reading', 'Reading · ${reading.length}'),
-                    ('Finished', 'Finished · ${finished.length}'),
-                    ('Want', 'Want · ${want.length}'),
+                    ('Overview', l10n.overviewTab),
+                    ('Reading', l10n.readingTabCount(reading.length)),
+                    ('Finished', l10n.finishedTabCount(finished.length)),
+                    ('Want', l10n.wantTabCount(want.length)),
                   ].map((item) {
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -94,7 +93,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
                 if (reading.isEmpty)
                   HiveCard(
                     child: Text(
-                      'No books in progress yet. Tap "I am reading" on any book.',
+                      l10n.noBooksInProgress,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   )

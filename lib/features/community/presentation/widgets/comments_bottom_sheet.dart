@@ -4,6 +4,8 @@ import '../../../../core/bloc/async_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/localization/relative_time_localization.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/community_bloc.dart';
 
@@ -67,7 +69,11 @@ Future<void> showPostCommentsSheet(BuildContext context, String postId) {
                                               .textTheme
                                               .titleSmall),
                                       const SizedBox(width: 6),
-                                      Text(c.timeAgo,
+                                      Text(
+                                          localizedRelativeTime(
+                                            AppLocalizations.of(context),
+                                            c.timeAgo,
+                                          ),
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall),

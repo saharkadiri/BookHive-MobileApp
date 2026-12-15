@@ -11,6 +11,7 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/notifications_bloc.dart';
 
@@ -268,6 +269,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     (n) => _NotificationTile(
                       item: n,
                       onTap: () => _handleNotificationTap(context, n),
+                      onRemoveTap: () => context
+                          .read<NotificationsBloc>()
+                          .add(NotificationRemoved(n.id)),
+                      removeLabel: l10n.removeNotification,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -282,6 +287,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     (n) => _NotificationTile(
                       item: n,
                       onTap: () => _handleNotificationTap(context, n),
+                      onRemoveTap: () => context
+                          .read<NotificationsBloc>()
+                          .add(NotificationRemoved(n.id)),
+                      removeLabel: l10n.removeNotification,
                     ),
                   ),
                 ],
@@ -295,6 +304,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     (n) => _NotificationTile(
                       item: n,
                       onTap: () => _handleNotificationTap(context, n),
+                      onRemoveTap: () => context
+                          .read<NotificationsBloc>()
+                          .add(NotificationRemoved(n.id)),
+                      removeLabel: l10n.removeNotification,
                     ),
                   ),
                 ],
@@ -310,8 +323,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 class _NotificationTile extends StatelessWidget {
   final NotificationModel item;
   final VoidCallback onTap;
+  final VoidCallback onRemoveTap;
+  final String removeLabel;
 
-  const _NotificationTile({required this.item, required this.onTap});
+  const _NotificationTile({
+    required this.item,
+    required this.onTap,
+    required this.onRemoveTap,
+    required this.removeLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -415,13 +435,23 @@ class _NotificationTile extends StatelessWidget {
                     if (item.timeAgo != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        item.timeAgo!,
+                        localizedRelativeTime(
+                          AppLocalizations.of(context),
+                          item.timeAgo!,
+                        ),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ],
                 ),
               ),
+              if (item.isRead)
+                IconButton(
+                  tooltip: removeLabel,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onRemoveTap,
+                  icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                ),
             ],
           ),
         ),

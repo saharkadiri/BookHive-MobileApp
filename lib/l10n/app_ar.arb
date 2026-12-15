@@ -120,5 +120,168 @@
   "profileImageUploadFailed": "تعذر رفع صورة الملف الشخصي.",
   "chooseImageFormat": "اختر صورة بصيغة JPG أو PNG أو WebP.",
   "likedYourPost": "أُعجب بمنشورك.",
-  "earlierLabel": "سابقاً"
+  "earlierLabel": "سابقاً",
+  "tagBookOptional": "أضف كتاباً (اختياري)",
+  "noBookTagged": "لم يتم تحديد كتاب",
+  "manageListing": "إدارة الإعلان",
+  "listingNotFound": "تعذر العثور على الإعلان.",
+  "storeFiltersTitle": "فلاتر المتجر",
+  "recentFeedback": "الآراء الأخيرة",
+  "noFeedbackComments": "لا توجد تعليقات حتى الآن.",
+  "postReview": "نشر تقييم",
+  "noBookReviews": "لا توجد تقييمات بعد. كن أول قارئ يشارك رأيه!",
+  "noBooksInProgress": "لا توجد كتب قيد القراءة. اضغط على «أقرأ حالياً» في أي كتاب.",
+  "viewBookDetails": "عرض تفاصيل الكتاب",
+  "filtersTitle": "تصفية",
+  "filterGenre": "النوع الأدبي",
+  "filterLanguage": "اللغة",
+  "filterMinimumRating": "الحد الأدنى للتقييم",
+  "filterForSaleOnly": "للبيع فقط",
+  "filterShowListings": "عرض الإعلانات المتاحة للشراء",
+  "filterReset": "إعادة ضبط",
+  "filterShowBooks": "عرض الكتب",
+  "filterAllGenres": "كل الأنواع الأدبية",
+  "filterAllLanguages": "كل اللغات",
+  "filterAnyRating": "أي تقييم",
+  "filterListingType": "نوع الإعلان",
+  "filterCategoryGenre": "الفئة / النوع الأدبي",
+  "filterBookCondition": "حالة الكتاب",
+  "filterPriceRange": "نطاق السعر · كتب البيع فقط",
+  "filterExchangeNoPrice": "إعلانات التبادل لا تتضمن سعراً.",
+  "filterShowMatchingListings": "عرض الإعلانات المطابقة",
+  "filterResetFilters": "إعادة ضبط عوامل التصفية",
+  "filterFindRightBook": "اعثر على الكتاب المناسب بالحالة المناسبة.",
+  "filterMin": "الأدنى",
+  "filterMax": "الأعلى",
+  "noBooksYetTitle": "لا توجد كتب بعد",
+  "noBooksYetSubtitle": "جرّب عنواناً أو مؤلفاً آخر. هناك قصة جديدة بانتظارك.",
+  "spoilerReveal": "حرق أحداث مخفي · اضغط للكشف",
+  "statusReading": "أقرأ حالياً",
+  "statusFinished": "قرأت",
+  "statusWantToRead": "أريد قراءته",
+  "shelfCurrentlyReading": "قيد القراءة",
+  "shelfFinishedReading": "كتب منتهية",
+  "shelfWantToRead": "أريد قراءتها",
+  "copyLink": "نسخ الرابط",
+  "editPost": "تعديل المنشور",
+  "deletePost": "حذف المنشور",
+  "hidePost": "إخفاء المنشور",
+  "reportPost": "الإبلاغ عن المنشور",
+  "postLinkCopied": "تم نسخ رابط المنشور",
+  "postHidden": "تم إخفاء المنشور من موجزك",
+  "undo": "تراجع",
+  "deletePostQuestion": "حذف المنشور؟",
+  "deletePostWarning": "سيُحذف منشورك نهائياً من الخلية. لا يمكن التراجع عن ذلك.",
+  "deletePostConfirm": "حذف المنشور",
+  "couldNotDeletePost": "تعذر حذف المنشور.",
+  "reportPostQuestion": "لماذا تبلغ عن هذا المنشور؟ سيتم إخفاؤه من موجزك أيضاً.",
+  "reportUnmarkedSpoiler": "حرق أحداث غير محدد",
+  "reportSpam": "رسائل مزعجة أو ترويج ذاتي",
+  "reportHarassment": "مضايقة أو تعليق غير محترم",
+  "reportFakeListing": "إعلان مزيف أو مضلل",
+  "postHiddenReportNotice": "تم إخفاء المنشور. لم تُحفظ البلاغات بعد.",
+  "bookCompleted": "مكتمل",
+  "bookInProgress": "قيد التقدم",
+  "bookFinishedDate": "مكتمل · {date}",
+  "@bookFinishedDate": {"placeholders": {"date": {"type": "String"}}},
+  "statusChanged": "تم تغيير الحالة إلى «{status}»",
+  "@statusChanged": {"placeholders": {"status": {"type": "String"}}},
+  "postDeletedSuccess": "تم حذف المنشور.",
+  "finishedRecently": "أُنهيت قراءته مؤخراً"
+  ,"myStoreTagline": "كتبك تمنح قراءها فصلاً جديداً."
+  ,"saleListingCount": "{count} إعلانات للبيع"
+  ,"@saleListingCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"addBook": "إضافة كتاب"
+  ,"exchangeBook": "تبادل كتاب"
+  ,"storeAllTab": "الكل"
+  ,"salesBooksTab": "كتب للبيع"
+  ,"booksForSale": "كتب للبيع"
+  ,"reviewsAboutMe": "آراء حول متجري"
+  ,"sellerReviewCount": "{count} تقييمات"
+  ,"@sellerReviewCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"noWrittenReviews": "لا توجد تقييمات مكتوبة بعد"
+  ,"inviteReaderReview": "بعد الشراء أو التبادل، ادعُ القارئ لمشاركة تجربته."
+  ,"storeAwningEyebrow": "كتب مستعملة بحالة جيدة"
+  ,"storeListingsCount": "{count} إعلانات"
+  ,"@storeListingsCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"storeReviewsCount": "{count} تقييمات"
+  ,"@storeReviewsCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"yourListing": "إعلانك"
+  ,"listingActive": "إعلان نشط"
+  ,"listingReserved": "مسحوب"
+  ,"listingSold": "مباع"
+  ,"conditionNew": "جديد"
+  ,"conditionLikeNew": "كالجديد"
+  ,"conditionGood": "جيد"
+  ,"conditionFair": "مقبول"
+  ,"listingSaleCondition": "للبيع · {condition}"
+  ,"@listingSaleCondition": {"placeholders": {"condition": {"type": "String"}}}
+  ,"listingExchangeCondition": "للتبادل · {condition}"
+  ,"@listingExchangeCondition": {"placeholders": {"condition": {"type": "String"}}}
+  ,"listingPriceCondition": "{type} · {price}"
+  ,"@listingPriceCondition": {"placeholders": {"type": {"type": "String"}, "price": {"type": "String"}}}
+  ,"listingStatusCondition": "{condition} · {status}"
+  ,"@listingStatusCondition": {"placeholders": {"condition": {"type": "String"}, "status": {"type": "String"}}}
+  ,"listingFromSeller": "من {seller}"
+  ,"@listingFromSeller": {"placeholders": {"seller": {"type": "String"}}}
+  ,"myStoreEmptyTitle": "رفوفك جاهزة"
+  ,"myStoreEmptySubtitle": "أدرج كتاباً للبيع أو انشر اقتراح تبادل للبدء."
+  ,"addSaleListing": "إضافة كتاب للبيع"
+  ,"addExchangeProposal": "إضافة اقتراح تبادل"
+  ,"browseStore": "تصفح المتجر"
+  ,"noSaleBooksTitle": "لا توجد كتب معروضة للبيع"
+  ,"noSaleBooksSubtitle": "أفسح مكاناً لقراءتك القادمة. انشر أول إعلان بيع عندما تكون مستعداً."
+  ,"shopName": "متجر {name}"
+  ,"@shopName": {"placeholders": {"name": {"type": "String"}}}
+  ,"featureComingLater": "ستتوفر هذه الميزة في تحديث قادم."
+  ,"listingVisibleToReaders": "إعلانك ظاهر للقراء."
+  ,"listingInformation": "معلومات الإعلان"
+  ,"sellingPriceDA": "سعر البيع (دج)"
+  ,"exchangeNote": "ملاحظة التبادل"
+  ,"requiredField": "حقل مطلوب"
+  ,"descriptionLabel": "الوصف"
+  ,"conditionLabel": "الحالة"
+  ,"saveListingChanges": "حفظ تعديلات الإعلان"
+  ,"removeListing": "إزالة الإعلان"
+  ,"removeListingQuestion": "إزالة الإعلان؟"
+  ,"removeListingWarning": "سيُزال إعلانك من متجر BookHive ولن يتمكن القراء من رؤيته."
+  ,"couldNotSaveListing": "تعذر حفظ تعديلات الإعلان."
+  ,"couldNotRemoveListing": "تعذر إزالة الإعلان."
+  ,"justNow": "الآن"
+  ,"minutesAgo": "قبل {count} د"
+  ,"@minutesAgo": {"placeholders": {"count": {"type": "int"}}}
+  ,"hoursAgo": "قبل {count} س"
+  ,"@hoursAgo": {"placeholders": {"count": {"type": "int"}}}
+  ,"daysAgo": "قبل {count} ي"
+  ,"@daysAgo": {"placeholders": {"count": {"type": "int"}}}
+  ,"updatedJustNow": "تم التحديث الآن"
+  ,"editedJustNow": "تم التعديل الآن"
+  ,"sortBy": "ترتيب حسب"
+  ,"sortPrefix": "الترتيب: {sort}"
+  ,"@sortPrefix": {"placeholders": {"sort": {"type": "String"}}}
+  ,"sortRecent": "الأحدث"
+  ,"sortTitle": "العنوان"
+  ,"sortRating": "التقييم"
+  ,"sortAll": "الكل"
+  ,"sortDate": "التاريخ"
+  ,"sortName": "الاسم"
+  ,"sortRate": "التقييم"
+  ,"sortPrice": "السعر"
+  ,"storeOwnerBooksForSale": "المتجر · كتب للبيع"
+  ,"contactSeller": "تواصل مع البائع"
+  ,"buyBook": "شراء الكتاب"
+  ,"removeNotification": "إزالة الإشعار"
+  ,"overviewTab": "نظرة عامة"
+  ,"readingTabCount": "قيد القراءة · {count}"
+  ,"@readingTabCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"finishedTabCount": "منتهية · {count}"
+  ,"@finishedTabCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"wantTabCount": "أريد قراءتها · {count}"
+  ,"@wantTabCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"arrangeExchange": "ترتيب تبادل الكتاب"
+  ,"contactOutsideApp": "يتم التواصل مباشرة خارج BookHive. تواصل لترتيب الاستلام أو التوصيل."
+  ,"copyPhoneNumber": "نسخ رقم الهاتف"
+  ,"phoneCopied": "تم نسخ {phone}"
+  ,"@phoneCopied": {"placeholders": {"phone": {"type": "String"}}}
+  ,"updatedToday": "تم التحديث اليوم"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/models/book_model.dart';
+import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -55,7 +56,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Rate & comment',
+                  Text(AppLocalizations.of(context).rateAndComment,
                       style: Theme.of(ctx).textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Text(book.title, style: Theme.of(ctx).textTheme.bodySmall),
@@ -68,13 +69,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                   TextField(
                     controller: commentCtrl,
                     maxLines: 4,
-                    decoration: const InputDecoration(
-                      hintText: 'Share your honest thoughts about this book...',
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context).reviewHint,
                     ),
                   ),
                   const SizedBox(height: 16),
                   MyProgressButton(
-                    label: 'Post review',
+                    label: AppLocalizations.of(context).postReview,
                     borderRadius: 12,
                     onPressedAsync: () async {
                       final text = commentCtrl.text.trim();
@@ -151,7 +152,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     if (book == null) {
       return Scaffold(
         appBar: HiveAppBar(showBack: true, title: l10n.bookDetails),
-        body: const Center(child: Text('Book not found.')),
+        body: Center(child: Text(l10n.bookNotFound)),
       );
     }
 
@@ -218,12 +219,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'by ${book.author}',
+                            l10n.byAuthor(book.author),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            '${book.year} · ${book.genre} · ${book.pages} pages',
+                            l10n.bookMetadata(
+                                book.year, book.genre, book.pages),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 8),
@@ -265,7 +267,11 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           right: status == ReadingStatus.wantToRead ? 0 : 8,
                         ),
                         child: _StatusToggleButton(
-                          label: status.label,
+                          label: switch (status) {
+                            ReadingStatus.reading => l10n.statusReading,
+                            ReadingStatus.finished => l10n.statusFinished,
+                            ReadingStatus.wantToRead => l10n.statusWantToRead,
+                          },
                           isSelected: selected,
                           onTap: () async {
                             final libraryBloc = context.read<LibraryBloc>();
@@ -303,9 +309,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Book ratings',
+              Text(l10n.bookRatings,
                   style: Theme.of(context).textTheme.titleMedium),
-              Text('${book.ratingCount} ratings',
+              Text(l10n.ratingCount(book.ratingCount),
                   style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
@@ -319,10 +325,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       book.averageRating.toStringAsFixed(1),
                       style: Theme.of(context).textTheme.headlineLarge,
                     ),
-                    StarRatingDisplay(
-                        rating: book.averageRating, iconSize: 13),
+                    StarRatingDisplay(rating: book.averageRating, iconSize: 13),
                     const SizedBox(height: 3),
-                    Text('out of 5',
+                    Text(l10n.outOfFive,
                         style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
@@ -341,7 +346,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Rate this book',
+                Text(l10n.rateBook,
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 6),
                 InteractiveStarRating(
@@ -361,8 +366,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 ),
                 Text(
                   book.userRating != null
-                      ? 'Your rating: ${book.userRating} / 5 (saved instantly)'
-                      : 'Tap a star to rate this book',
+                      ? l10n.yourRatingSaved(book.userRating!)
+                      : l10n.tapStarToRate,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -401,13 +406,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Sellers (${sellers.length})',
+                              l10n.sellersCount(sellers.length),
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             Text(
                               minPrice != null
-                                  ? 'Available from $minPrice DA'
-                                  : 'No active listings yet',
+                                  ? l10n.availableFromPrice(minPrice)
+                                  : l10n.noActiveListings,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
@@ -428,7 +433,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
-                        'Nobody is selling this copy yet. List yours in My Store!',
+                        l10n.noOneSellingCopy,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     )
@@ -453,7 +458,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Delivery or pickup arranged with each seller.',
+                      l10n.sellerDeliveryNote,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -465,13 +470,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           const SizedBox(height: 18),
 
           // Comments section
-          Text('Comments about the book',
+          Text(l10n.commentsAboutBook,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           if (book.reviews.isEmpty)
             HiveCard(
               child: Text(
-                'No reviews yet. Be the first reader to share your thoughts!',
+                AppLocalizations.of(context).noBookReviews,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             )
@@ -492,10 +497,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(rev.authorName,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall),
-                                Text('${rev.city} · ${rev.timeAgo}',
+                                    style:
+                                        Theme.of(context).textTheme.titleSmall),
+                                Text(
+                                    '${rev.city} · ${localizedRelativeTime(l10n, rev.timeAgo)}',
                                     style:
                                         Theme.of(context).textTheme.bodySmall),
                               ],

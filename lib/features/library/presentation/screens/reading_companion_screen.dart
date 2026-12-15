@@ -5,6 +5,8 @@ import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/localization/reading_status_localization.dart';
+import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
@@ -196,7 +198,8 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                   maxLines: 5,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    hintText: 'Write a reflection, favorite quote, or thought...',
+                    hintText:
+                        'Write a reflection, favorite quote, or thought...',
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -361,7 +364,7 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
     return Scaffold(
       appBar: HiveAppBar(
         showBack: true,
-        title: entry.status.shelfTitle,
+        title: localizedReadingShelf(l10n, entry.status),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
@@ -401,13 +404,16 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                           const SizedBox(height: 6),
                           Text(
                             entry.status == ReadingStatus.finished
-                                ? 'Finished · ${entry.finishedDateLabel ?? 'Completed'}'
-                                : (entry.chapterLabel ?? 'In progress'),
+                                ? l10n.bookFinishedDate(
+                                    entry.finishedDateLabel ??
+                                        l10n.bookCompleted,
+                                  )
+                                : (entry.chapterLabel ?? l10n.bookInProgress),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                           if (entry.lastReadLabel != null)
                             Text(
-                              entry.lastReadLabel!,
+                              localizedRelativeTime(l10n, entry.lastReadLabel!),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                         ],
@@ -417,7 +423,7 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                 ),
                 const SizedBox(height: 12),
                 HiveButton(
-                  label: 'View book details',
+                  label: l10n.viewBookDetails,
                   leadingIcon: Icons.menu_book_outlined,
                   trailingIcon: Icons.arrow_forward_rounded,
                   variant: HiveButtonVariant.outlined,
@@ -460,10 +466,15 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                                 );
                             if (st == ReadingStatus.finished) {
                               _setDraftPage(_draftTotal);
+                            } else if (st == ReadingStatus.reading &&
+                                entry.status == ReadingStatus.finished) {
+                              _setDraftPage(0);
                             }
                             MySnackBar.showSuccess(
                               context,
-                              'Status changed to "${st.label}"',
+                              l10n.statusChanged(
+                                localizedReadingStatus(l10n, st),
+                              ),
                             );
                           },
                           child: AnimatedContainer(
@@ -485,7 +496,7 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              st.label,
+                              localizedReadingStatus(l10n, st),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -517,7 +528,7 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Current page',
+                    Text(l10n.readingCurrentPage,
                         style: Theme.of(context).textTheme.titleMedium),
                     Text(
                       '$pct%',
@@ -592,8 +603,9 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                             spacing: 4,
                             runSpacing: 4,
                             children: [
-                              Text('out of',
-                                  style: Theme.of(context).textTheme.bodyMedium),
+                              Text(l10n.readingOutOf,
+                                  style:
+                                      Theme.of(context).textTheme.bodyMedium),
                               SizedBox(
                                 width: 58,
                                 child: TextField(
@@ -622,13 +634,14 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                                   },
                                 ),
                               ),
-                              Text('pages',
-                                  style: Theme.of(context).textTheme.bodyMedium),
+                              Text(l10n.readingPages,
+                                  style:
+                                      Theme.of(context).textTheme.bodyMedium),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Slide or enter the page you reached',
+                            l10n.readingPageHint,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -637,23 +650,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: AppColors.honey,
-                    inactiveTrackColor: context.borderColor,
-                    thumbColor: AppColors.honeyDark,
-                    trackHeight: 5,
-                  ),
-                  child: Slider(
-                    min: 0,
-                    max: (_draftTotal > 0 ? _draftTotal : 1).toDouble(),
-                    value: _draftPage
-                        .clamp(0, _draftTotal > 0 ? _draftTotal : 1)
-                        .toDouble(),
-                    onChanged: (v) => _setDraftPage(v.round()),
-                  ),
-                ),
-                const SizedBox(height: 6),
                 MyProgressButton(
                   label: l10n.updateProgress,
                   leadingIcon: Icons.check_rounded,
@@ -824,7 +820,7 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        note.dateLabel,
+                        localizedRelativeTime(l10n, note.dateLabel),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

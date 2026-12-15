@@ -13,6 +13,7 @@ import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
@@ -29,6 +30,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final user = context.watch<AuthBloc>().state.user;
     final storeState = context.watch<StoreBloc>().state;
     final myListings = user == null
@@ -42,14 +44,14 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Text(
-            'My Store',
+            l10n.myShop,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontFamily: 'Georgia',
                 ),
           ),
           const SizedBox(height: 2),
           Text(
-            'Your books. Their next chapter.',
+            l10n.myStoreTagline,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 14),
@@ -67,27 +69,35 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Text(
-                      '0 sale listings',
+                      l10n.saleListingCount(0),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
-            HiveEmptyState.variant(
-              HiveEmptyVariant.emptyMyStore,
+            HiveEmptyState(
+              title: l10n.myStoreEmptyTitle,
+              subtitle: l10n.myStoreEmptySubtitle,
+              primaryLabel: l10n.addSaleListing,
               onPrimaryTap: () => context.push(AppRoutes.addListing),
+              secondaryLabel: l10n.addExchangeProposal,
               onSecondaryTap: () => MySnackBar.showInfo(
                 context,
-                'This feature is left for Sprint 2.',
+                l10n.featureComingLater,
               ),
+              tertiaryLabel: l10n.browseStore,
+              onTertiaryTap: () => context.push(AppRoutes.store),
             ),
           ] else ...[
             // Awning banner card
             StoreAwningCard(
-              shopName: "${user?.firstName ?? ''}'s Bookshop",
-              listingCount: myListings.length,
+              shopName: l10n.shopName(user?.firstName ?? ''),
               rating: user?.sellerRating ?? 0,
               reviewCount: user?.sellerReviewCount ?? 0,
+              listingsLabel: l10n.storeListingsCount(myListings.length),
+              reviewsLabel:
+                  l10n.storeReviewsCount(user?.sellerReviewCount ?? 0),
+              eyebrowLabel: l10n.storeAwningEyebrow,
             ),
             const SizedBox(height: 14),
 
@@ -112,8 +122,8 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                       ),
                       Text(
                         (user?.sellerReviewCount ?? 0) > 0
-                            ? '${myListings.length} listings · ${user!.sellerRating} seller rating'
-                            : '${myListings.length} listings',
+                            ? '${l10n.storeListingsCount(myListings.length)} · ${user!.sellerRating} ${l10n.avgRating}'
+                            : l10n.storeListingsCount(myListings.length),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -128,7 +138,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
               children: [
                 Expanded(
                   child: HiveButton(
-                    label: 'Add Book',
+                    label: l10n.addBook,
                     height: 44,
                     borderRadius: 12,
                     onPressed: () => context.push(AppRoutes.addListing),
@@ -137,13 +147,13 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: HiveButton(
-                    label: 'Exchange Book',
+                    label: l10n.exchangeBook,
                     variant: HiveButtonVariant.outlined,
                     height: 44,
                     borderRadius: 12,
                     onPressed: () => MySnackBar.showInfo(
                       context,
-                      'This feature is left for Sprint 2.',
+                      l10n.featureComingLater,
                     ),
                   ),
                 ),
@@ -155,14 +165,17 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: ['All', 'Sales Books']
+                children: [
+                  (value: 'All', label: l10n.storeAllTab),
+                  (value: 'Sales Books', label: l10n.salesBooksTab),
+                ]
                     .map(
                       (tab) => Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: HiveChip(
-                          label: tab,
-                          isSelected: _selectedTab == tab,
-                          onTap: () => setState(() => _selectedTab = tab),
+                          label: tab.label,
+                          isSelected: _selectedTab == tab.value,
+                          onTap: () => setState(() => _selectedTab = tab.value),
                         ),
                       ),
                     )
@@ -173,13 +186,15 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
 
             // Books for sale
             if (_selectedTab == 'All' || _selectedTab == 'Sales Books') ...[
-              Text('Books for sale',
+              Text(l10n.booksForSale,
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 10),
               if (saleListings.isEmpty)
                 // Screen 33: No sale listings
-                HiveEmptyState.variant(
-                  HiveEmptyVariant.noSaleListings,
+                HiveEmptyState(
+                  title: l10n.noSaleBooksTitle,
+                  subtitle: l10n.noSaleBooksSubtitle,
+                  primaryLabel: l10n.addSaleListing,
                   onPrimaryTap: () => context.push(AppRoutes.addListing),
                 )
               else
@@ -189,7 +204,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                     child: StoreListingCard(
                       listing: l,
                       isOwnListing: true,
-                      actionLabel: 'Manage listing',
+                      actionLabel: l10n.manageListing,
                       onActionTap: () =>
                           context.push(AppRoutes.manageListingPath(l.id)),
                     ),
@@ -200,7 +215,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             // Reviews abt me
             if (_selectedTab == 'All') ...[
               const SizedBox(height: 8),
-              Text('Reviews about me',
+              Text(l10n.reviewsAboutMe,
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               HiveCard(
@@ -213,19 +228,19 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                             size: 16, color: AppColors.star),
                         const SizedBox(width: 5),
                         Text(
-                          '${user?.sellerRating ?? 0} · ${user?.sellerReviewCount ?? 0} reviews',
+                          '${user?.sellerRating ?? 0} · ${l10n.sellerReviewCount(user?.sellerReviewCount ?? 0)}',
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'No written reviews yet',
+                      l10n.noWrittenReviews,
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'After a purchase or exchange, invite your reader to share their experience.',
+                      l10n.inviteReaderReview,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],

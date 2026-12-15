@@ -6,6 +6,7 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../logic/store_bloc.dart';
 
 ///  Working Store Filter
@@ -85,32 +86,58 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String localized(String value) => switch (value) {
+          'All listings' => l10n.allListings,
+          'For sale' => l10n.forSale,
+          'For exchange' => l10n.forExchange,
+          'All genres' => l10n.filterAllGenres,
+          'Any' => l10n.filterAnyRating,
+          'New' => Localizations.localeOf(context).languageCode == 'fr'
+              ? 'Neuf'
+              : value,
+          'Like new' => Localizations.localeOf(context).languageCode == 'fr'
+              ? 'Comme neuf'
+              : value,
+          'Good' => Localizations.localeOf(context).languageCode == 'fr'
+              ? 'Bon'
+              : value,
+          'Fair' => Localizations.localeOf(context).languageCode == 'fr'
+              ? 'Correct'
+              : value,
+          'Fiction' => l10n.categoryFiction,
+          'Fantasy' => l10n.categoryFantasy,
+          'Romance' => l10n.categoryRomance,
+          'Mystery' => l10n.categoryMystery,
+          'Nonfiction' => l10n.categoryNonfiction,
+          _ => value,
+        };
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Text(
-            'Store filters',
+            l10n.storeFiltersTitle,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontFamily: 'Georgia',
                 ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Find the right book, in the right condition.',
+            l10n.filterFindRightBook,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 18),
-
-          Text('Listing type', style: Theme.of(context).textTheme.titleSmall),
+          Text(l10n.filterListingType,
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: _types
                 .map((t) => HiveChip(
-                      label: t,
+                      label: localized(t),
                       isSelected: _listingType == t,
                       onTap: () {
                         if (t == 'For exchange') {
@@ -126,8 +153,7 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
                 .toList(),
           ),
           const SizedBox(height: 18),
-
-          Text('Category / genre',
+          Text(l10n.filterCategoryGenre,
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
@@ -135,31 +161,30 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
             runSpacing: 8,
             children: _genres
                 .map((g) => HiveChip(
-                      label: g,
+                      label: localized(g),
                       isSelected: _genre == g,
                       onTap: () => setState(() => _genre = g),
                     ))
                 .toList(),
           ),
           const SizedBox(height: 18),
-
-          Text('Book condition', style: Theme.of(context).textTheme.titleSmall),
+          Text(l10n.filterBookCondition,
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: _conditions
                 .map((c) => HiveChip(
-                      label: c,
+                      label: localized(c),
                       isSelected: _condition == c,
                       onTap: () => setState(() => _condition = c),
                     ))
                 .toList(),
           ),
           const SizedBox(height: 18),
-
           Text(
-            'Price range · sale listings only',
+            l10n.filterPriceRange,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
@@ -169,8 +194,8 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
                 child: TextField(
                   controller: _minCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    prefixText: 'Min  ',
+                  decoration: InputDecoration(
+                    prefixText: '${l10n.filterMin}  ',
                     suffixText: ' DA',
                     hintText: '0',
                   ),
@@ -181,8 +206,8 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
                 child: TextField(
                   controller: _maxCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    prefixText: 'Max  ',
+                  decoration: InputDecoration(
+                    prefixText: '${l10n.filterMax}  ',
                     suffixText: ' DA',
                     hintText: '3000',
                   ),
@@ -192,22 +217,21 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            "Exchange listings don't have a price.",
+            l10n.filterExchangeNoPrice,
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
                 ?.copyWith(color: context.textSecondary),
           ),
           const SizedBox(height: 24),
-
           HiveButton(
-            label: 'Show matching listings',
+            label: l10n.filterShowMatchingListings,
             borderRadius: 14,
             onPressed: _apply,
           ),
           const SizedBox(height: 10),
           HiveButton(
-            label: 'Reset filters',
+            label: l10n.filterResetFilters,
             variant: HiveButtonVariant.outlined,
             borderRadius: 14,
             onPressed: _reset,

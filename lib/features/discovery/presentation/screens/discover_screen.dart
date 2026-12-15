@@ -138,13 +138,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             onSelected: (val) => context
                                 .read<BookCatalogBloc>()
                                 .add(DiscoverSortChanged(val)),
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(value: 'All', child: Text('All')),
-                              PopupMenuItem(value: 'Date', child: Text('Date')),
-                              PopupMenuItem(value: 'Name', child: Text('Name')),
-                              PopupMenuItem(value: 'Rate', child: Text('Rate')),
+                            itemBuilder: (_) => [
                               PopupMenuItem(
-                                  value: 'Price', child: Text('Price')),
+                                  value: 'All', child: Text(l10n.sortAll)),
+                              PopupMenuItem(
+                                  value: 'Date', child: Text(l10n.sortDate)),
+                              PopupMenuItem(
+                                  value: 'Name', child: Text(l10n.sortName)),
+                              PopupMenuItem(
+                                  value: 'Rate', child: Text(l10n.sortRate)),
+                              PopupMenuItem(
+                                  value: 'Price', child: Text(l10n.sortPrice)),
                             ],
                             child: Container(
                               padding: const EdgeInsets.symmetric(
@@ -161,8 +165,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 children: [
                                   Text(
                                     state.sortBy == 'All'
-                                        ? 'Sort by'
-                                        : 'Sort: ${state.sortBy}',
+                                        ? l10n.sortBy
+                                        : l10n
+                                            .sortPrefix(switch (state.sortBy) {
+                                            'Date' => l10n.sortDate,
+                                            'Name' => l10n.sortName,
+                                            'Rate' => l10n.sortRate,
+                                            'Price' => l10n.sortPrice,
+                                            _ => l10n.sortAll,
+                                          }),
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodySmall
