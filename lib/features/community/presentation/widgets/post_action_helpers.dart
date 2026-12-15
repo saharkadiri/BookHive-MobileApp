@@ -3,23 +3,25 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/models/post_model.dart';
-import '../../../../core/widgets/my_confirmation_dialog.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/confirmation_dialog.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/post_card.dart';
 import '../../logic/community_bloc.dart';
 import 'add_post_bottom_sheet.dart';
+import '../../../../l10n/app_localizations.dart';
 
 Future<void> handlePostMenuAction(
   BuildContext context, {
   required PostModel post,
   required PostMenuAction action,
 }) async {
+  final l10n = AppLocalizations.of(context);
   switch (action) {
     case PostMenuAction.copyLink:
       final link = 'https://bookhive.app/post/${post.id}';
       await Clipboard.setData(ClipboardData(text: link));
       if (context.mounted) {
-        MySnackBar.showSuccess(context, 'Post link copied to clipboard');
+        MySnackBar.showSuccess(context, l10n.postLinkCopied);
       }
       break;
 
@@ -27,8 +29,8 @@ Future<void> handlePostMenuAction(
       context.read<CommunityBloc>().add(CommunityPostHidden(post.id));
       MySnackBar.showInfo(
         context,
-        'Post hidden from your feed',
-        actionLabel: 'Undo',
+        l10n.postHidden,
+        actionLabel: l10n.undo,
         onAction: () {
           context.read<CommunityBloc>().add(CommunityPostUnhidden(post.id));
         },
@@ -49,17 +51,16 @@ Future<void> handlePostMenuAction(
   }
 }
 
-/// Delete post confirmation guarded by [MyConfirmationDialog].
 Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
+  final l10n = AppLocalizations.of(context);
   final preview =
       post.text.length > 90 ? '${post.text.substring(0, 90)}...' : post.text;
   final confirmed = await MyConfirmationDialog.show(
     context,
-    title: 'Delete post?',
-    message:
-        "Your post will be permanently deleted from the hive. This can't be undone.",
+    title: l10n.deletePostQuestion,
+    message: l10n.deletePostWarning,
     highlightText: '${post.authorName} · "$preview"',
-    confirmLabel: 'Delete post',
+    confirmLabel: l10n.deletePostConfirm,
   );
 
   if (confirmed && context.mounted) {
@@ -74,22 +75,23 @@ Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
     );
     if (!context.mounted) return;
     if (resultState.lastResult?.success == true) {
-      MySnackBar.showSuccess(context, resultState.lastResult!.message);
+      MySnackBar.showSuccess(context, l10n.postDeletedSuccess);
     } else {
       MySnackBar.showError(
         context,
-        resultState.lastResult?.message ?? 'Could not delete the post.',
+        l10n.couldNotDeletePost,
       );
     }
   }
 }
 
 Future<void> _showReportPostSheet(BuildContext context, PostModel post) async {
-  const reasons = [
-    'Unmarked plot spoiler',
-    'Spam or self-promotion',
-    'Harassment or disrespectful comment',
-    'Fake or misleading listing',
+  final l10n = AppLocalizations.of(context);
+  final reasons = [
+    l10n.reportUnmarkedSpoiler,
+    l10n.reportSpam,
+    l10n.reportHarassment,
+    l10n.reportFakeListing,
   ];
 
   await showModalBottomSheet<void>(
@@ -102,10 +104,10 @@ Future<void> _showReportPostSheet(BuildContext context, PostModel post) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Report post', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(l10n.reportPost, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              'Why are you reporting this post? It will also be hidden from your feed.',
+              l10n.reportPostQuestion,
               style: Theme.of(ctx).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -121,7 +123,7 @@ Future<void> _showReportPostSheet(BuildContext context, PostModel post) async {
                   Navigator.of(ctx).pop();
                   MySnackBar.showInfo(
                     context,
-                    'Post hidden from your feed. Reports are not stored yet.',
+                    l10n.postHiddenReportNotice,
                   );
                 },
               ),

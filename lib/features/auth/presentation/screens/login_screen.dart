@@ -5,12 +5,11 @@ import '../../../../core/bloc/async_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/hive_text_field.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/auth_bloc.dart';
 import '../widgets/auth_form_scaffold.dart';
 
-/// Log in
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 

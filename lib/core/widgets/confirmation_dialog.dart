@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'hive_button.dart';
 
-/// Standardized reusable confirmation dialog guarding destructive actions
-/// (logout, delete post, delete note, remove listing, remove book).
 class MyConfirmationDialog extends StatelessWidget {
   final String title;
   final String message;

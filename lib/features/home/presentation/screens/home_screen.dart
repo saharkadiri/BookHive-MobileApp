@@ -18,7 +18,6 @@ import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../../profile/logic/goals_cubit.dart';
 
-/// Home with
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -144,7 +143,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
 
-              // Genres
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 46,
@@ -177,7 +175,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
 
-              // Section heading
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
@@ -219,7 +216,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// evite redundancy
 class _HomeHeroHighlightCard extends StatelessWidget {
   final LibraryEntryModel? entry;
   const _HomeHeroHighlightCard({required this.entry});

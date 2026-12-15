@@ -7,12 +7,11 @@ import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../logic/goals_cubit.dart';
 
-/// Edit Goal screen (Screen 51 in BookHive UI/UX).
 class EditGoalScreen extends StatefulWidget {
   final String bookId;
 

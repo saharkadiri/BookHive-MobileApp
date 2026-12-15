@@ -15,7 +15,6 @@ import '../../../community/presentation/widgets/add_post_bottom_sheet.dart';
 import '../../../community/presentation/widgets/comments_bottom_sheet.dart';
 import '../../../community/presentation/widgets/post_action_helpers.dart';
 
-/// Your posts
 class YourPostsScreen extends StatelessWidget {
   const YourPostsScreen({super.key});
 

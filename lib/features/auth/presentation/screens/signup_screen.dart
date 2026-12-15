@@ -4,12 +4,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/hive_text_field.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/auth_bloc.dart';
 import '../widgets/auth_form_scaffold.dart';
 
-/// Sign up
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 

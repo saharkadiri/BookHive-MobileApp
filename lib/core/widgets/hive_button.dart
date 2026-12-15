@@ -5,7 +5,6 @@ import '../theme/app_theme.dart';
 
 enum HiveButtonVariant { primary, secondary, outlined, danger }
 
-/// Global reusable button matching BookHive's honey pill, espresso, and outline styles.
 class HiveButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;

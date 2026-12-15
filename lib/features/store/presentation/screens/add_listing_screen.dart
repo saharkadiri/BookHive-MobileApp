@@ -11,13 +11,12 @@ import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_text_field.dart';
-import '../../../../core/widgets/my_progress_button.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// Add a book for sale or exchange
 class AddListingScreen extends StatefulWidget {
   final bool isExchange;
   const AddListingScreen({super.key, this.isExchange = false});
@@ -182,7 +181,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Quick-fill
             HiveButton(
               label: 'Pick an existing book from catalogue',
               leadingIcon: Icons.auto_stories_outlined,
@@ -193,7 +191,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Cover preview
             HiveCard(
               child: Row(
                 children: [
@@ -287,7 +284,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Genre dropdown
             Text('Category / genre *',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
@@ -326,7 +322,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Book condition
             Text('Book condition *',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),

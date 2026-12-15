@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Reusable selectable pill chip (Home genres, Store filters, My Library tabs).
 class HiveChip extends StatelessWidget {
   final String label;
   final bool isSelected;
@@ -65,7 +64,6 @@ class HiveChip extends StatelessWidget {
   }
 }
 
-/// Reusable 2-tab pill toggle (e.g., Discover Books / Readers on Screen 07).
 class HiveSegmentedToggle extends StatelessWidget {
   final List<(String label, IconData icon)> options;
   final int selectedIndex;

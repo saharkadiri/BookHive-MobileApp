@@ -1,11 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hive_card.dart';
 
-///  library card
 class LibraryBookCard extends StatelessWidget {
   final LibraryEntryModel entry;
   final VoidCallback onTap;
@@ -19,6 +19,7 @@ class LibraryBookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final book = entry.book;
+    final l10n = AppLocalizations.of(context);
 
     return HiveCard(
       onTap: onTap,
@@ -75,7 +76,9 @@ class LibraryBookCard extends StatelessWidget {
                   ),
                 ] else if (entry.status == ReadingStatus.finished) ...[
                   Text(
-                    'Finished ${entry.finishedDateLabel ?? 'recently'}',
+                    entry.finishedDateLabel == null
+                        ? l10n.finishedRecently
+                        : l10n.bookFinishedDate(entry.finishedDateLabel!),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: context.textPrimary,
                           fontWeight: FontWeight.w600,
@@ -101,7 +104,7 @@ class LibraryBookCard extends StatelessWidget {
                   ),
                 ] else ...[
                   Text(
-                    'Want to read',
+                    l10n.statusWantToRead,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),

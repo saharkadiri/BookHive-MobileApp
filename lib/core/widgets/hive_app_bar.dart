@@ -9,9 +9,6 @@ import '../theme/app_theme.dart';
 import '../theme/theme_cubit.dart';
 import 'bookhive_artwork.dart';
 
-/// Unified BookHive Top AppBar:
-/// - Standard pages: Notifications bell + Profile icon.
-/// - Profile page (`isProfilePage: true`): Notifications bell + Dark mode toggle.
 class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
   final bool showBack;
@@ -70,7 +67,6 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
           : (showBrand ? const BookHiveBrandMark() : null),
       actions: [
         if (extraActions != null) ...extraActions!,
-        // Notifications bell button (working on ALL pages)
         _NotificationBellButton(
           unreadCount: unreadCount,
           isActive: isNotificationsPage,
@@ -106,7 +102,6 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
             const SizedBox(width: 8),
           ],
-          // Profile page: Dark mode icon right next to Notifications/Settings
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: Tooltip(
@@ -134,7 +129,6 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
         ] else
-          // All other pages: Profile icon right next to Notifications
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: Tooltip(

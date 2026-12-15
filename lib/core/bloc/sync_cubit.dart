@@ -35,7 +35,6 @@ class SyncState extends Equatable {
   List<Object?> get props => [status, lastSyncedAt, isOnline, lastResult];
 }
 
-/// Cubit managing offline-first synchronization with the Sprint 1 REST backend.
 class SyncCubit extends Cubit<SyncState> {
   final SyncService _syncService;
 

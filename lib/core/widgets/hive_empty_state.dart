@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'bookhive_artwork.dart';
 import 'hive_button.dart';
+import '../../l10n/app_localizations.dart';
 
-/// Named MVP empty state variants (Screen 11 + Screens 29-33).
 enum HiveEmptyVariant {
-  noBooksSearch,      // Screen 11
-  emptyMyStore,       // Screen 29
-  noAvailableBooks,   // Screen 30
-  noExchangeListings, // Screen 31
-  noExchangeProposals,// Screen 32
-  noSaleListings,     // Screen 33
-  noFinishedBooks,    // Finished search empty
+  noBooksSearch,
+  emptyMyStore,
+  noAvailableBooks,
+  noExchangeListings,
+  noExchangeProposals,
+  noSaleListings,
+  noFinishedBooks,
 }
 
-/// ONE reusable bee empty-state component powering every empty screen in the app.
 class HiveEmptyState extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -74,8 +73,7 @@ class HiveEmptyState extends StatelessWidget {
               'These shelves are taking a breather. Explore books from other readers.',
           primaryLabel: onPrimaryTap != null ? 'Browse the Store' : null,
           onPrimaryTap: onPrimaryTap,
-          secondaryLabel:
-              onSecondaryTap != null ? 'View public profile' : null,
+          secondaryLabel: onSecondaryTap != null ? 'View public profile' : null,
           onSecondaryTap: onSecondaryTap,
         );
       case HiveEmptyVariant.noExchangeListings:
@@ -121,22 +119,30 @@ class HiveEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isNoBooksSearch = title == 'No books just yet';
+    final compactForKeyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+        padding: EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: compactForKeyboard ? 8 : 28,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const BookHiveBeeIllustration(size: 96),
-            const SizedBox(height: 18),
+            if (!compactForKeyboard) ...[
+              const BookHiveBeeIllustration(size: 96),
+              const SizedBox(height: 18),
+            ],
             Text(
-              title,
+              isNoBooksSearch ? l10n.noBooksYetTitle : title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              subtitle,
+              isNoBooksSearch ? l10n.noBooksYetSubtitle : subtitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),

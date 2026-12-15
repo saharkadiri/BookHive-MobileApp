@@ -147,7 +147,6 @@ class AppTheme {
   }
 }
 
-/// Quick helper extension to access BookHive semantic colors anywhere.
 extension BookHiveThemeX on BuildContext {
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
   Color get bgColor =>

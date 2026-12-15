@@ -74,6 +74,17 @@ class NotificationRepository {
     return fetchNotifications();
   }
 
+  Future<List<NotificationModel>> removeNotification(String id) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return const [];
+    await _supabase
+        .from('notifications')
+        .delete()
+        .eq('id', id)
+        .eq('recipient_id', userId);
+    return fetchNotifications();
+  }
+
   NotificationModel _notificationFromRow(Map<String, dynamic> row) {
     final createdAt = DateTime.tryParse(row['created_at']?.toString() ?? '') ??
         DateTime.now().toUtc();

@@ -54,7 +54,6 @@ class GoalsState extends Equatable {
       ];
 }
 
-/// Client-side state for reading goals (no backend persistence yet).
 class GoalsCubit extends Cubit<GoalsState> {
   static const _storagePrefix = 'bookhive_local_goals_v1';
   String _activeKey = _storagePrefix;

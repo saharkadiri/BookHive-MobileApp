@@ -8,7 +8,6 @@ import '../services/service_locator.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// BookHive hexagon emblem + wordmark shown in top app bars & Welcome screen.
 class BookHiveBrandMark extends StatelessWidget {
   final double iconSize;
   final double fontSize;
@@ -110,7 +109,6 @@ class _HexLogoPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Cute BookHive Bee illustration reused in ALL empty states (Screens 11, 29-33).
 class BookHiveBeeIllustration extends StatelessWidget {
   final double size;
   final bool isSad;
@@ -246,7 +244,6 @@ class _BeePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Curved wave clipper used on Auth & Welcome headers (Screens 01, 02, 03).
 class BottomWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -273,7 +270,6 @@ class BottomWaveClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
-/// Hero illustration banner for Welcome (01), Login (02), and Sign Up (03).
 class AuthHeroIllustration extends StatelessWidget {
   final double height;
   final bool showBrandLogo;
@@ -497,7 +493,6 @@ class _AuthIllustrationPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Subtle honeycomb pattern background used on Home Banner (06) and Profile Header (40).
 class HoneycombPatternPainter extends CustomPainter {
   final Color lineColor;
   final double hexRadius;
@@ -543,19 +538,22 @@ class HoneycombPatternPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Striped bookshop awning header reused on My Store (21) & Storefront cards.
 class StoreAwningCard extends StatelessWidget {
   final String shopName;
-  final int listingCount;
   final double rating;
   final int reviewCount;
+  final String listingsLabel;
+  final String reviewsLabel;
+  final String eyebrowLabel;
 
   const StoreAwningCard({
     super.key,
     required this.shopName,
-    required this.listingCount,
     required this.rating,
     required this.reviewCount,
+    required this.listingsLabel,
+    required this.reviewsLabel,
+    required this.eyebrowLabel,
   });
 
   @override
@@ -617,7 +615,7 @@ class StoreAwningCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'PRE-LOVED BOOKS',
+                            eyebrowLabel,
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
@@ -645,7 +643,7 @@ class StoreAwningCard extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    '$listingCount ${listingCount == 1 ? 'listing' : 'listings'}',
+                    listingsLabel,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: context.textPrimary,
@@ -660,7 +658,7 @@ class StoreAwningCard extends StatelessWidget {
                           color: AppColors.star, size: 16),
                       const SizedBox(width: 4),
                       Text(
-                        '${rating.toStringAsFixed(1)} · $reviewCount reviews',
+                        '${rating.toStringAsFixed(1)} · $reviewsLabel',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

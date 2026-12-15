@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import '../models/listing_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../localization/listing_localization.dart';
+import '../../l10n/app_localizations.dart';
 import 'book_cover_art.dart';
 import 'hex_avatar.dart';
 import 'hive_button.dart';
 import 'hive_card.dart';
 
-/// Reusable StoreListingCard shared across Store Browse (16) and My Store (21).
 class StoreListingCard extends StatelessWidget {
   final StoreListingModel listing;
   final String actionLabel;
@@ -24,9 +25,11 @@ class StoreListingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final condition = localizedListingCondition(l10n, listing.condition);
     final badgeLabel = listing.isForSale
-        ? 'For sale · ${listing.condition}'
-        : 'For exchange · ${listing.condition}';
+        ? l10n.listingSaleCondition(condition)
+        : l10n.listingExchangeCondition(condition);
 
     return HiveCard(
       padding: const EdgeInsets.all(14),
@@ -97,8 +100,11 @@ class StoreListingCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       isOwnListing
-                          ? '${listing.condition} · Your listing'
-                          : 'From ${listing.sellerName}',
+                          ? l10n.listingStatusCondition(
+                              condition,
+                              localizedListingStatus(l10n, listing.status),
+                            )
+                          : l10n.listingFromSeller(listing.sellerName),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -120,7 +126,6 @@ class StoreListingCard extends StatelessWidget {
   }
 }
 
-/// Reusable Seller row card used inside Book Details Sellers Expanded (Screen 14).
 class SellerRowCard extends StatelessWidget {
   final StoreListingModel listing;
   final bool isOwnListing;
@@ -137,6 +142,7 @@ class SellerRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
@@ -199,7 +205,7 @@ class SellerRowCard extends StatelessWidget {
                   listing.sellerPhone.trim().isNotEmpty) ...[
                 Expanded(
                   child: HiveButton(
-                    label: 'Contact seller',
+                    label: l10n.contactSeller,
                     variant: HiveButtonVariant.outlined,
                     height: 38,
                     borderRadius: 10,
@@ -210,7 +216,7 @@ class SellerRowCard extends StatelessWidget {
               ],
               Expanded(
                 child: HiveButton(
-                  label: isOwnListing ? 'Manage listing' : 'Buy book',
+                  label: isOwnListing ? l10n.manageListing : l10n.buyBook,
                   variant: HiveButtonVariant.primary,
                   height: 38,
                   borderRadius: 10,

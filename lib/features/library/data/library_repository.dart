@@ -78,7 +78,10 @@ class LibraryRepository {
       status: status,
       currentPage: status == ReadingStatus.finished
           ? total
-          : (existing != null ? existing.currentPage.clamp(0, total) : 1),
+          : status == ReadingStatus.reading &&
+                  existing?.status == ReadingStatus.finished
+              ? 0
+              : (existing != null ? existing.currentPage.clamp(0, total) : 1),
       customTotalPages: existing?.customTotalPages,
       chapterLabel: status == ReadingStatus.reading
           ? (existing?.chapterLabel ?? 'Chapter 1')

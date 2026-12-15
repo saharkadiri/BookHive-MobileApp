@@ -1,4 +1,3 @@
-/// Standardized result wrapper returned by repositories and Cubit/BLoC actions.
 class ReturnResult<T> {
   final bool success;
   final String message;

@@ -9,16 +9,16 @@ import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../logic/goals_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
-/// My Goals screen (Screens 50 & 52 in BookHive UI/UX).
 class MyGoalsScreen extends StatelessWidget {
   const MyGoalsScreen({super.key});
 
-  static const _monthShortNames = [
+  static const _monthShortNamesEn = [
     'Jan',
     'Feb',
     'Mar',
@@ -33,11 +33,31 @@ class MyGoalsScreen extends StatelessWidget {
     'Dec',
   ];
 
-  String _formatDate(DateTime date) =>
-      '${date.day} ${_monthShortNames[date.month - 1]} ${date.year}';
+  static const _monthShortNamesFr = [
+    'janv.',
+    'févr.',
+    'mars',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sept.',
+    'oct.',
+    'nov.',
+    'déc.',
+  ];
 
-  String _formatToday(DateTime now) =>
-      'Today, ${now.day} ${_monthShortNames[now.month - 1]}';
+  List<String> _months(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'fr'
+          ? _monthShortNamesFr
+          : _monthShortNamesEn;
+
+  String _formatDate(DateTime date, List<String> months) =>
+      '${date.day} ${months[date.month - 1]} ${date.year}';
+
+  String _formatToday(DateTime now, List<String> months, String todayLabel) =>
+      '$todayLabel, ${now.day} ${months[now.month - 1]}';
 
   int _daysInMonth(int year, int month) => DateTime(year, month + 1, 0).day;
 
@@ -49,9 +69,8 @@ class MyGoalsScreen extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (ctx) {
-        final highlightBg = ctx.isDark
-            ? const Color(0xFF2B2415)
-            : const Color(0xFFFAF1D1);
+        final highlightBg =
+            ctx.isDark ? const Color(0xFF2B2415) : const Color(0xFFFAF1D1);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
@@ -134,6 +153,8 @@ class MyGoalsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final months = _months(context);
     final user = context.watch<AuthBloc>().state.user;
     final libState = context.watch<LibraryBloc>().state;
     final goalsState = context.watch<GoalsCubit>().state;
@@ -153,29 +174,27 @@ class MyGoalsScreen extends StatelessWidget {
     final currentReads = libState.reading;
     final lastMonthDay =
         _daysInMonth(goalsState.selectedYear, goalsState.selectedMonth);
-    final selectedMonthName = _monthShortNames[goalsState.selectedMonth - 1];
+    final selectedMonthName = months[goalsState.selectedMonth - 1];
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true, title: 'My Goals'),
+      appBar: HiveAppBar(showBack: true, title: l10n.myGoals),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           Text(
-            'A little closer, every chapter.',
+            l10n.goalsHeadline,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontFamily: 'Georgia',
                 ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Set your pace. Make room for your next great read.',
+            l10n.goalsSubtitle,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
-
-          // Yearly reading target card
           _GoalTargetCard(
-            title: 'This year',
+            title: l10n.goalsThisYear,
             periodLabel: '${goalsState.selectedYear}',
             periodChoices: yearOptions
                 .map((y) => DropdownMenuItem(value: y, child: Text('$y')))
@@ -191,23 +210,22 @@ class MyGoalsScreen extends StatelessWidget {
             onIncrement: () =>
                 context.read<GoalsCubit>().setYearlyTarget(yearlyTarget + 1),
             footerText: yearlyTarget == 0
-                ? 'Tap + to set a yearly reading goal'
+                ? l10n.goalsSetYearly
                 : finishedInYear >= yearlyTarget
-                    ? 'Yearly goal reached for ${goalsState.selectedYear}!'
-                    : '${yearlyTarget - finishedInYear} more books by 31 Dec ${goalsState.selectedYear}',
+                    ? l10n.goalsYearReached(goalsState.selectedYear)
+                    : l10n.goalsYearRemaining(
+                        yearlyTarget - finishedInYear, goalsState.selectedYear),
           ),
           const SizedBox(height: 14),
-
-          // Monthly reading target card
           _GoalTargetCard(
-            title: 'This month',
+            title: l10n.goalsThisMonth,
             periodLabel: '$selectedMonthName ${goalsState.selectedYear}',
             periodChoices: List.generate(
               12,
               (idx) => DropdownMenuItem(
                 value: idx + 1,
                 child: Text(
-                  '${_monthShortNames[idx]} ${goalsState.selectedYear}',
+                  '${months[idx]} ${goalsState.selectedYear}',
                 ),
               ),
             ),
@@ -222,51 +240,64 @@ class MyGoalsScreen extends StatelessWidget {
             onIncrement: () =>
                 context.read<GoalsCubit>().setMonthlyTarget(monthlyTarget + 1),
             footerText: monthlyTarget == 0
-                ? 'Tap + to set a monthly reading goal'
+                ? l10n.goalsSetMonthly
                 : finishedInMonth >= monthlyTarget
-                    ? 'Monthly goal reached for $selectedMonthName!'
-                    : '${monthlyTarget - finishedInMonth} more books by $lastMonthDay $selectedMonthName ${goalsState.selectedYear}',
+                    ? l10n.goalsMonthReached(selectedMonthName)
+                    : l10n.goalsMonthRemaining(
+                        monthlyTarget - finishedInMonth,
+                        lastMonthDay,
+                        selectedMonthName,
+                        goalsState.selectedYear),
           ),
           const SizedBox(height: 20),
-
-          // Finish a book by... header
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Finish a book by...',
-                style: Theme.of(context).textTheme.titleLarge,
+              Expanded(
+                child: Text(
+                  l10n.goalsFinishBy,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
-              Text(
-                _formatToday(now),
-                style: Theme.of(context).textTheme.bodySmall,
+              Flexible(
+                child: Text(
+                  _formatToday(
+                    now,
+                    months,
+                    Localizations.localeOf(context).languageCode == 'fr'
+                        ? 'Aujourd’hui'
+                        : 'Today',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            'Give your current reads a little finish line.',
+            l10n.goalsFinishLine,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-
           if (currentReads.isEmpty)
             HiveCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'No books currently reading',
+                    l10n.goalsNoCurrentBooks,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Mark a book as Currently Reading in Discover or My Library to give it a finish-by date.',
+                    l10n.goalsMarkReading,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
                   HiveButton(
-                    label: 'Open My Library',
+                    label: l10n.goalsOpenLibrary,
                     variant: HiveButtonVariant.outlined,
                     height: 40,
                     borderRadius: 10,
@@ -284,7 +315,7 @@ class MyGoalsScreen extends StatelessWidget {
                   entry: entry,
                   deadline: deadline,
                   formattedDate:
-                      deadline == null ? null : _formatDate(deadline),
+                      deadline == null ? null : _formatDate(deadline, months),
                   onEditTap: () =>
                       context.push(AppRoutes.editGoalPath(entry.book.id)),
                   onDeleteTap: deadline == null
@@ -293,11 +324,10 @@ class MyGoalsScreen extends StatelessWidget {
                 ),
               );
             }),
-
           const SizedBox(height: 8),
           Center(
             child: Text(
-              'Saves your book targets and finish-by dates.',
+              l10n.goalsSavedNote,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -334,8 +364,8 @@ class _GoalTargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress =
-        target <= 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
+    final l10n = AppLocalizations.of(context);
+    final progress = target <= 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
     final pillBg =
         context.isDark ? const Color(0xFF2B2314) : const Color(0xFFF6E7BD);
 
@@ -355,7 +385,8 @@ class _GoalTargetCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                 decoration: BoxDecoration(
                   color: pillBg,
                   borderRadius: BorderRadius.circular(999),
@@ -364,13 +395,13 @@ class _GoalTargetCard extends StatelessWidget {
                   child: DropdownButton<int>(
                     value: selectedPeriod,
                     isDense: true,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 16),
+                    icon:
+                        const Icon(Icons.keyboard_arrow_down_rounded, size: 16),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: context.isDark
-                          ? AppColors.honey
-                          : AppColors.espresso,
+                      color:
+                          context.isDark ? AppColors.honey : AppColors.espresso,
                     ),
                     items: periodChoices,
                     onChanged: onPeriodChanged,
@@ -384,7 +415,7 @@ class _GoalTargetCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'I want to read\nbooks',
+                  l10n.goalsReadBooks,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: context.textSecondary,
                       ),
@@ -428,15 +459,21 @@ class _GoalTargetCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$completed of $target books read',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: context.textPrimary,
-                    ),
+              Expanded(
+                child: Text(
+                  l10n.goalsCompleted(completed, target),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: context.textPrimary,
+                      ),
+                ),
               ),
               Text(
-                'Target $target',
+                l10n.goalsTarget(target),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -448,8 +485,7 @@ class _GoalTargetCard extends StatelessWidget {
               value: progress,
               minHeight: 7,
               backgroundColor: context.borderColor.withAlpha(110),
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.honey),
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.honey),
             ),
           ),
           const SizedBox(height: 10),
@@ -479,7 +515,9 @@ class _StepperButton extends StatelessWidget {
     final enabled = onTap != null;
     final color = isPrimaryAccent && context.isDark
         ? AppColors.honey
-        : (enabled ? context.textPrimary : context.textSecondary.withAlpha(100));
+        : (enabled
+            ? context.textPrimary
+            : context.textSecondary.withAlpha(100));
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -512,9 +550,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
     final today = DateTime.now();
     final todayStart = DateTime(today.year, today.month, today.day);
     final currentDeadline = deadline;
-    final daysLeft = currentDeadline == null
-        ? null
-        : currentDeadline.difference(todayStart).inDays;
+    final daysLeft = currentDeadline?.difference(todayStart).inDays;
 
     String? paceSummary;
     if (daysLeft != null) {

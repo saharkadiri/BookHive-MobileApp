@@ -14,7 +14,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// Store browse
 class StoreBrowseScreen extends StatefulWidget {
   const StoreBrowseScreen({super.key});
 
@@ -138,7 +137,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                     child: StoreListingCard(
                       listing: listing,
                       isOwnListing: listing.sellerId == currentUserId,
-                      actionLabel: 'View book details',
+                      actionLabel: l10n.viewBookDetails,
                       onActionTap: () => context.push(
                         AppRoutes.listingDetailsPath(listing.id),
                       ),
@@ -171,7 +170,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Store owner · Books for sale',
+                                    l10n.storeOwnerBooksForSale,
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                   ),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/models/listing_model.dart';
+import '../../../../core/localization/listing_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cover_art.dart';
@@ -11,17 +12,18 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_dialogs.dart';
-import '../../../../core/widgets/my_snack_bar.dart';
+import '../../../../core/widgets/snack_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// SSale Details and Exchangd Details
 class ListingDetailsScreen extends StatelessWidget {
   final String listingId;
   const ListingDetailsScreen({super.key, required this.listingId});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final listing = context.select(
       (StoreBloc b) => b.state.findById(listingId),
     );
@@ -29,9 +31,9 @@ class ListingDetailsScreen extends StatelessWidget {
         context.select((AuthBloc b) => b.state.user?.id ?? '');
 
     if (listing == null) {
-      return const Scaffold(
-        appBar: HiveAppBar(showBack: true),
-        body: Center(child: Text('Listing not found.')),
+      return Scaffold(
+        appBar: const HiveAppBar(showBack: true),
+        body: Center(child: Text(l10n.listingNotFound)),
       );
     }
 
@@ -45,7 +47,7 @@ class ListingDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
           child: isOwn
               ? HiveButton(
-                  label: 'Manage listing',
+                  label: l10n.manageListing,
                   borderRadius: 14,
                   onPressed: () => context.push(
                     AppRoutes.manageListingPath(listing.id),
@@ -63,7 +65,7 @@ class ListingDetailsScreen extends StatelessWidget {
                   : listing.status == ListingStatus.available &&
                           listing.sellerPhone.trim().isNotEmpty
                       ? HiveButton(
-                          label: 'Contact Seller',
+                          label: l10n.contactSeller,
                           borderRadius: 14,
                           onPressed: () =>
                               showSellerContactSheet(context, listing: listing),
@@ -108,7 +110,7 @@ class ListingDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isSale ? 'FOR SALE' : 'FOR EXCHANGE',
+                        localizedListingType(l10n, listing).toUpperCase(),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -136,8 +138,12 @@ class ListingDetailsScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         isSale
-                            ? listing.condition
-                            : '${listing.condition} condition',
+                            ? l10n.listingStatusCondition(
+                                localizedListingCondition(
+                                    l10n, listing.condition),
+                                localizedListingStatus(l10n, listing.status),
+                              )
+                            : '${localizedListingCondition(l10n, listing.condition)} · ${localizedListingStatus(l10n, listing.status)}',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               color: context.textSecondary,
                             ),

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/widgets/my_progress_button.dart';
+import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
 
-/// Shared layout Log in and Sign up
 class AuthFormScaffold extends StatelessWidget {
   final String title;
   final String subtitle;

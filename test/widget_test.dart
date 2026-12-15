@@ -15,8 +15,8 @@ import 'package:bookhive_mvp/core/services/service_locator.dart';
 import 'package:bookhive_mvp/core/theme/theme_cubit.dart';
 import 'package:bookhive_mvp/core/widgets/hive_chip.dart';
 import 'package:bookhive_mvp/core/widgets/hive_empty_state.dart';
-import 'package:bookhive_mvp/core/widgets/my_confirmation_dialog.dart';
-import 'package:bookhive_mvp/core/widgets/my_progress_button.dart';
+import 'package:bookhive_mvp/core/widgets/confirmation_dialog.dart';
+import 'package:bookhive_mvp/core/widgets/progress_button.dart';
 import 'package:bookhive_mvp/core/widgets/store_listing_card.dart';
 import 'package:bookhive_mvp/features/auth/logic/auth_bloc.dart';
 import 'package:bookhive_mvp/features/community/logic/community_bloc.dart';
@@ -38,6 +38,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+Widget _localizedApp(
+    {required Widget home, Locale locale = const Locale('en')}) {
+  return MaterialApp(
+    locale: locale,
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: home,
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -108,7 +123,7 @@ void main() {
       (WidgetTester tester) async {
     var calls = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      _localizedApp(
         home: Scaffold(
           body: MyProgressButton(
             label: 'Save',
@@ -222,7 +237,12 @@ void main() {
       coverEndColor: Color(0xFFD69F10),
     );
     const state = StoreState(
-      listings: [duplicateExchange, duplicateExchange, saleListing, saleListing],
+      listings: [
+        duplicateExchange,
+        duplicateExchange,
+        saleListing,
+        saleListing
+      ],
     );
 
     expect(state.browseListings.length, 2);
@@ -273,7 +293,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      _localizedApp(
         home: Scaffold(
           body: Column(
             children: [
@@ -309,7 +329,7 @@ void main() {
   testWidgets('My Store empty variants omit Back to My Store button',
       (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      _localizedApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: Column(
@@ -390,9 +410,7 @@ void main() {
           ),
           BlocProvider(create: (_) => ThemeCubit()),
         ],
-        child: const MaterialApp(
-          home: DiscoverFiltersScreen(),
-        ),
+        child: _localizedApp(home: const DiscoverFiltersScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -402,7 +420,8 @@ void main() {
     expect(find.text('For sale only'), findsOneWidget);
   });
 
-  testWidgets('MyGoalsScreen renders yearly/monthly steppers and updates target',
+  testWidgets(
+      'MyGoalsScreen renders yearly/monthly steppers and updates target',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final goalsCubit = GoalsCubit();
@@ -418,9 +437,7 @@ void main() {
           ),
           BlocProvider(create: (_) => ThemeCubit()),
         ],
-        child: const MaterialApp(
-          home: MyGoalsScreen(),
-        ),
+        child: _localizedApp(home: const MyGoalsScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -524,7 +541,7 @@ void main() {
     await localeCubit.close();
   });
 
-  testWidgets('MyStoreScreen omits Settings icon and notifies exchange Sprint 2',
+  testWidgets('MyStoreScreen omits Settings icon and notifies about exchanges',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MultiBlocProvider(
@@ -536,9 +553,7 @@ void main() {
           ),
           BlocProvider(create: (_) => ThemeCubit()),
         ],
-        child: const MaterialApp(
-          home: MyStoreScreen(),
-        ),
+        child: _localizedApp(home: const MyStoreScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -547,7 +562,10 @@ void main() {
     await tester.tap(find.text('Add an Exchange Proposal'));
     await tester.pumpAndSettle();
 
-    expect(find.text('This feature is left for Sprint 2.'), findsOneWidget);
+    expect(
+      find.text('This feature is coming in a future update.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Tapping postLiked notification navigates to YourPostsScreen',

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import 'hive_button.dart';
 
-/// Standardized async progress button that disables taps and renders a spinner
-/// while an operation is executing (via [isLoading] or [onPressedAsync]).
 class MyProgressButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;

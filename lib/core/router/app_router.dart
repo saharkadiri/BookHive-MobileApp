@@ -210,7 +210,6 @@ class AppRouter {
   }
 }
 
-/// Custom BookHive 5-tab Bottom Navigation Bar with localized labels & honey accent.
 class _BookHiveNavShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   const _BookHiveNavShell({required this.navigationShell});

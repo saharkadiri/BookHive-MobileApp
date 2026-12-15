@@ -10,8 +10,6 @@ import '../models/notification_model.dart';
 import '../models/post_model.dart';
 import '../models/user_model.dart';
 
-/// Offline-first local database helper backed by SQLite (mobile) and
-/// SharedPreferences JSON fallback (tests / desktop / web).
 class DbHelper {
   DbHelper._internal();
   static final DbHelper instance = DbHelper._internal();

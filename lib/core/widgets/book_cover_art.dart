@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Stylized book cover widget matching BookHive's clean editorial mockups.
 class BookCoverArt extends StatelessWidget {
   final String title;
   final String author;
