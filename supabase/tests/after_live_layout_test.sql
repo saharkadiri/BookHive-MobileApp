@@ -48,6 +48,18 @@ select pg_temp.check_that(
   (select updated_at = '2026-01-01' from library_entries where book_id::text like 'b1000000%'),
   'a rating does not move the last reading date');
 
+-- Sign-up: the old trigger creates the profile, the new one completes it
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('a1000000-0000-0000-0000-000000000003', 'live.amel2@test.dz',
+   '{"full_name":"Amel Live","phone":"0550000003"}'),
+  ('a1000000-0000-0000-0000-000000000004', 'live.noname@test.dz', '{}');
+select pg_temp.check_that(
+  (select username = 'amellive1' and full_name = 'Amel Live' and phone = '0550000003'
+   from profiles where id::text like 'a1000000%3')
+  and (select username ~ '^reader[0-9]*$' and full_name = 'Reader'
+   from profiles where id::text like 'a1000000%4'),
+  'both sign-up triggers together give one complete profile');
+
 -- Fix 1: one alert per offer
 select pg_temp.act_as('a1000000-0000-0000-0000-000000000002');
 select pg_temp.check_that(
@@ -66,6 +78,12 @@ select pg_temp.check_that(
    from notifications where type like 'exchange%'),
   'an offer and its answer send one alert each');
 select pg_temp.check_that(
+  (select concat(actor_name, body_prefix, primary_bold, middle_text, secondary_bold)
+       = 'Samir Live offered Dune for Nedjma' and contact_phone is null
+   from notifications where type = 'exchangeProposal')
+  and (select contact_phone = '0550000009' from notifications where type = 'exchangeAccepted'),
+  'the offer names both books, and phones are shared only once it is accepted');
+select pg_temp.check_that(
   to_regprocedure('public.handle_exchange_proposal_notification()') is not null
   and exists (select 1 from pg_trigger where tgname = 'on_auth_user_created'),
   'the old functions and the old sign-up trigger are kept');
@@ -77,6 +95,15 @@ select pg_temp.check_that(
   and (select bool_and(cover_url is null) from books where id::text like 'b1000000%' and title <> 'Nedjma')
   and (select bool_and(updated_at = '2026-01-01') from books where id::text like 'b1000000%'),
   'covers are copied, empty ones are not, and dates stay the same');
+
+-- New books appear at once; books that were waiting keep waiting
+insert into books (id, title, author) values
+  ('b1000000-0000-0000-0000-000000000009', 'New book', 'New author');
+select pg_temp.check_that(
+  (select array_agg(moderation_status order by id)
+     = array['approved', 'approved', 'pending', 'approved']
+   from books where id::text like 'b1000000%'),
+  'a new book is approved, and a pending one stays pending');
 
 -- Fix 4
 select pg_temp.check_that(
@@ -107,7 +134,8 @@ select pg_temp.check_that(
   'the existing username rule is reused');
 select pg_temp.check_that(
   (select array_agg(username order by id) = array['amellive', 'samirlive']
-   from profiles where id::text like 'a1000000%'),
+   from profiles where id in (
+     'a1000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000002')),
   'old readers have valid usernames');
 
 rollback;

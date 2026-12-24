@@ -2,9 +2,8 @@
 -- supabase/checks/preflight.sql, with made-up sample rows.
 -- For an EMPTY local database only. Never run it on a real project.
 --
--- Tables, keys, checks, indexes, triggers and access rules are the real ones.
--- That result did not hold the code of the functions, so their bodies here are
--- stand-ins written for this test.
+-- Tables, keys, checks, indexes, triggers, functions and access rules are the
+-- real ones. The live project has no book covers and no exchange offers yet.
 
 create table public.profiles (
   id uuid not null,
@@ -309,39 +308,116 @@ CREATE UNIQUE INDEX profiles_username_ci_unique
 CREATE INDEX reading_notes_owner_book_idx
   ON public.reading_notes USING btree (user_id, book_id);
 
--- Stand-ins. The sign-up one copies the full name into username, like the
--- earlier app did.
-create function public.set_updated_at() returns trigger language plpgsql as $$
-begin new.updated_at := now(); return new; end; $$;
+-- The real code. The preflight result does not show a search_path setting, so
+-- "public" is an assumption. The code names every table with its schema.
+create function public.set_updated_at() returns trigger
+language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
 create function public.handle_new_auth_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into profiles (id, username, full_name)
-  values (new.id, coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-          coalesce(new.raw_user_meta_data ->> 'full_name', ''));
+  insert into public.profiles (id, username, full_name)
+  values (
+    new.id,
+    'reader_' || replace(new.id::text, '-', ''),
+    coalesce(
+      nullif(new.raw_user_meta_data ->> 'full_name', ''),
+      'Reader'
+    )
+  );
+
   return new;
 end;
 $$;
 create function public.notify_post_author_on_like() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare
+  post_owner uuid;
+  liker_name text;
 begin
-  insert into notifications (recipient_id, actor_id, type, actor_name, body_prefix, target_post_id)
-  select author_id, new.user_id, 'postLiked', 'OLD TRIGGER', ' liked your post.', id
-  from community_posts where id = new.post_id and author_id <> new.user_id
-  on conflict do nothing;
+  select p.author_id, coalesce(profile.full_name, 'A reader')
+    into post_owner, liker_name
+    from public.community_posts p
+    left join public.profiles profile on profile.id = new.user_id
+    where p.id = new.post_id;
+
+  if post_owner is null or post_owner = new.user_id then
+    return new;
+  end if;
+
+  insert into public.notifications (
+    recipient_id, actor_id, type, actor_name, body_prefix, target_post_id, is_read
+  ) values (
+    post_owner, new.user_id, 'postLiked', liker_name,
+    ' liked your post.', new.post_id, false
+  )
+  on conflict (recipient_id, actor_id, target_post_id, type)
+    where target_post_id is not null
+  do update set
+    actor_name = excluded.actor_name,
+    body_prefix = excluded.body_prefix,
+    is_read = false,
+    created_at = now();
+
   return new;
 end;
 $$;
 create function public.handle_exchange_proposal_notification() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare
+  v_actor_name text;
+  v_actor_phone text;
+  v_book_id uuid;
+  v_book_title text;
 begin
+  select l.book_id, b.title
+    into v_book_id, v_book_title
+  from public.marketplace_listings l
+  join public.books b on b.id = l.book_id
+  where l.id = new.listing_id;
+
   if tg_op = 'INSERT' then
-    insert into notifications (recipient_id, actor_id, type, actor_name, body_prefix, proposal_id)
-    values (new.owner_id, new.proposer_id, 'exchangeProposal', 'OLD TRIGGER', ' proposed', new.id);
-  elsif new.status = 'accepted' then
-    insert into notifications (recipient_id, actor_id, type, actor_name, body_prefix, proposal_id)
-    values (new.proposer_id, new.owner_id, 'exchangeAccepted', 'OLD TRIGGER', ' accepted', new.id);
+    select coalesce(nullif(full_name, ''), username, 'A reader'), phone
+      into v_actor_name, v_actor_phone
+    from public.profiles
+    where id = new.proposer_id;
+
+    insert into public.notifications (
+      recipient_id, actor_id, type, actor_name, body_prefix,
+      primary_bold, middle_text, secondary_bold,
+      category_tag, action_label, contact_phone,
+      target_book_id, target_listing_id, proposal_id, proposal_note
+    ) values (
+      new.owner_id, new.proposer_id, 'exchangeProposal', v_actor_name,
+      ' offered ', new.offered_book_title, ' for ', v_book_title,
+      'PROPOSAL', 'Review swap proposal', v_actor_phone,
+      v_book_id, new.listing_id, new.id, nullif(new.note, '')
+    );
+  elsif tg_op = 'UPDATE' and old.status <> 'accepted' and new.status = 'accepted' then
+    select coalesce(nullif(full_name, ''), username, 'A reader'), phone
+      into v_actor_name, v_actor_phone
+    from public.profiles
+    where id = new.owner_id;
+
+    insert into public.notifications (
+      recipient_id, actor_id, type, actor_name, body_prefix,
+      primary_bold, middle_text, secondary_bold,
+      category_tag, action_label, contact_phone,
+      target_book_id, target_listing_id, proposal_id, proposal_note
+    ) values (
+      new.proposer_id, new.owner_id, 'exchangeAccepted', v_actor_name,
+      ' accepted your swap: ', new.offered_book_title, ' for ', v_book_title,
+      'CONTACT',
+      case when v_actor_phone is not null and v_actor_phone <> '' then 'Tap to copy phone' else null end,
+      v_actor_phone,
+      v_book_id, new.listing_id, new.id, null
+    );
   end if;
+
   return new;
 end;
 $$;
@@ -520,6 +596,7 @@ insert into storage.buckets (id, name, public) values
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a1000000-0000-0000-0000-000000000001', 'live.amel@test.dz', '{"full_name":"Amel Live"}'),
   ('a1000000-0000-0000-0000-000000000002', 'live.samir@test.dz', '{"full_name":"Samir Live"}');
+update public.profiles set phone = '0550000009';
 insert into public.books
   (id, title, author, genre, language, moderation_status, submitted_by, cover_image_url, updated_at) values
   ('b1000000-0000-0000-0000-000000000001', 'Nedjma', 'Kateb Yacine', 'Classics', 'French', 'approved',

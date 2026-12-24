@@ -39,6 +39,8 @@ begin
 end;
 $$;
 -- Supabase owns auth.users, so the trigger is added once and never dropped.
+-- Its name puts it after on_auth_user_created, the live project's own trigger,
+-- which creates the profile first. This one then completes that profile.
 do $$
 begin
   if not exists (
@@ -473,11 +475,12 @@ begin
   if tg_op = 'INSERT' then
     insert into notifications
       (recipient_id, actor_id, type, actor_name, body_prefix, primary_bold,
-       secondary_bold, target_listing_id, target_proposal_id, proposal_note)
+       middle_text, secondary_bold, target_listing_id, target_proposal_id,
+       proposal_note)
     values
       (new.owner_id, new.proposer_id, 'exchangeProposal',
-       reader_name(new.proposer_id), ' proposed an exchange for ',
-       offered_title, wanted_title, new.listing_id, new.id, nullif(new.message, ''));
+       reader_name(new.proposer_id), ' offered ',
+       offered_title, ' for ', wanted_title, new.listing_id, new.id, nullif(new.message, ''));
   elsif new.status = 'accepted' and old.status = 'pending' then
     insert into notifications
       (recipient_id, actor_id, type, actor_name, body_prefix, primary_bold,
@@ -499,12 +502,9 @@ begin
   return new;
 end;
 $$;
--- PROVISIONAL: the live project has its own alert trigger, which would send every
--- exchange alert twice. The code of handle_exchange_proposal_notification() and
--- of the sign-up function handle_new_auth_user() has not been read yet
--- (supabase/checks/preflight.sql shows it). Read both before running this on the
--- live project: they may do more than send an alert or create a profile.
--- Both functions are kept; only this trigger is removed.
+-- The live project's own trigger sends the same alerts, so each would arrive
+-- twice. It also gives the proposer's phone number to the owner before the swap
+-- is accepted, and its text needs the typed title that new offers do not have.
 drop trigger if exists trg_exchange_proposal_notification on public.exchange_proposals;
 drop trigger if exists exchange_notification on public.exchange_proposals;
 create trigger exchange_notification
