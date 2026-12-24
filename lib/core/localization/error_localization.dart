@@ -30,6 +30,6 @@ String localizedError(AppLocalizations l10n, String message) {
   if (has('no longer') || has('not available any more')) {
     return l10n.errorNotAvailable;
   }
-  if (has('duplicate key') && has('exchange')) return l10n.errorOfferPending;
+  if (has('already have an offer')) return l10n.errorOfferPending;
   return message;
 }
