@@ -21,8 +21,9 @@ List<SpoilerPart> parseSpoilers(String text) {
   final parts = <SpoilerPart>[];
   var end = 0;
   for (final match in _marker.allMatches(text)) {
-    if (match.start > end)
+    if (match.start > end) {
       parts.add(SpoilerPart(text.substring(end, match.start)));
+    }
     parts.add(SpoilerPart(match.group(1)!, isHidden: true));
     end = match.end;
   }

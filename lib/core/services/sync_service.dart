@@ -25,7 +25,7 @@ class SyncService {
   Future<ReturnResult<DateTime>> _sync() async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error(
+      return ReturnResult.error(
         'Sign in to sync the changes saved on this device.',
       );
     }

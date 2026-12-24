@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
+import '../../../../core/localization/error_localization.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/hex_avatar.dart';
@@ -143,7 +144,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
             else if (state.listings.isEmpty && state.status.isFailure)
               HiveEmptyState(
                 title: l10n.couldNotLoad,
-                subtitle: state.errorMessage ?? '',
+                subtitle: localizedError(l10n, state.errorMessage ?? ''),
                 primaryLabel: l10n.retry,
                 onPrimaryTap: _refresh,
               )

@@ -33,7 +33,7 @@ class AuthRepository {
     required String password,
   }) async {
     if (email.trim().isEmpty || password.trim().length < 4) {
-      return const ReturnResult.error(
+      return ReturnResult.error(
         'Please enter a valid email and password.',
       );
     }
@@ -45,7 +45,7 @@ class AuthRepository {
       );
       final authUser = response.user;
       if (authUser == null) {
-        return const ReturnResult.error('Sign in did not return a user.');
+        return ReturnResult.error('Sign in did not return a user.');
       }
       final user = await _loadProfile(authUser);
       return ReturnResult.ok(message: 'Welcome back to BookHive!', data: user);
@@ -61,7 +61,7 @@ class AuthRepository {
     required String password,
   }) async {
     if (fullName.trim().length < 2 || !email.contains('@')) {
-      return const ReturnResult.error('Please enter valid account details.');
+      return ReturnResult.error('Please enter valid account details.');
     }
 
     try {
@@ -78,11 +78,10 @@ class AuthRepository {
       );
       final authUser = response.user;
       if (authUser == null) {
-        return const ReturnResult.error(
-            'Account creation did not return a user.');
+        return ReturnResult.error('Account creation did not return a user.');
       }
       if (response.session == null) {
-        return const ReturnResult.ok(
+        return ReturnResult.ok(
           message: 'Check your email to confirm your account, then log in.',
         );
       }
@@ -97,7 +96,7 @@ class AuthRepository {
     required String email,
   }) async {
     if (!email.contains('@')) {
-      return const ReturnResult.error('Enter a valid email address.');
+      return ReturnResult.error('Enter a valid email address.');
     }
 
     try {
@@ -106,7 +105,7 @@ class AuthRepository {
         email: email.trim(),
         emailRedirectTo: AppConfig.authRedirectUrl,
       );
-      return const ReturnResult.ok(
+      return ReturnResult.ok(
         message:
             'A new confirmation email was requested. Check your inbox and spam folder.',
       );
@@ -119,8 +118,7 @@ class AuthRepository {
     try {
       final authUser = _supabase.auth.currentUser;
       if (authUser == null || authUser.id != updated.id) {
-        return const ReturnResult.error(
-            'Your session has expired. Log in again.');
+        return ReturnResult.error('Your session has expired. Log in again.');
       }
       await _supabase
           .from('profiles')
@@ -151,7 +149,7 @@ class AuthRepository {
   Future<ReturnResult<UserModel>> uploadAvatar(PickedPhoto photo) async {
     final authUser = _supabase.auth.currentUser;
     if (authUser == null) {
-      return const ReturnResult.error('Sign in to add a profile image.');
+      return ReturnResult.error('Sign in to add a profile image.');
     }
 
     final path = '${authUser.id}/avatar.${photo.extension}';
@@ -187,7 +185,7 @@ class AuthRepository {
         email.trim(),
         redirectTo: AppConfig.authRedirectUrl,
       );
-      return const ReturnResult.ok(message: 'Email sent.');
+      return ReturnResult.ok(message: 'Email sent.');
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }
@@ -210,7 +208,7 @@ class AuthRepository {
   Future<ReturnResult<void>> logout() async {
     try {
       await _supabase.auth.signOut(scope: SignOutScope.local);
-      return const ReturnResult.ok(message: 'Signed out from BookHive.');
+      return ReturnResult.ok(message: 'Signed out from BookHive.');
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }

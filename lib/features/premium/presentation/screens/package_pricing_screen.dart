@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/localization/date_localization.dart';
+import '../../../../core/localization/error_localization.dart';
 import '../../../../core/models/package_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -164,7 +165,7 @@ class _PackagePricingScreenState extends State<PackagePricingScreen> {
             state.status.isFailure
                 ? HiveEmptyState(
                     title: l10n.couldNotLoad,
-                    subtitle: state.errorMessage ?? '',
+                    subtitle: localizedError(l10n, state.errorMessage ?? ''),
                     primaryLabel: l10n.retry,
                     onPrimaryTap: () => context.read<PackagesCubit>().load(),
                   )

@@ -831,5 +831,17 @@
   "goalsTarget": "الهدف {target}",
   "ratingCount": "{count} تقييمات",
   "postSpoilerHelp": "حافظ على متعة القراءة — يضغط القراء للكشف.",
-  "reviewHint": "شارك رأيك الصادق حول هذا الكتاب..."
+  "reviewHint": "شارك رأيك الصادق حول هذا الكتاب...",
+  "errorOffline": "لا يوجد اتصال. تحقق من الإنترنت وحاول مجددًا.",
+  "errorWrongLogin": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "errorEmailNotConfirmed": "أكد بريدك الإلكتروني أولًا. تحقق من بريدك الوارد.",
+  "errorEmailTaken": "يوجد حساب بهذا البريد الإلكتروني.",
+  "errorUsernameTaken": "اسم المستخدم هذا مستعمل بالفعل.",
+  "errorTooManyTries": "محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا.",
+  "errorSamePassword": "اختر كلمة مرور مختلفة عن السابقة.",
+  "errorSignIn": "سجّل الدخول مجددًا للمتابعة.",
+  "errorNotAllowed": "غير مسموح لك بهذا الإجراء.",
+  "errorProposalAnswered": "تم الرد على هذا العرض بالفعل.",
+  "errorNotAvailable": "هذا الكتاب لم يعد متاحًا.",
+  "errorOfferPending": "لديك عرض قيد الانتظار لهذا الكتاب."
 }

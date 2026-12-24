@@ -14,7 +14,6 @@ import 'package:bookhive_mvp/core/router/app_routes.dart';
 import 'package:bookhive_mvp/core/services/service_locator.dart';
 import 'package:bookhive_mvp/core/theme/theme_cubit.dart';
 import 'package:bookhive_mvp/core/widgets/hive_chip.dart';
-import 'package:bookhive_mvp/core/widgets/hive_empty_state.dart';
 import 'package:bookhive_mvp/core/widgets/confirmation_dialog.dart';
 import 'package:bookhive_mvp/core/widgets/progress_button.dart';
 import 'package:bookhive_mvp/core/widgets/store_listing_card.dart';
@@ -29,7 +28,7 @@ import 'package:bookhive_mvp/features/notifications/presentation/screens/notific
 import 'package:bookhive_mvp/features/profile/logic/goals_cubit.dart';
 import 'package:bookhive_mvp/features/profile/presentation/screens/my_goals_screen.dart';
 import 'package:bookhive_mvp/features/profile/presentation/screens/profile_screen.dart';
-import 'package:bookhive_mvp/features/profile/presentation/screens/your_posts_screen.dart';
+import 'package:bookhive_mvp/features/store/logic/exchange_cubit.dart';
 import 'package:bookhive_mvp/features/store/logic/store_bloc.dart';
 import 'package:bookhive_mvp/features/store/presentation/screens/add_listing_screen.dart';
 import 'package:bookhive_mvp/features/store/presentation/screens/my_store_screen.dart';
@@ -54,6 +53,12 @@ Widget _localizedApp(
   );
 }
 
+Widget _localizedRouterApp(GoRouter router) => MaterialApp.router(
+      routerConfig: router,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+    );
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -63,8 +68,8 @@ void main() {
   });
 
   test('ReturnResult creates success and error payloads cleanly', () {
-    const ok = ReturnResult<int>.ok(message: 'Saved', data: 42);
-    const err = ReturnResult<int>.error('Failed');
+    final ok = ReturnResult<int>.ok(message: 'Saved', data: 42);
+    final err = ReturnResult<int>.error('Failed');
 
     expect(ok.success, isTrue);
     expect(ok.message, 'Saved');
@@ -82,7 +87,6 @@ void main() {
     expect(db.books, isEmpty);
     expect(db.libraryEntries, isEmpty);
     expect(db.listings, isEmpty);
-    expect(db.posts, isEmpty);
     expect(db.notifications, isEmpty);
   });
 
@@ -149,7 +153,7 @@ void main() {
       (WidgetTester tester) async {
     bool? confirmed;
     await tester.pumpWidget(
-      MaterialApp(
+      _localizedApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: ElevatedButton(
@@ -326,37 +330,6 @@ void main() {
     expect(find.text('Buy book'), findsNWidgets(2));
   });
 
-  testWidgets('My Store empty variants omit Back to My Store button',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      _localizedApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: Column(
-              children: [
-                HiveEmptyState.variant(
-                  HiveEmptyVariant.noExchangeListings,
-                  onPrimaryTap: () {},
-                  onSecondaryTap: () {},
-                ),
-                HiveEmptyState.variant(
-                  HiveEmptyVariant.noSaleListings,
-                  onPrimaryTap: () {},
-                  onSecondaryTap: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Back to My Store'), findsNothing);
-    expect(find.text('Add an Exchange Proposal'), findsOneWidget);
-    expect(find.text('Add a Book for Sale'), findsOneWidget);
-  });
-
   testWidgets('DiscoverFiltersScreen omits Read/Readed and filters catalog',
       (WidgetTester tester) async {
     const books = [
@@ -468,9 +441,7 @@ void main() {
           ),
           BlocProvider(create: (_) => ThemeCubit()),
         ],
-        child: const MaterialApp(
-          home: AddListingScreen(),
-        ),
+        child: _localizedApp(home: const AddListingScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -541,34 +512,47 @@ void main() {
     await localeCubit.close();
   });
 
-  testWidgets('MyStoreScreen omits Settings icon and notifies about exchanges',
+  testWidgets('An empty store offers to sell and to exchange a book',
       (WidgetTester tester) async {
+    final router = GoRouter(
+      initialLocation: AppRoutes.myStore,
+      routes: [
+        GoRoute(
+          path: AppRoutes.myStore,
+          builder: (_, __) => const MyStoreScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.addListing,
+          builder: (_, __) => const AddListingScreen(isExchange: true),
+        ),
+      ],
+    );
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => AuthBloc(ServiceLocator.auth)),
           BlocProvider(create: (_) => StoreBloc(ServiceLocator.store)),
+          BlocProvider(create: (_) => ExchangeCubit(ServiceLocator.exchanges)),
+          BlocProvider(create: (_) => BookCatalogBloc(ServiceLocator.books)),
           BlocProvider(
             create: (_) => NotificationsBloc(ServiceLocator.notifications),
           ),
           BlocProvider(create: (_) => ThemeCubit()),
         ],
-        child: _localizedApp(home: const MyStoreScreen()),
+        child: _localizedRouterApp(router),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.settings_outlined), findsNothing);
+    expect(find.text('Add a Book for Sale'), findsOneWidget);
     await tester.tap(find.text('Add an Exchange Proposal'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('This feature is coming in a future update.'),
-      findsOneWidget,
-    );
+    expect(find.text('Add an exchange proposal'), findsOneWidget);
   });
 
-  testWidgets('Tapping postLiked notification navigates to YourPostsScreen',
+  testWidgets('Tapping a like on a post opens that post',
       (WidgetTester tester) async {
     final repo = _FakePostLikedNotificationRepo();
     final router = GoRouter(
@@ -579,8 +563,8 @@ void main() {
           builder: (_, __) => const NotificationsScreen(),
         ),
         GoRoute(
-          path: AppRoutes.yourPosts,
-          builder: (_, __) => const YourPostsScreen(),
+          path: AppRoutes.postDetails,
+          builder: (_, state) => Text('Post ${state.pathParameters['id']}'),
         ),
       ],
     );
@@ -593,16 +577,7 @@ void main() {
           BlocProvider(create: (_) => NotificationsBloc(repo)),
           BlocProvider(create: (_) => ThemeCubit()),
         ],
-        child: MaterialApp.router(
-          routerConfig: router,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-        ),
+        child: _localizedRouterApp(router),
       ),
     );
     await tester.pumpAndSettle();
@@ -611,7 +586,7 @@ void main() {
     await tester.tap(find.textContaining('Nina', findRichText: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your posts'), findsOneWidget);
+    expect(find.text('Post p_1'), findsOneWidget);
   });
 }
 
@@ -619,22 +594,17 @@ class _FakePostLikedNotificationRepo extends NotificationRepository {
   _FakePostLikedNotificationRepo()
       : super(DbHelper.instance, sl<SupabaseClient>());
 
-  final List<NotificationModel> _items = const [
-    NotificationModel(
-      id: 'n_post_like_1',
-      type: NotificationType.postLiked,
-      groupLabel: 'TODAY',
-      actorInitials: 'NA',
-      actorName: 'Nina',
-      bodyPrefix: ' liked your post',
-      targetPostId: 'p_1',
-    ),
-  ];
+  @override
+  Future<List<NotificationModel>> fetchNotifications() async => [
+        NotificationModel(
+          id: 'n_post_like_1',
+          type: NotificationType.postLiked,
+          actorName: 'Nina',
+          targetPostId: 'p_1',
+          createdAt: DateTime.now(),
+        ),
+      ];
 
   @override
-  Future<List<NotificationModel>> fetchNotifications() async => _items;
-
-  @override
-  Future<List<NotificationModel>> markAsRead(String id) async =>
-      _items.map((e) => e.id == id ? e.copyWith(isRead: true) : e).toList();
+  Future<void> markAsRead(String id) async {}
 }

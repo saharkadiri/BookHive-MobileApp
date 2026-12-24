@@ -2480,4 +2480,46 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get privacyBody =>
       'Cette page explique ce que BookHive garde à votre sujet et qui peut le voir.\n\nCe que nous gardons. Votre nom, votre nom d’utilisateur, votre e-mail, ainsi que le téléphone, la ville, la photo, la bio et les genres préférés que vous ajoutez. Aussi vos étagères, votre progression, vos notes, objectifs, évaluations, publications, annonces, offres d’échange et commandes.\n\nCe que voient les autres lecteurs. Votre nom, nom d’utilisateur, photo, bio, ville, genres préférés, livres terminés, avis, publications, notes partagées et annonces.\n\nCe qui reste privé. Votre e-mail, vos notes privées, objectifs, pages lues, livres à lire et annonces enregistrées ne sont visibles que par vous.\n\nVotre téléphone. Il est montré aux lecteurs connectés sur les livres que vous vendez, et au lecteur dont vous acceptez l’échange.\n\nServices utilisés. Les données sont stockées chez Supabase. Les notifications passent par Firebase Cloud Messaging. Quand vous cherchez un nouveau livre, le titre saisi est envoyé à Open Library.\n\nSur votre appareil. L’application garde une copie de votre bibliothèque et de vos objectifs pour s’ouvrir hors ligne.\n\nVos choix. Vous pouvez modifier votre profil et supprimer vos notes, publications, annonces et étagères dans l’application. Pour supprimer tout votre compte, contactez l’équipe BookHive.';
+
+  @override
+  String get errorOffline =>
+      'Pas de connexion. Vérifiez Internet et réessayez.';
+
+  @override
+  String get errorWrongLogin => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'Confirmez d’abord votre e-mail. Regardez votre boîte de réception.';
+
+  @override
+  String get errorEmailTaken => 'Un compte utilise déjà cet e-mail.';
+
+  @override
+  String get errorUsernameTaken => 'Ce nom d’utilisateur est déjà pris.';
+
+  @override
+  String get errorTooManyTries =>
+      'Trop d’essais. Attendez une minute et réessayez.';
+
+  @override
+  String get errorSamePassword =>
+      'Choisissez un mot de passe différent de l’ancien.';
+
+  @override
+  String get errorSignIn => 'Reconnectez-vous pour continuer.';
+
+  @override
+  String get errorNotAllowed => 'Vous n’êtes pas autorisé à faire cela.';
+
+  @override
+  String get errorProposalAnswered =>
+      'Cette proposition a déjà reçu une réponse.';
+
+  @override
+  String get errorNotAvailable => 'Ce livre n’est plus disponible.';
+
+  @override
+  String get errorOfferPending =>
+      'Vous avez déjà une offre en attente pour ce livre.';
 }

@@ -85,7 +85,7 @@ class ExchangeRepository {
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to propose an exchange.');
+      return ReturnResult.error('Sign in to propose an exchange.');
     }
     try {
       final row = await _supabase

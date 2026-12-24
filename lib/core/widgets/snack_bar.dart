@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
+import '../localization/error_localization.dart';
 import '../models/return_result.dart';
 import '../theme/app_colors.dart';
 
@@ -25,9 +27,10 @@ class MySnackBar {
     String message, {
     Duration duration = const Duration(seconds: 3),
   }) {
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     _show(
       context,
-      message: message,
+      message: l10n == null ? message : localizedError(l10n, message),
       icon: Icons.error_outline_rounded,
       backgroundColor: AppColors.danger,
       iconColor: Colors.white,

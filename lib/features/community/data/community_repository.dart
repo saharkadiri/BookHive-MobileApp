@@ -102,10 +102,10 @@ class CommunityRepository {
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to publish a post.');
+      return ReturnResult.error('Sign in to publish a post.');
     }
     if (text.trim().isEmpty) {
-      return const ReturnResult.error('A post cannot be empty.');
+      return ReturnResult.error('A post cannot be empty.');
     }
     String? photoUrl;
     try {
@@ -141,10 +141,10 @@ class CommunityRepository {
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to edit a post.');
+      return ReturnResult.error('Sign in to edit a post.');
     }
     if (text.trim().isEmpty) {
-      return const ReturnResult.error('A post cannot be empty.');
+      return ReturnResult.error('A post cannot be empty.');
     }
     String? newPhotoUrl;
     try {
@@ -175,7 +175,7 @@ class CommunityRepository {
   Future<ReturnResult<void>> deletePost(PostModel post) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to delete a post.');
+      return ReturnResult.error('Sign in to delete a post.');
     }
     try {
       await _supabase
@@ -186,7 +186,7 @@ class CommunityRepository {
           .select('id')
           .single();
       await _removePhoto(post.photoUrl);
-      return const ReturnResult.ok(message: 'Post deleted.');
+      return ReturnResult.ok(message: 'Post deleted.');
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }
@@ -198,7 +198,7 @@ class CommunityRepository {
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to like a post.');
+      return ReturnResult.error('Sign in to like a post.');
     }
     final likes = _supabase.from('community_post_likes');
     return _run(
@@ -213,9 +213,9 @@ class CommunityRepository {
     required String text,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) return const ReturnResult.error('Sign in to comment.');
+    if (userId == null) return ReturnResult.error('Sign in to comment.');
     if (text.trim().isEmpty) {
-      return const ReturnResult.error('A comment cannot be empty.');
+      return ReturnResult.error('A comment cannot be empty.');
     }
     return _changeComments(
       postId,
@@ -241,7 +241,7 @@ class CommunityRepository {
     required bool isHidden,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) return const ReturnResult.error('Sign in first.');
+    if (userId == null) return ReturnResult.error('Sign in first.');
     final hidden = _supabase.from('hidden_posts');
     return _run(
       () => isHidden
@@ -255,7 +255,7 @@ class CommunityRepository {
 
   Future<ReturnResult<void>> reportPost(String postId, String reason) async {
     final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) return const ReturnResult.error('Sign in first.');
+    if (userId == null) return ReturnResult.error('Sign in first.');
     return _run(
       () => _supabase.from('community_post_reports').upsert(
         {'post_id': postId, 'reporter_id': userId, 'reason': reason},
@@ -280,7 +280,7 @@ class CommunityRepository {
   Future<ReturnResult<void>> _run(Future<void> Function() action) async {
     try {
       await action();
-      return const ReturnResult.ok();
+      return ReturnResult.ok();
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }

@@ -224,11 +224,11 @@ class BookRepository {
     required String success,
   }) async {
     if (rating < 1 || rating > 5) {
-      return const ReturnResult.error('Rating must be between 1 and 5.');
+      return ReturnResult.error('Rating must be between 1 and 5.');
     }
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null || userId != author.id) {
-      return const ReturnResult.error('Sign in to rate a book.');
+      return ReturnResult.error('Sign in to rate a book.');
     }
     final payload = <String, dynamic>{
       'book_id': bookId,
@@ -261,7 +261,7 @@ class BookRepository {
   Future<ReturnResult<BookModel>> toggleReviewLike(BookReview review) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to like a review.');
+      return ReturnResult.error('Sign in to like a review.');
     }
     try {
       final likes = _supabase.from('review_likes');
@@ -280,12 +280,12 @@ class BookRepository {
   Future<ReturnResult<BookModel>> addBook(NewBook book) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to add a book.');
+      return ReturnResult.error('Sign in to add a book.');
     }
     final title = book.title.trim();
     final author = book.author.trim();
     if (title.isEmpty || author.isEmpty) {
-      return const ReturnResult.error('A book needs a title and an author.');
+      return ReturnResult.error('A book needs a title and an author.');
     }
     try {
       final same = await _supabase

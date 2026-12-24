@@ -2460,4 +2460,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyBody =>
       'This page explains what BookHive keeps about you and who can see it.\n\nWhat we keep. Your name, username, email, and the phone number, city, photo, bio and favorite genres you choose to add. Also your shelves, reading progress, notes, goals, ratings, posts, listings, exchange offers and package orders.\n\nWhat other readers see. Your name, username, photo, bio, city, favorite genres, finished books, reviews, posts, shared notes and listings.\n\nWhat stays private. Your email, private notes, goals, page progress, saved books and saved listings are visible only to you.\n\nYour phone number. It is shown to signed-in readers on books you list for sale, and to a reader whose exchange you accept.\n\nServices we use. Data is stored with Supabase. Notifications are sent with Firebase Cloud Messaging. When you look for a new book, the title you type is sent to Open Library.\n\nOn your device. The app keeps a copy of your library and goals so that it opens offline.\n\nYour choices. You can change your profile and delete your notes, posts, listings and shelves in the app. To delete your whole account, contact the BookHive team.';
+
+  @override
+  String get errorOffline =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String get errorWrongLogin => 'Wrong email or password.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'Confirm your email first. Check your inbox.';
+
+  @override
+  String get errorEmailTaken => 'An account already uses this email.';
+
+  @override
+  String get errorUsernameTaken => 'This username is already taken.';
+
+  @override
+  String get errorTooManyTries =>
+      'Too many tries. Wait a minute and try again.';
+
+  @override
+  String get errorSamePassword => 'Choose a password you have not used before.';
+
+  @override
+  String get errorSignIn => 'Log in again to continue.';
+
+  @override
+  String get errorNotAllowed => 'You are not allowed to do this.';
+
+  @override
+  String get errorProposalAnswered => 'This proposal was already answered.';
+
+  @override
+  String get errorNotAvailable => 'This book is no longer available.';
+
+  @override
+  String get errorOfferPending =>
+      'You already have an offer waiting for this book.';
 }

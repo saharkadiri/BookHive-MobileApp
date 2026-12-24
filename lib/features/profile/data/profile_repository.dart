@@ -98,7 +98,7 @@ class ProfileRepository {
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to review a seller.');
+      return ReturnResult.error('Sign in to review a seller.');
     }
     try {
       await _supabase.from('seller_reviews').upsert(
@@ -110,7 +110,7 @@ class ProfileRepository {
         },
         onConflict: 'seller_id,reviewer_id',
       );
-      return const ReturnResult.ok(message: 'Thanks for your review!');
+      return ReturnResult.ok(message: 'Thanks for your review!');
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }

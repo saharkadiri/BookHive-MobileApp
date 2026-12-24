@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/localization/error_localization.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
@@ -72,7 +73,7 @@ class CommunityFeedScreen extends StatelessWidget {
                 else if (state.posts.isEmpty && state.status.isFailure)
                   HiveEmptyState(
                     title: l10n.couldNotLoad,
-                    subtitle: state.errorMessage ?? '',
+                    subtitle: localizedError(l10n, state.errorMessage ?? ''),
                     primaryLabel: l10n.retry,
                     onPrimaryTap: () => _refresh(context),
                   )

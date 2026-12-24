@@ -35,7 +35,7 @@ class PackageRepository {
   Future<ReturnResult<PackageOrder>> order(PackagePrice price) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to choose a package.');
+      return ReturnResult.error('Sign in to choose a package.');
     }
     try {
       final row = await _supabase

@@ -2474,4 +2474,41 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get privacyBody =>
       'توضح هذه الصفحة ما يحتفظ به BookHive عنك ومن يمكنه رؤيته.\n\nما نحتفظ به. اسمك واسم المستخدم وبريدك الإلكتروني، وما تختار إضافته من هاتف ومدينة وصورة ونبذة وأنواع مفضلة. وكذلك رفوفك وتقدمك في القراءة وملاحظاتك وأهدافك وتقييماتك ومنشوراتك وإعلاناتك وعروض التبادل وطلبات الباقات.\n\nما يراه القراء الآخرون. اسمك واسم المستخدم وصورتك ونبذتك ومدينتك وأنواعك المفضلة والكتب التي أنهيتها وآراؤك ومنشوراتك وملاحظاتك المشتركة وإعلاناتك.\n\nما يبقى خاصًا. بريدك وملاحظاتك الخاصة وأهدافك وصفحات تقدمك والكتب والإعلانات المحفوظة لا يراها سواك.\n\nرقم هاتفك. يظهر للقراء المسجلين على الكتب التي تعرضها للبيع، وللقارئ الذي تقبل تبادله.\n\nالخدمات المستخدمة. تُخزّن البيانات لدى Supabase. وتُرسل الإشعارات عبر Firebase Cloud Messaging. وعند البحث عن كتاب جديد يُرسل العنوان الذي تكتبه إلى Open Library.\n\nعلى جهازك. يحتفظ التطبيق بنسخة من مكتبتك وأهدافك ليعمل دون اتصال.\n\nخياراتك. يمكنك تعديل ملفك وحذف ملاحظاتك ومنشوراتك وإعلاناتك ورفوفك من التطبيق. لحذف حسابك بالكامل تواصل مع فريق BookHive.';
+
+  @override
+  String get errorOffline => 'لا يوجد اتصال. تحقق من الإنترنت وحاول مجددًا.';
+
+  @override
+  String get errorWrongLogin => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'أكد بريدك الإلكتروني أولًا. تحقق من بريدك الوارد.';
+
+  @override
+  String get errorEmailTaken => 'يوجد حساب بهذا البريد الإلكتروني.';
+
+  @override
+  String get errorUsernameTaken => 'اسم المستخدم هذا مستعمل بالفعل.';
+
+  @override
+  String get errorTooManyTries => 'محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا.';
+
+  @override
+  String get errorSamePassword => 'اختر كلمة مرور مختلفة عن السابقة.';
+
+  @override
+  String get errorSignIn => 'سجّل الدخول مجددًا للمتابعة.';
+
+  @override
+  String get errorNotAllowed => 'غير مسموح لك بهذا الإجراء.';
+
+  @override
+  String get errorProposalAnswered => 'تم الرد على هذا العرض بالفعل.';
+
+  @override
+  String get errorNotAvailable => 'هذا الكتاب لم يعد متاحًا.';
+
+  @override
+  String get errorOfferPending => 'لديك عرض قيد الانتظار لهذا الكتاب.';
 }

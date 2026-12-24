@@ -10,8 +10,10 @@ typedef LibraryResult = ReturnResult<List<LibraryEntryModel>>;
 class LibraryRepository {
   static const _offlineMessage =
       'Saved on this device. It will sync when you are online.';
-  static const _notInLibrary = LibraryResult.error('Book not in library.');
-  static const _signIn = LibraryResult.error('Sign in to update your library.');
+  static LibraryResult get _notInLibrary =>
+      LibraryResult.error('Book not in library.');
+  static LibraryResult get _signIn =>
+      LibraryResult.error('Sign in to update your library.');
 
   final DbHelper _db;
   final SupabaseClient _supabase;
@@ -83,7 +85,7 @@ class LibraryRepository {
     if (entry == null) return _notInLibrary;
     final total = customTotalPages ?? entry.totalPages;
     if (total <= 0) {
-      return const ReturnResult.error('Total pages must be greater than zero.');
+      return ReturnResult.error('Total pages must be greater than zero.');
     }
     final page = currentPage.clamp(0, total);
     var updated = entry.copyWith(
@@ -134,7 +136,7 @@ class LibraryRepository {
     final entry = _entry(bookId);
     if (entry == null) return _notInLibrary;
     if (text.trim().isEmpty) {
-      return const ReturnResult.error('A note cannot be empty.');
+      return ReturnResult.error('A note cannot be empty.');
     }
     var note = ReadingNote(
       id: 'local_${DateTime.now().microsecondsSinceEpoch}',
@@ -171,7 +173,7 @@ class LibraryRepository {
     required String text,
   }) async {
     if (text.trim().isEmpty) {
-      return const ReturnResult.error('A note cannot be empty.');
+      return ReturnResult.error('A note cannot be empty.');
     }
     return _changeNote(
       bookId: bookId,
@@ -236,7 +238,7 @@ class LibraryRepository {
     final entry = _entry(bookId);
     if (entry == null) return _notInLibrary;
     if (!entry.notes.any((note) => note.id == noteId)) {
-      return const ReturnResult.error('Note not found.');
+      return ReturnResult.error('Note not found.');
     }
     return _write(
       userId: userId,

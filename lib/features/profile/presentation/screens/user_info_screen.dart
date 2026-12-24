@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/localization/genre_localization.dart';
 import '../../../../core/localization/relative_time_localization.dart';
+import '../../../../core/localization/error_localization.dart';
 import '../../../../core/models/book_model.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
@@ -106,7 +107,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
             ? const Center(child: CircularProgressIndicator())
             : HiveEmptyState(
                 title: l10n.readerNotFound,
-                subtitle: _error ?? '',
+                subtitle: localizedError(l10n, _error ?? ''),
                 primaryLabel: l10n.retry,
                 onPrimaryTap: _load,
               ),

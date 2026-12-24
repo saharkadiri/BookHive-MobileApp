@@ -4296,6 +4296,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page explains what BookHive keeps about you and who can see it.\n\nWhat we keep. Your name, username, email, and the phone number, city, photo, bio and favorite genres you choose to add. Also your shelves, reading progress, notes, goals, ratings, posts, listings, exchange offers and package orders.\n\nWhat other readers see. Your name, username, photo, bio, city, favorite genres, finished books, reviews, posts, shared notes and listings.\n\nWhat stays private. Your email, private notes, goals, page progress, saved books and saved listings are visible only to you.\n\nYour phone number. It is shown to signed-in readers on books you list for sale, and to a reader whose exchange you accept.\n\nServices we use. Data is stored with Supabase. Notifications are sent with Firebase Cloud Messaging. When you look for a new book, the title you type is sent to Open Library.\n\nOn your device. The app keeps a copy of your library and goals so that it opens offline.\n\nYour choices. You can change your profile and delete your notes, posts, listings and shelves in the app. To delete your whole account, contact the BookHive team.'**
   String get privacyBody;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get errorOffline;
+
+  /// No description provided for @errorWrongLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get errorWrongLogin;
+
+  /// No description provided for @errorEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email first. Check your inbox.'**
+  String get errorEmailNotConfirmed;
+
+  /// No description provided for @errorEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already uses this email.'**
+  String get errorEmailTaken;
+
+  /// No description provided for @errorUsernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is already taken.'**
+  String get errorUsernameTaken;
+
+  /// No description provided for @errorTooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a minute and try again.'**
+  String get errorTooManyTries;
+
+  /// No description provided for @errorSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password you have not used before.'**
+  String get errorSamePassword;
+
+  /// No description provided for @errorSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in again to continue.'**
+  String get errorSignIn;
+
+  /// No description provided for @errorNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not allowed to do this.'**
+  String get errorNotAllowed;
+
+  /// No description provided for @errorProposalAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'This proposal was already answered.'**
+  String get errorProposalAnswered;
+
+  /// No description provided for @errorNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This book is no longer available.'**
+  String get errorNotAvailable;
+
+  /// No description provided for @errorOfferPending.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an offer waiting for this book.'**
+  String get errorOfferPending;
 }
 
 class _AppLocalizationsDelegate

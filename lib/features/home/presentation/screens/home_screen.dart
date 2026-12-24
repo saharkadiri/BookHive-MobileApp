@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/genre_localization.dart';
+import '../../../../core/localization/error_localization.dart';
 import '../../../../core/models/book_model.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
@@ -49,7 +50,7 @@ class HomeScreen extends StatelessWidget {
           if (state.books.isEmpty && state.status.isFailure) {
             return HiveEmptyState(
               title: l10n.couldNotLoad,
-              subtitle: state.errorMessage ?? '',
+              subtitle: localizedError(l10n, state.errorMessage ?? ''),
               primaryLabel: l10n.retry,
               onPrimaryTap: () => context
                   .read<BookCatalogBloc>()

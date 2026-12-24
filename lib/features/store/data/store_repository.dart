@@ -116,7 +116,7 @@ class StoreRepository {
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to publish a listing.');
+      return ReturnResult.error('Sign in to publish a listing.');
     }
     String? photoUrl;
     try {
@@ -162,7 +162,7 @@ class StoreRepository {
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to edit your listing.');
+      return ReturnResult.error('Sign in to edit your listing.');
     }
     String? newPhotoUrl;
     try {
@@ -205,7 +205,7 @@ class StoreRepository {
   Future<ReturnResult<void>> removeListing(StoreListingModel listing) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to remove your listing.');
+      return ReturnResult.error('Sign in to remove your listing.');
     }
     try {
       await _supabase
@@ -221,7 +221,7 @@ class StoreRepository {
       );
       _db.listings.removeWhere((item) => item.id == listing.id);
       await _db.persistAll();
-      return const ReturnResult.ok(message: 'Listing removed.');
+      return ReturnResult.ok(message: 'Listing removed.');
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }
@@ -232,7 +232,7 @@ class StoreRepository {
   ) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
-      return const ReturnResult.error('Sign in to save a listing.');
+      return ReturnResult.error('Sign in to save a listing.');
     }
     try {
       final saved = _supabase.from('saved_listings');
