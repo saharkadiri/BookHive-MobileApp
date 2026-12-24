@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'hive_button.dart';
 
@@ -7,7 +8,7 @@ class MyConfirmationDialog extends StatelessWidget {
   final String message;
   final String? highlightText;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final bool isDestructive;
 
   const MyConfirmationDialog({
@@ -16,7 +17,7 @@ class MyConfirmationDialog extends StatelessWidget {
     required this.message,
     this.highlightText,
     required this.confirmLabel,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel,
     this.isDestructive = true,
   });
 
@@ -26,11 +27,13 @@ class MyConfirmationDialog extends StatelessWidget {
     required String message,
     String? highlightText,
     required String confirmLabel,
-    String cancelLabel = 'Cancel',
+    String? cancelLabel,
     bool isDestructive = true,
   }) async {
     final result = await showModalBottomSheet<bool>(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => MyConfirmationDialog(
         title: title,
@@ -76,7 +79,7 @@ class MyConfirmationDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: HiveButton(
-                    label: cancelLabel,
+                    label: cancelLabel ?? AppLocalizations.of(context).cancel,
                     variant: HiveButtonVariant.outlined,
                     borderRadius: 12,
                     height: 46,

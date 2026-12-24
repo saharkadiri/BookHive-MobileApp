@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/bloc/async_status.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/localization/listing_localization.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/media_service.dart';
+import '../../../../core/utils/bloc_result.dart';
 import '../../../../core/widgets/book_cover_art.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
@@ -15,6 +19,7 @@ import '../../../../core/widgets/confirmation_dialog.dart';
 import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/store_bloc.dart';
 
 class ManageListingScreen extends StatefulWidget {
@@ -30,6 +35,8 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
   late final TextEditingController _priceCtrl;
   late final TextEditingController _descCtrl;
   String _condition = '';
+  ListingStatus _status = ListingStatus.available;
+  PickedPhoto? _photo;
   StoreListingModel? _listing;
 
   @override
@@ -43,6 +50,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
     );
     _descCtrl = TextEditingController(text: _listing?.description ?? '');
     _condition = _listing?.condition ?? '';
+    _status = _listing?.status ?? ListingStatus.available;
   }
 
   @override
@@ -52,72 +60,69 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
     super.dispose();
   }
 
+  Future<void> _pickPhoto() async {
+    final photo = await pickPhotoOrExplain(context);
+    if (photo != null && mounted) setState(() => _photo = photo);
+  }
+
   Future<void> _save() async {
-    if (_listing == null || !(_formKey.currentState?.validate() ?? false)) {
-      return;
-    }
-    final updated = _listing!.copyWith(
-      description: _descCtrl.text.trim(),
-      condition: _condition,
-      priceDa: _listing!.isForSale
-          ? int.tryParse(_priceCtrl.text.trim())
-          : _listing!.priceDa,
-      exchangeNote: _listing!.isForExchange ? _priceCtrl.text.trim() : null,
-    );
-    final storeBloc = context.read<StoreBloc>();
-    final previousResult = storeBloc.state.lastResult;
-    storeBloc.add(StoreListingUpdated(updated));
-    final resultState = await storeBloc.stream.firstWhere(
-      (state) =>
-          !state.status.isLoading &&
-          state.lastResult != null &&
-          !identical(state.lastResult, previousResult),
+    final listing = _listing;
+    if (listing == null || !_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
+    final result = await addAndWait(
+      context.read<StoreBloc>(),
+      StoreListingUpdated(
+        listing.copyWith(
+          description: _descCtrl.text.trim(),
+          condition: _condition,
+          status: _status,
+          priceDa: listing.isForSale ? int.parse(_priceCtrl.text.trim()) : null,
+          exchangeNote: listing.isForExchange ? _priceCtrl.text.trim() : null,
+        ),
+        photo: _photo,
+      ),
+      resultOf: (state) => state.lastResult,
     );
     if (!mounted) return;
-    if (resultState.lastResult?.success == true) {
-      MySnackBar.showSuccess(context, resultState.lastResult!.message);
-      context.pop();
+    if (result.success) {
+      context.read<BookCatalogBloc>().add(const BooksLoadRequested());
+      MySnackBar.showSuccess(context, l10n.listingSavedChanges);
+      _leave();
     } else {
-      MySnackBar.showError(
-        context,
-        resultState.lastResult?.message ??
-            AppLocalizations.of(context).couldNotSaveListing,
-      );
+      MySnackBar.showError(context, result.message);
     }
   }
 
   Future<void> _confirmRemove() async {
-    if (_listing == null) return;
+    final listing = _listing;
+    if (listing == null) return;
     final l10n = AppLocalizations.of(context);
     final confirmed = await MyConfirmationDialog.show(
       context,
       title: l10n.removeListingQuestion,
       message: l10n.removeListingWarning,
-      highlightText: '${_listing!.title} · ${_listing!.formattedPrice}',
+      highlightText:
+          '${listing.title} · ${localizedListingPrice(l10n, listing)}',
       confirmLabel: l10n.removeListing,
     );
-    if (confirmed && mounted) {
-      final storeBloc = context.read<StoreBloc>();
-      final previousResult = storeBloc.state.lastResult;
-      storeBloc.add(StoreListingRemoved(_listing!.id));
-      final resultState = await storeBloc.stream.firstWhere(
-        (state) =>
-            !state.status.isLoading &&
-            state.lastResult != null &&
-            !identical(state.lastResult, previousResult),
-      );
-      if (!mounted) return;
-      if (resultState.lastResult?.success == true) {
-        MySnackBar.showSuccess(context, resultState.lastResult!.message);
-        context.pop();
-      } else {
-        MySnackBar.showError(
-          context,
-          resultState.lastResult?.message ?? l10n.couldNotRemoveListing,
-        );
-      }
+    if (!confirmed || !mounted) return;
+    final result = await addAndWait(
+      context.read<StoreBloc>(),
+      StoreListingRemoved(listing),
+      resultOf: (state) => state.lastResult,
+    );
+    if (!mounted) return;
+    if (result.success) {
+      context.read<BookCatalogBloc>().add(const BooksLoadRequested());
+      MySnackBar.showSuccess(context, l10n.listingRemoved);
+      _leave();
+    } else {
+      MySnackBar.showError(context, result.message);
     }
   }
+
+  void _leave() =>
+      context.canPop() ? context.pop() : context.go(AppRoutes.myStore);
 
   @override
   Widget build(BuildContext context) {
@@ -140,27 +145,32 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
             Text(
               l10n.manageListing,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontFamily: 'Georgia',
+                    fontFamily: AppFonts.serif,
                   ),
             ),
             const SizedBox(height: 2),
             Text(
-              l10n.listingVisibleToReaders,
+              listing.status == ListingStatus.available
+                  ? l10n.listingVisibleToReaders
+                  : l10n.listingHiddenFromStore,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 14),
             HiveCard(
               child: Row(
                 children: [
-                  BookCoverArt(
-                    title: listing.title,
-                    author: listing.author,
-                    startColor: listing.coverStartColor,
-                    endColor: listing.coverEndColor,
-                    textColor: listing.coverTextColor,
-                    width: 62,
-                    height: 90,
-                  ),
+                  if (_photo == null)
+                    BookCoverArt.listing(listing, width: 74, height: 106)
+                  else
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.memory(
+                        _photo!.bytes,
+                        width: 74,
+                        height: 106,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -174,16 +184,22 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                         Text(
                           l10n.listingPriceCondition(
                             localizedListingType(l10n, listing),
-                            listing.formattedPrice,
+                            localizedListingPrice(l10n, listing),
                           ),
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                         Text(
                           l10n.listingStatusCondition(
                             localizedListingCondition(l10n, _condition),
-                            localizedListingStatus(l10n, listing.status),
+                            localizedListingStatus(l10n, _status),
                           ),
                           style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        TextButton.icon(
+                          onPressed: _pickPhoto,
+                          icon:
+                              const Icon(Icons.photo_camera_outlined, size: 18),
+                          label: Text(l10n.changeCover),
                         ),
                       ],
                     ),
@@ -198,17 +214,22 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
             HiveTextField(
               label:
                   listing.isForSale ? l10n.sellingPriceDA : l10n.exchangeNote,
-              hint: listing.isForSale ? '1500' : 'Looking for fantasy',
+              hint: listing.isForSale ? '1500' : l10n.exchangeWishHint,
               controller: _priceCtrl,
               keyboardType:
                   listing.isForSale ? TextInputType.number : TextInputType.text,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
+              validator: (v) {
+                final value = v?.trim() ?? '';
+                if (value.isEmpty) return l10n.requiredField;
+                return listing.isForSale && (int.tryParse(value) ?? 0) <= 0
+                    ? l10n.enterValidPrice
+                    : null;
+              },
             ),
             const SizedBox(height: 14),
             HiveTextField(
               label: l10n.descriptionLabel,
-              hint: 'Clean pages and light wear...',
+              hint: l10n.listingDescriptionHint,
               controller: _descCtrl,
               maxLines: 3,
               validator: (v) =>
@@ -231,14 +252,27 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                   )
                   .toList(),
             ),
+            const SizedBox(height: 14),
+            Text(l10n.statusLabel,
+                style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final status in ListingStatus.values)
+                  HiveChip(
+                    label: localizedListingStatus(l10n, status),
+                    isSelected: _status == status,
+                    onTap: () => setState(() => _status = status),
+                  ),
+              ],
+            ),
             const SizedBox(height: 24),
-            BlocBuilder<StoreBloc, StoreState>(
-              builder: (context, storeState) => MyProgressButton(
-                label: l10n.saveListingChanges,
-                borderRadius: 14,
-                isLoading: storeState.status.isLoading,
-                onPressed: _save,
-              ),
+            MyProgressButton(
+              label: l10n.saveListingChanges,
+              borderRadius: 14,
+              onPressedAsync: _save,
             ),
             const SizedBox(height: 10),
             HiveButton(

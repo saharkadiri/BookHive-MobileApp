@@ -7,6 +7,7 @@ class HexAvatar extends StatelessWidget {
   final double size;
   final Color? backgroundColor;
   final Color? textColor;
+  final String? imageUrl;
 
   const HexAvatar({
     super.key,
@@ -14,13 +15,30 @@ class HexAvatar extends StatelessWidget {
     this.size = 42,
     this.backgroundColor,
     this.textColor,
+    this.imageUrl,
   });
 
   @override
   Widget build(BuildContext context) {
+    final url = imageUrl ?? '';
+    final letters = _letters();
     return ClipPath(
       clipper: _HexClipper(),
-      child: Container(
+      child: url.isEmpty
+          ? letters
+          : Image.network(
+              url,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              loadingBuilder: (_, child, progress) =>
+                  progress == null ? child : letters,
+              errorBuilder: (_, __, ___) => letters,
+            ),
+    );
+  }
+
+  Widget _letters() => Container(
         width: size,
         height: size,
         color: backgroundColor ?? AppColors.espresso,
@@ -33,9 +51,7 @@ class HexAvatar extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 class _HexClipper extends CustomClipper<Path> {
@@ -100,8 +116,9 @@ class ReaderCircleAvatar extends StatelessWidget {
                       width: radius * 2,
                       height: radius * 2,
                       fit: BoxFit.cover,
-                      loadingBuilder: (_, child, progress) =>
-                          progress == null ? child : _initials(initials, radius),
+                      loadingBuilder: (_, child, progress) => progress == null
+                          ? child
+                          : _initials(initials, radius),
                       errorBuilder: (_, __, ___) => _initials(initials, radius),
                     ),
                   ),

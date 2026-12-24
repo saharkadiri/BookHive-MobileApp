@@ -631,7 +631,7 @@ class StoreAwningCard extends StatelessWidget {
                                 .textTheme
                                 .titleLarge
                                 ?.copyWith(
-                                  fontFamily: 'Georgia',
+                                  fontFamily: AppFonts.serif,
                                 ),
                           ),
                         ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -14,6 +15,7 @@ class HiveTextField extends StatefulWidget {
   final IconData? suffixIcon;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
+  final List<TextInputFormatter>? inputFormatters;
 
   const HiveTextField({
     super.key,
@@ -28,6 +30,7 @@ class HiveTextField extends StatefulWidget {
     this.suffixIcon,
     this.validator,
     this.onChanged,
+    this.inputFormatters,
   });
 
   @override
@@ -50,14 +53,17 @@ class _HiveTextFieldState extends State<HiveTextField> {
       children: [
         Row(
           children: [
-            Text(
-              widget.label,
-              style: Theme.of(context).textTheme.titleSmall,
+            Flexible(
+              child: Text(
+                widget.label,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
             if (widget.isRequired)
               const Text(
                 ' *',
-                style: TextStyle(color: AppColors.honeyDark, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                    color: AppColors.honeyDark, fontWeight: FontWeight.w700),
               ),
           ],
         ),
@@ -69,6 +75,7 @@ class _HiveTextFieldState extends State<HiveTextField> {
           keyboardType: widget.keyboardType,
           validator: widget.validator,
           onChanged: widget.onChanged,
+          inputFormatters: widget.inputFormatters,
           decoration: InputDecoration(
             hintText: widget.hint,
             suffixIcon: widget.isPassword
@@ -83,13 +90,15 @@ class _HiveTextFieldState extends State<HiveTextField> {
                     onPressed: () => setState(() => _obscure = !_obscure),
                   )
                 : (widget.suffixIcon != null
-                    ? Icon(widget.suffixIcon, size: 20, color: context.textSecondary)
+                    ? Icon(widget.suffixIcon,
+                        size: 20, color: context.textSecondary)
                     : null),
           ),
         ),
         if (widget.helperText != null) ...[
           const SizedBox(height: 6),
-          Text(widget.helperText!, style: Theme.of(context).textTheme.bodySmall),
+          Text(widget.helperText!,
+              style: Theme.of(context).textTheme.bodySmall),
         ],
       ],
     );

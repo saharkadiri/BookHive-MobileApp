@@ -29,8 +29,8 @@ class PackagesState extends Equatable {
         ..sort((a, b) => a.months.compareTo(b.months));
 
   PackageOrder? pendingOrder(BookHivePackage package) => orders
-      .where((o) =>
-          o.package == package && o.status == PackageOrderStatus.pending)
+      .where(
+          (o) => o.package == package && o.status == PackageOrderStatus.pending)
       .firstOrNull;
 
   PackageOrder? runningOrder(BookHivePackage package) =>

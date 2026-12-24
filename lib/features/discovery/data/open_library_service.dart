@@ -39,7 +39,8 @@ class OpenLibraryService {
       headers: {'Accept': 'application/json'},
     ).timeout(const Duration(seconds: 12));
     if (response.statusCode != 200) {
-      throw http.ClientException('Open Library answered ${response.statusCode}');
+      throw http.ClientException(
+          'Open Library answered ${response.statusCode}');
     }
     final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
     return parse(body['docs'] as List<dynamic>? ?? const []);

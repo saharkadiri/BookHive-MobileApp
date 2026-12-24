@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/logic/auth_bloc.dart';
 import '../../features/notifications/logic/notifications_bloc.dart';
+import '../../l10n/app_localizations.dart';
 import '../router/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -39,9 +40,9 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
     final unreadCount = context.select(
       (NotificationsBloc b) => b.state.unreadCount,
     );
-    final userInitials = context.select(
-      (AuthBloc b) => b.state.user?.initials ?? 'LN',
-    );
+    final l10n = AppLocalizations.of(context);
+    final user = context.select((AuthBloc b) => b.state.user);
+    final avatarUrl = user?.avatarUrl ?? '';
 
     return AppBar(
       automaticallyImplyLeading: false,
@@ -49,7 +50,12 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: showBack
           ? IconButton(
               icon: Icon(Icons.arrow_back_rounded, color: context.textPrimary),
-              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              // Opened from a link or an alert, there is nothing to go back to.
+              onPressed: onBack ??
+                  () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.home),
             )
           : null,
       title: title != null
@@ -58,7 +64,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Georgia',
+                fontFamily: AppFonts.serif,
                 fontSize: 21,
                 fontWeight: FontWeight.w700,
                 color: context.textPrimary,
@@ -80,7 +86,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
         if (isProfilePage) ...[
           if (onSettingsTap != null) ...[
             Tooltip(
-              message: 'Settings',
+              message: l10n.settingsTitle,
               child: InkWell(
                 onTap: onSettingsTap,
                 borderRadius: BorderRadius.circular(99),
@@ -105,7 +111,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: Tooltip(
-              message: 'Toggle Light / Dark mode',
+              message: context.isDark ? l10n.lightMode : l10n.darkMode,
               child: InkWell(
                 onTap: () => context.read<ThemeCubit>().toggleTheme(),
                 borderRadius: BorderRadius.circular(99),
@@ -132,7 +138,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: Tooltip(
-              message: 'Go to Profile',
+              message: l10n.navProfile,
               child: InkWell(
                 onTap: () => context.go(AppRoutes.profile),
                 borderRadius: BorderRadius.circular(99),
@@ -145,14 +151,24 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                     border: Border.all(color: AppColors.honey, width: 1.5),
                   ),
                   alignment: Alignment.center,
-                  child: Text(
-                    userInitials,
-                    style: const TextStyle(
-                      color: AppColors.espresso,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: avatarUrl.isNotEmpty
+                      ? Image.network(
+                          avatarUrl,
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.person_rounded, size: 18),
+                        )
+                      : Text(
+                          user?.initials ?? 'BH',
+                          style: const TextStyle(
+                            color: AppColors.espresso,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -176,7 +192,7 @@ class _NotificationBellButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Notifications',
+      message: AppLocalizations.of(context).notificationsTitle,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(99),

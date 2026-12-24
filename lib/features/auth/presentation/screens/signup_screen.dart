@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -56,10 +58,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         if (state.status.isFailure && state.errorMessage != null) {
           MySnackBar.showError(context, state.errorMessage!);
         } else if (state.isAuthenticated) {
-          context.go(AppRoutes.home);
+          context.go(AppRoutes.packagesWelcome);
         } else if (state.status.isSuccess &&
             state.lastResult?.success == true) {
-          MySnackBar.showInfo(context, state.lastResult!.message);
+          MySnackBar.showInfo(context, l10n.confirmationEmailSent);
         }
       },
       builder: (context, state) {
@@ -70,57 +72,58 @@ class _SignUpScreenState extends State<SignUpScreen> {
           isLoading: state.status.isLoading,
           submitLabel: l10n.createAccount,
           onSubmit: _submit,
-          onBack: () => context.pop(),
-          footerPrompt: 'Already part of the hive?',
+          onBack: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.welcome),
+          footerPrompt: l10n.alreadyInHive,
           footerActionLabel: l10n.logIn,
           onFooterActionTap: () => context.pushReplacement(AppRoutes.login),
           fields: [
             HiveTextField(
-              label: 'Full name',
-              hint: 'Your full name',
+              label: l10n.fullNameLabel,
+              hint: l10n.fullNameHint,
               controller: _nameCtrl,
               suffixIcon: Icons.person_outline_rounded,
-              validator: (v) =>
-                  (v == null || v.trim().length < 2) ? 'Enter your name' : null,
+              validator: (v) => (v == null || v.trim().length < 2)
+                  ? l10n.enterYourName
+                  : null,
             ),
             const SizedBox(height: 14),
             HiveTextField(
-              label: 'Email',
+              label: l10n.emailLabel,
               hint: 'you@example.com',
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
               suffixIcon: Icons.mail_outline_rounded,
-              validator: (v) => (v == null || !v.contains('@'))
-                  ? 'Enter a valid email address'
-                  : null,
+              validator: (v) => isValidEmail(v) ? null : l10n.enterValidEmail,
             ),
             const SizedBox(height: 14),
             HiveTextField(
-              label: 'Phone number (optional for sellers)',
+              label: l10n.phoneOptionalLabel,
               hint: '+213 551 23 45 67',
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
               suffixIcon: Icons.phone_outlined,
+              validator: (v) => (v?.trim().isEmpty ?? true) || isValidPhone(v)
+                  ? null
+                  : l10n.enterValidPhone,
             ),
             const SizedBox(height: 14),
             HiveTextField(
-              label: 'Password',
-              hint: 'Create a password',
-              helperText: 'Use at least 8 characters.',
+              label: l10n.passwordLabel,
+              hint: l10n.createPasswordHint,
+              helperText: l10n.passwordRule,
               controller: _passwordCtrl,
               isPassword: true,
-              validator: (v) => (v == null || v.length < 8)
-                  ? 'Use at least 8 characters'
-                  : null,
+              validator: (v) => isStrongPassword(v) ? null : l10n.passwordRule,
             ),
             const SizedBox(height: 14),
             HiveTextField(
-              label: 'Confirm password',
-              hint: 'Re-enter your password',
+              label: l10n.confirmPasswordLabel,
+              hint: l10n.confirmPasswordHint,
               controller: _confirmCtrl,
               isPassword: true,
               validator: (v) =>
-                  v != _passwordCtrl.text ? 'Passwords do not match' : null,
+                  v != _passwordCtrl.text ? l10n.passwordsDoNotMatch : null,
             ),
           ],
           belowFields: Column(
@@ -144,14 +147,44 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   child: Text(l10n.resendConfirmationEmail),
                 ),
               ] else
-                Text(
-                  'By creating an account, you agree to our Terms of service and Privacy policy.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                const _LegalNotice(),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _LegalNotice extends StatelessWidget {
+  const _LegalNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.bodySmall;
+    Widget link(String label, String route) => InkWell(
+          onTap: () => context.push(route),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              label,
+              style: style?.copyWith(
+                color: context.textPrimary,
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        );
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('${l10n.legalNotice} ', style: style),
+        link(l10n.termsOfService, AppRoutes.terms),
+        Text(' ${l10n.andWord} ', style: style),
+        link(l10n.privacyPolicy, AppRoutes.privacy),
+      ],
     );
   }
 }

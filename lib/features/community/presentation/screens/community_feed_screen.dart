@@ -1,131 +1,91 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
-import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
-import '../../../../core/widgets/post_card.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/community_bloc.dart';
 import '../widgets/add_post_bottom_sheet.dart';
-import '../widgets/comments_bottom_sheet.dart';
-import '../widgets/post_action_helpers.dart';
+import '../widgets/post_composer_prompt.dart';
+import '../widgets/post_list_item.dart';
 
 class CommunityFeedScreen extends StatelessWidget {
   const CommunityFeedScreen({super.key});
 
+  Future<void> _refresh(BuildContext context) async {
+    final bloc = context.read<CommunityBloc>()
+      ..add(const CommunityLoadRequested());
+    await bloc.stream.firstWhere((state) => !state.status.isLoading);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final user = context.watch<AuthBloc>().state.user;
+    final text = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: const HiveAppBar(),
-      floatingActionButton: FloatingActionButton(
-        heroTag: 'community_add_post_fab',
-        backgroundColor: AppColors.honey,
-        foregroundColor: AppColors.espresso,
-        elevation: 3,
-        onPressed: () => showAddPostBottomSheet(context),
-        child: const Icon(Icons.add_rounded, size: 28),
-      ),
       body: BlocBuilder<CommunityBloc, CommunityState>(
         builder: (context, state) {
           final posts = state.visiblePosts;
-
-          if (state.status.isLoading && state.posts.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state.status.isFailure && state.posts.isEmpty) {
-            return HiveEmptyState(
-              title: 'The hive could not load',
-              subtitle: state.errorMessage ?? 'Please try again.',
-              primaryLabel: 'Retry',
-              onPrimaryTap: () => context
-                  .read<CommunityBloc>()
-                  .add(const CommunityLoadRequested()),
-            );
-          }
-
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 92),
-            children: [
-              Text(
-                l10n.communityTitle,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.communitySubtitle,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 14),
-
-              HiveCard(
-                onTap: () => showAddPostBottomSheet(context),
-                padding: const EdgeInsets.all(12),
-                child: Row(
+          return RefreshIndicator(
+            onRefresh: () => _refresh(context),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+              children: [
+                Row(
                   children: [
-                    HexAvatar(initials: user?.initials ?? 'BH', size: 38),
-                    const SizedBox(width: 10),
                     Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.surfaceAltColor,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          l10n.shareWithHiveHint,
-                          style: Theme.of(context).textTheme.bodySmall,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.communityTitle, style: text.headlineMedium),
+                          const SizedBox(height: 2),
+                          Text(l10n.communitySubtitle, style: text.bodySmall),
+                        ],
+                      ),
+                    ),
+                    IconButton.filled(
+                      tooltip: l10n.addPostTitle,
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.honey,
+                        foregroundColor: AppColors.espresso,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
+                      onPressed: () => showAddPostBottomSheet(context),
+                      icon: const Icon(Icons.add_rounded),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
-
-              if (posts.isEmpty)
-                HiveEmptyState(
-                  title: l10n.communityEmptyTitle,
-                  subtitle: l10n.communityEmptySubtitle,
-                )
-              else
-                ...posts.map(
-                  (post) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: PostCard(
-                      post: post,
-                      isOwnPost: post.authorId == user?.id,
-                      onLikeTap: () => context
-                          .read<CommunityBloc>()
-                          .add(CommunityPostLikeToggled(post.id)),
-                      onCommentTap: () =>
-                          showPostCommentsSheet(context, post.id),
-                      onBookTagTap: post.taggedBookId == null
-                          ? null
-                          : () => context.push(
-                                AppRoutes.bookDetailsPath(post.taggedBookId!),
-                              ),
-                      onMenuSelected: (action) => handlePostMenuAction(
-                        context,
-                        post: post,
-                        action: action,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+                const SizedBox(height: 14),
+                const PostComposerPrompt(),
+                const SizedBox(height: 14),
+                if (state.posts.isEmpty && state.status.isLoading)
+                  const Padding(
+                    padding: EdgeInsets.all(40),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (state.posts.isEmpty && state.status.isFailure)
+                  HiveEmptyState(
+                    title: l10n.couldNotLoad,
+                    subtitle: state.errorMessage ?? '',
+                    primaryLabel: l10n.retry,
+                    onPrimaryTap: () => _refresh(context),
+                  )
+                else if (posts.isEmpty)
+                  HiveEmptyState(
+                    title: l10n.communityEmptyTitle,
+                    subtitle: l10n.communityEmptySubtitle,
+                  )
+                else
+                  for (final post in posts)
+                    PostListItem(key: ValueKey(post.id), post: post),
+              ],
+            ),
           );
         },
       ),

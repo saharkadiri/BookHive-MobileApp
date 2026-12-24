@@ -54,7 +54,8 @@ class MySnackBar {
     );
   }
 
-  static void showFromResult(BuildContext context, ReturnResult<dynamic> result) {
+  static void showFromResult(
+      BuildContext context, ReturnResult<dynamic> result) {
     if (result.success) {
       showSuccess(context, result.message);
     } else {

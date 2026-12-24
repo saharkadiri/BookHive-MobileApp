@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../models/book_model.dart';
+import '../models/listing_model.dart';
+import '../theme/app_theme.dart';
 
 class BookCoverArt extends StatelessWidget {
   final String title;
@@ -11,6 +14,9 @@ class BookCoverArt extends StatelessWidget {
   final double height;
   final double borderRadius;
 
+  /// A real cover or photo. The drawn cover shows while it loads or fails.
+  final String? imageUrl;
+
   const BookCoverArt({
     super.key,
     required this.title,
@@ -18,14 +24,61 @@ class BookCoverArt extends StatelessWidget {
     required this.startColor,
     required this.endColor,
     this.textColor = Colors.white,
-    this.topLabel = 'A NOVEL',
+    this.topLabel = '',
     this.width = 76,
     this.height = 112,
     this.borderRadius = 10,
+    this.imageUrl,
   });
+
+  BookCoverArt.book(
+    BookModel book, {
+    super.key,
+    this.width = 76,
+    this.height = 112,
+    this.borderRadius = 10,
+  })  : title = book.title,
+        author = book.author,
+        startColor = book.coverStartColor,
+        endColor = book.coverEndColor,
+        textColor = book.coverTextColor,
+        topLabel = book.genre == 'Nonfiction' ? '' : 'A NOVEL',
+        imageUrl = book.coverUrl;
+
+  BookCoverArt.listing(
+    StoreListingModel listing, {
+    super.key,
+    this.width = 76,
+    this.height = 112,
+    this.borderRadius = 10,
+  })  : title = listing.title,
+        author = listing.author,
+        startColor = listing.coverStartColor,
+        endColor = listing.coverEndColor,
+        textColor = listing.coverTextColor,
+        topLabel = listing.genre == 'Nonfiction' ? '' : 'A NOVEL',
+        imageUrl = listing.imageUrl;
 
   @override
   Widget build(BuildContext context) {
+    final url = imageUrl;
+    if (url == null || url.isEmpty) return _drawnCover();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: Image.network(
+        url,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        semanticLabel: title,
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : _drawnCover(),
+        errorBuilder: (_, __, ___) => _drawnCover(),
+      ),
+    );
+  }
+
+  Widget _drawnCover() {
     return Container(
       width: width,
       height: height,
@@ -47,9 +100,10 @@ class BookCoverArt extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final w = constraints.maxWidth.isFinite ? constraints.maxWidth : width;
+          final w =
+              constraints.maxWidth.isFinite ? constraints.maxWidth : width;
           final h =
-          constraints.maxHeight.isFinite ? constraints.maxHeight : height;
+              constraints.maxHeight.isFinite ? constraints.maxHeight : height;
 
           final isMini = w < 56 || h < 76;
           final veryCompact = w < 74 || h < 102;
@@ -58,10 +112,10 @@ class BookCoverArt extends StatelessWidget {
           final padding = isMini
               ? const EdgeInsets.fromLTRB(7, 5, 4, 5)
               : veryCompact
-              ? const EdgeInsets.fromLTRB(8, 6, 6, 6)
-              : compact
-              ? const EdgeInsets.fromLTRB(10, 8, 8, 8)
-              : const EdgeInsets.fromLTRB(13, 12, 11, 12);
+                  ? const EdgeInsets.fromLTRB(8, 6, 6, 6)
+                  : compact
+                      ? const EdgeInsets.fromLTRB(10, 8, 8, 8)
+                      : const EdgeInsets.fromLTRB(13, 12, 11, 12);
 
           return Stack(
             children: [
@@ -80,7 +134,7 @@ class BookCoverArt extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      if (!compact) ...[
+                      if (!compact && topLabel.isNotEmpty) ...[
                         Text(
                           topLabel,
                           maxLines: 1,
@@ -112,13 +166,13 @@ class BookCoverArt extends StatelessWidget {
                                     fontSize: isMini
                                         ? 8.5
                                         : veryCompact
-                                        ? 9.5
-                                        : compact
-                                        ? 11.5
-                                        : 14.5,
+                                            ? 9.5
+                                            : compact
+                                                ? 11.5
+                                                : 14.5,
                                     fontWeight: FontWeight.w800,
                                     height: 1.12,
-                                    fontFamily: 'Georgia',
+                                    fontFamily: AppFonts.serif,
                                   ),
                                 ),
                               ),
@@ -147,8 +201,8 @@ class BookCoverArt extends StatelessWidget {
                             fontSize: veryCompact
                                 ? 7.5
                                 : compact
-                                ? 8.5
-                                : 10,
+                                    ? 8.5
+                                    : 10,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

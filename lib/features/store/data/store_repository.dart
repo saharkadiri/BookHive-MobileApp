@@ -237,10 +237,7 @@ class StoreRepository {
     try {
       final saved = _supabase.from('saved_listings');
       if (listing.isSaved) {
-        await saved
-            .delete()
-            .eq('user_id', userId)
-            .eq('listing_id', listing.id);
+        await saved.delete().eq('user_id', userId).eq('listing_id', listing.id);
       } else {
         await saved.insert({'user_id': userId, 'listing_id': listing.id});
       }

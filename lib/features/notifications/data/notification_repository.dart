@@ -49,9 +49,8 @@ class NotificationRepository {
     }
   }
 
-  Future<void> markAsRead(String id) => _supabase
-      .from('notifications')
-      .update({'is_read': true}).eq('id', id);
+  Future<void> markAsRead(String id) =>
+      _supabase.from('notifications').update({'is_read': true}).eq('id', id);
 
   Future<void> markAllAsRead() async {
     final userId = _supabase.auth.currentUser?.id;

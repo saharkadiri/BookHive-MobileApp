@@ -1,22 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/bloc/async_status.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/localization/genre_localization.dart';
+import '../../../../core/localization/listing_localization.dart';
+import '../../../../core/models/book_model.dart';
 import '../../../../core/models/listing_model.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/media_service.dart';
+import '../../../../core/utils/bloc_result.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/book_cover_art.dart';
+import '../../../../core/widgets/book_picker_sheet.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
+import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../core/widgets/hive_text_field.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/widgets/snack_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
+import '../../../discovery/data/book_repository.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/store_bloc.dart';
 
+/// Publishes a book for sale, or for exchange.
 class AddListingScreen extends StatefulWidget {
   final bool isExchange;
   const AddListingScreen({super.key, this.isExchange = false});
@@ -31,31 +43,18 @@ class _AddListingScreenState extends State<AddListingScreen> {
   final _authorCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _priceCtrl = TextEditingController();
-  final _exchangeNoteCtrl = TextEditingController(text: 'Looking for fantasy');
-  final _phoneCtrl = TextEditingController();
+  final _noteCtrl = TextEditingController();
+  late final _phoneCtrl = TextEditingController(
+    text: context.read<AuthBloc>().state.user?.phone ?? '',
+  );
 
-  String _selectedGenre = AppGenres.bookCategories.first;
-  String _selectedLanguage = 'English';
-  String _selectedCondition = 'Like new';
-  String _linkedBookId = 'custom';
-  int _selectedCoverStyle = 0;
-
-  static const _coverPalettes = [
-    (Color(0xFFD9958F), Color(0xFFB56B65), Color(0xFF2B1412)),
-    (Color(0xFFF6C619), Color(0xFFD69F10), Color(0xFF1F160A)),
-    (Color(0xFF28594B), Color(0xFF1A3A31), Colors.white),
-    (Color(0xFF21425A), Color(0xFF152A3B), Colors.white),
-    (Color(0xFF5D3487), Color(0xFF3E1F5E), Colors.white),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    final user = context.read<AuthBloc>().state.user;
-    if (user != null) {
-      _phoneCtrl.text = user.phone;
-    }
-  }
+  /// Set when the book comes from the catalogue.
+  BookModel? _book;
+  PickedPhoto? _photo;
+  String _genre = AppGenres.bookCategories.first;
+  String _language = AppGenres.bookLanguages.first;
+  String _condition = 'Like new';
+  String _format = AppGenres.bookFormats.first;
 
   @override
   void dispose() {
@@ -63,101 +62,123 @@ class _AddListingScreenState extends State<AddListingScreen> {
     _authorCtrl.dispose();
     _descCtrl.dispose();
     _priceCtrl.dispose();
-    _exchangeNoteCtrl.dispose();
+    _noteCtrl.dispose();
     _phoneCtrl.dispose();
     super.dispose();
   }
 
-  void _pickFromCatalogue() {
-    final books = context.read<BookCatalogBloc>().state.books;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => ListView.builder(
-        shrinkWrap: true,
-        itemCount: books.length,
-        itemBuilder: (_, i) {
-          final b = books[i];
-          return ListTile(
-            title: Text(b.title),
-            subtitle: Text(b.author),
-            trailing: const Icon(Icons.add_circle_outline_rounded),
-            onTap: () {
-              setState(() {
-                _linkedBookId = b.id;
-                _titleCtrl.text = b.title;
-                _authorCtrl.text = b.author;
-                _descCtrl.text = b.description;
-                _selectedLanguage = b.language;
-                if (AppGenres.bookCategories.contains(b.genre)) {
-                  _selectedGenre = b.genre;
-                }
-              });
-              Navigator.of(ctx).pop();
-            },
-          );
-        },
-      ),
+  Future<void> _pickBook() async {
+    final book = await showBookPicker(
+      context,
+      title: AppLocalizations.of(context).pickFromCatalogue,
     );
+    if (book == null || !mounted) return;
+    setState(() {
+      _book = book;
+      _titleCtrl.text = book.title;
+      _authorCtrl.text = book.author;
+      if (AppGenres.bookCategories.contains(book.genre)) _genre = book.genre;
+      if (book.language.isNotEmpty) _language = book.language;
+    });
+  }
+
+  Future<void> _pickPhoto() async {
+    final photo = await pickPhotoOrExplain(context);
+    if (photo != null && mounted) setState(() => _photo = photo);
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_formKey.currentState!.validate()) {
+      MySnackBar.showError(
+        context,
+        AppLocalizations.of(context).checkHighlightedFields,
+      );
+      return;
+    }
     final user = context.read<AuthBloc>().state.user;
     if (user == null) return;
 
-    final palette = _coverPalettes[_selectedCoverStyle];
-    final listing = StoreListingModel(
-      id: 'l_${DateTime.now().millisecondsSinceEpoch}',
-      bookId: _linkedBookId,
-      title: _titleCtrl.text.trim(),
-      author: _authorCtrl.text.trim(),
-      description: _descCtrl.text.trim(),
-      genre: _selectedGenre,
-      condition: _selectedCondition,
-      language: _selectedLanguage,
-      type: widget.isExchange ? ListingType.exchange : ListingType.sale,
-      priceDa: widget.isExchange ? null : int.tryParse(_priceCtrl.text.trim()),
-      exchangeNote: widget.isExchange ? _exchangeNoteCtrl.text.trim() : null,
-      sellerId: user.id,
-      sellerName: user.fullName,
-      sellerUsername: user.username,
-      sellerCity: user.city,
-      sellerPhone: _phoneCtrl.text.trim(),
-      sellerRating: user.sellerRating,
-      sellerReviewCount: user.sellerReviewCount,
-      coverStartColor: palette.$1,
-      coverEndColor: palette.$2,
-      coverTextColor: palette.$3,
-    );
+    var book = _book;
+    if (book == null) {
+      final added = await addAndWait(
+        context.read<BookCatalogBloc>(),
+        BookAddRequested(
+          NewBook(
+            title: _titleCtrl.text,
+            author: _authorCtrl.text,
+            genre: _genre,
+            language: _language,
+          ),
+        ),
+        resultOf: (state) => state.lastResult,
+      );
+      if (!mounted) return;
+      book = added.data;
+      if (book == null) {
+        MySnackBar.showError(context, added.message);
+        return;
+      }
+      _book = book;
+    }
 
-    final storeBloc = context.read<StoreBloc>();
-    final previousResult = storeBloc.state.lastResult;
-    storeBloc.add(StoreListingAdded(listing));
-    final resultState = await storeBloc.stream.firstWhere(
-      (state) =>
-          !state.status.isLoading &&
-          state.lastResult != null &&
-          !identical(state.lastResult, previousResult),
+    final result = await addAndWait(
+      context.read<StoreBloc>(),
+      StoreListingAdded(
+        StoreListingModel(
+          id: '',
+          bookId: book.id,
+          title: book.title,
+          author: book.author,
+          description: _descCtrl.text.trim(),
+          genre: book.genre,
+          condition: _condition,
+          format: _format,
+          language: _language,
+          type: widget.isExchange ? ListingType.exchange : ListingType.sale,
+          priceDa: widget.isExchange ? null : int.parse(_priceCtrl.text.trim()),
+          exchangeNote: widget.isExchange ? _noteCtrl.text.trim() : null,
+          sellerId: user.id,
+          sellerName: user.fullName,
+          sellerUsername: user.username,
+          sellerCity: user.city,
+          sellerPhone: _phoneCtrl.text.trim(),
+          coverStartColor: book.coverStartColor,
+          coverEndColor: book.coverEndColor,
+          coverTextColor: book.coverTextColor,
+        ),
+        photo: _photo,
+      ),
+      resultOf: (state) => state.lastResult,
     );
     if (!mounted) return;
-    if (resultState.lastResult?.success == true) {
-      if (_phoneCtrl.text.trim().isNotEmpty) {
-        context.read<AuthBloc>().add(const AuthCheckRequested());
-      }
-      MySnackBar.showSuccess(context, resultState.lastResult!.message);
-      context.pop();
+    final listing = result.data;
+    if (!result.success || listing is! StoreListingModel) {
+      MySnackBar.showError(context, result.message);
+      return;
+    }
+    if (_phoneCtrl.text.trim() != user.phone) {
+      context.read<AuthBloc>().add(const AuthCheckRequested());
+    }
+    // The catalogue shows the lowest price of each book.
+    context.read<BookCatalogBloc>().add(const BooksLoadRequested());
+    if (widget.isExchange) {
+      context.pushReplacement(AppRoutes.exchangePublishedPath(listing.id));
     } else {
-      MySnackBar.showError(
+      MySnackBar.showSuccess(
         context,
-        resultState.lastResult?.message ?? 'Could not publish the listing.',
+        AppLocalizations.of(context).listingPublished,
       );
+      context.canPop() ? context.pop() : context.go(AppRoutes.myStore);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final palette = _coverPalettes[_selectedCoverStyle];
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final book = _book;
+    String? required(String? value) =>
+        (value?.trim().isEmpty ?? true) ? l10n.requiredField : null;
 
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
@@ -166,83 +187,41 @@ class _AddListingScreenState extends State<AddListingScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
-            Text(
-              widget.isExchange
-                  ? 'Add an exchange proposal'
-                  : 'Add a book for sale',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontFamily: 'Georgia',
-                  ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Fields marked * are required. Your listing is public.',
-              style: Theme.of(context).textTheme.bodySmall,
+            HivePageTitle(
+              title:
+                  widget.isExchange ? l10n.addExchangeTitle : l10n.addSaleTitle,
+              subtitle: l10n.addListingHelp,
             ),
             const SizedBox(height: 14),
-
             HiveButton(
-              label: 'Pick an existing book from catalogue',
+              label: l10n.pickFromCatalogue,
               leadingIcon: Icons.auto_stories_outlined,
               variant: HiveButtonVariant.outlined,
-              height: 44,
-              borderRadius: 12,
-              onPressed: _pickFromCatalogue,
+              height: 46,
+              borderRadius: 14,
+              onPressed: _pickBook,
             ),
-            const SizedBox(height: 16),
-
+            const SizedBox(height: 14),
             HiveCard(
               child: Row(
                 children: [
-                  BookCoverArt(
-                    title: _titleCtrl.text.isEmpty
-                        ? 'Book Title'
-                        : _titleCtrl.text,
-                    author: _authorCtrl.text.isEmpty
-                        ? 'Author Name'
-                        : _authorCtrl.text,
-                    startColor: palette.$1,
-                    endColor: palette.$2,
-                    textColor: palette.$3,
-                    width: 68,
-                    height: 98,
-                  ),
+                  _cover(l10n),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Book cover *',
-                            style: Theme.of(context).textTheme.titleSmall),
+                        Text(l10n.bookCoverLabel, style: text.titleSmall),
                         const SizedBox(height: 4),
-                        Text(
-                          'Pick a cover tone or photo for your copy',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        Text(l10n.bookCoverHelp, style: text.bodySmall),
                         const SizedBox(height: 10),
-                        Row(
-                          children: List.generate(_coverPalettes.length, (i) {
-                            final active = i == _selectedCoverStyle;
-                            return GestureDetector(
-                              onTap: () =>
-                                  setState(() => _selectedCoverStyle = i),
-                              child: Container(
-                                width: 26,
-                                height: 26,
-                                margin: const EdgeInsets.only(right: 8),
-                                decoration: BoxDecoration(
-                                  color: _coverPalettes[i].$1,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: active
-                                        ? AppColors.espresso
-                                        : Colors.transparent,
-                                    width: 2.2,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
+                        HiveButton(
+                          label:
+                              _photo == null ? l10n.addCover : l10n.changeCover,
+                          variant: HiveButtonVariant.outlined,
+                          height: 42,
+                          borderRadius: 12,
+                          onPressed: _pickPhoto,
                         ),
                       ],
                     ),
@@ -251,147 +230,203 @@ class _AddListingScreenState extends State<AddListingScreen> {
               ),
             ),
             const SizedBox(height: 16),
-
-            HiveTextField(
-              label: 'Book title',
-              hint: 'e.g. Honey & Spice',
-              controller: _titleCtrl,
-              isRequired: true,
-              onChanged: (_) => setState(() {}),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Title is required' : null,
-            ),
+            if (book == null) ...[
+              HiveTextField(
+                label: l10n.bookTitleLabel,
+                hint: 'Honey & Spice',
+                controller: _titleCtrl,
+                isRequired: true,
+                onChanged: (_) => setState(() {}),
+                validator: required,
+              ),
+              const SizedBox(height: 14),
+              HiveTextField(
+                label: l10n.authorLabel,
+                hint: 'Bolu Babalola',
+                controller: _authorCtrl,
+                isRequired: true,
+                onChanged: (_) => setState(() {}),
+                validator: required,
+              ),
+              const SizedBox(height: 14),
+              Text('${l10n.filterCategoryGenre} *', style: text.titleSmall),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: _genre,
+                items: [
+                  for (final genre in AppGenres.bookCategories)
+                    DropdownMenuItem(
+                      value: genre,
+                      child: Text(localizedGenre(l10n, genre)),
+                    ),
+                ],
+                onChanged: (value) => setState(() => _genre = value ?? _genre),
+              ),
+            ] else
+              HiveCard(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(book.title, style: text.titleMedium),
+                          Text(
+                            [
+                              book.author,
+                              if (book.genre.isNotEmpty)
+                                localizedGenre(l10n, book.genre),
+                            ].join(' · '),
+                            style: text.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.chooseAnotherBook,
+                      onPressed: () => setState(() => _book = null),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 14),
             HiveTextField(
-              label: 'Author',
-              hint: 'e.g. Bolu Babalola',
-              controller: _authorCtrl,
-              isRequired: true,
-              onChanged: (_) => setState(() {}),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Author is required' : null,
-            ),
-            const SizedBox(height: 14),
-            HiveTextField(
-              label: 'Description',
-              hint: 'Describe the condition, edition, and any notes...',
+              label: l10n.descriptionLabel,
+              hint: l10n.listingDescriptionHint,
               controller: _descCtrl,
               isRequired: true,
               maxLines: 3,
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Description is required'
-                  : null,
+              validator: required,
             ),
             const SizedBox(height: 14),
-
-            Text('Category / genre *',
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedGenre,
-              items: AppGenres.bookCategories
-                  .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                  .toList(),
-              onChanged: (v) {
-                if (v != null) setState(() => _selectedGenre = v);
-              },
+            _choices(
+              label: l10n.bookLanguageLabel,
+              values: {...AppGenres.bookLanguages, _language},
+              selected: _language,
+              labelOf: (value) => localizedLanguage(l10n, value),
+              onSelected: (value) => _language = value,
             ),
-            const SizedBox(height: 14),
-
-            Text('Book language *',
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: {
-                'English',
-                'French',
-                'Arabic',
-                if (_selectedLanguage.trim().isNotEmpty) _selectedLanguage,
-              }
-                  .map(
-                    (language) => HiveChip(
-                      label: language,
-                      isSelected: _selectedLanguage == language,
-                      onTap: () =>
-                          setState(() => _selectedLanguage = language),
-                    ),
-                  )
-                  .toList(),
+            _choices(
+              label: l10n.filterBookCondition,
+              values: AppGenres.bookConditions,
+              selected: _condition,
+              labelOf: (value) => localizedListingCondition(l10n, value),
+              onSelected: (value) => _condition = value,
             ),
-            const SizedBox(height: 14),
-
-            Text('Book condition *',
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: AppGenres.bookConditions
-                  .map(
-                    (c) => HiveChip(
-                      label: c,
-                      isSelected: _selectedCondition == c,
-                      onTap: () => setState(() => _selectedCondition = c),
-                    ),
-                  )
-                  .toList(),
+            _choices(
+              label: l10n.formatLabel,
+              values: AppGenres.bookFormats,
+              selected: _format,
+              labelOf: (value) => localizedFormat(l10n, value),
+              onSelected: (value) => _format = value,
             ),
-            const SizedBox(height: 14),
-
-            if (!widget.isExchange)
+            if (widget.isExchange)
               HiveTextField(
-                label: 'Selling price (DA)',
-                hint: 'e.g. 1500',
-                controller: _priceCtrl,
+                label: l10n.exchangeWishLabel,
+                hint: l10n.exchangeWishHint,
+                controller: _noteCtrl,
                 isRequired: true,
-                keyboardType: TextInputType.number,
-                validator: (v) {
-                  final n = int.tryParse(v?.trim() ?? '');
-                  if (n == null || n <= 0) {
-                    return 'Enter a valid price in DA';
-                  }
-                  return null;
-                },
+                validator: required,
               )
             else
               HiveTextField(
-                label: 'What would you like in exchange?',
-                hint: 'e.g. Looking for fantasy or classics',
-                controller: _exchangeNoteCtrl,
+                label: l10n.sellingPriceDA,
+                hint: '1500',
+                controller: _priceCtrl,
                 isRequired: true,
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Add a swap preference'
-                    : null,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(7),
+                ],
+                validator: (value) => (int.tryParse(value ?? '') ?? 0) > 0
+                    ? null
+                    : l10n.enterValidPrice,
               ),
             const SizedBox(height: 14),
-
             HiveTextField(
-              label: 'Contact phone number',
+              label: l10n.contactPhoneLabel,
               hint: '+213 551 23 45 67',
+              helperText: widget.isExchange
+                  ? l10n.phoneSharedAfterSwap
+                  : l10n.phoneShownToBuyers,
               controller: _phoneCtrl,
               isRequired: true,
               keyboardType: TextInputType.phone,
-              validator: (v) => (v == null || v.trim().length < 8)
-                  ? 'Phone number is needed for buyers'
-                  : null,
+              validator: (value) =>
+                  isValidPhone(value) ? null : l10n.enterValidPhone,
             ),
             const SizedBox(height: 22),
-
-            BlocBuilder<StoreBloc, StoreState>(
-              builder: (context, storeState) => MyProgressButton(
-                label: widget.isExchange
-                    ? 'Publish exchange listing'
-                    : 'Publish book for sale',
-                borderRadius: 14,
-                isLoading: storeState.status.isLoading,
-                onPressed: _submit,
-              ),
+            MyProgressButton(
+              label:
+                  widget.isExchange ? l10n.publishExchange : l10n.publishSale,
+              borderRadius: 14,
+              onPressedAsync: _submit,
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _cover(AppLocalizations l10n) {
+    const width = 76.0;
+    const height = 110.0;
+    final photo = _photo;
+    if (photo != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.memory(
+          photo.bytes,
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+    final book = _book;
+    if (book != null) {
+      return BookCoverArt.book(book, width: width, height: height);
+    }
+    return BookCoverArt(
+      title: _titleCtrl.text.isEmpty ? l10n.bookTitleLabel : _titleCtrl.text,
+      author: _authorCtrl.text.isEmpty ? l10n.authorLabel : _authorCtrl.text,
+      startColor: const Color(0xFFD9958F),
+      endColor: const Color(0xFFB56B65),
+      textColor: const Color(0xFF2B1412),
+      width: width,
+      height: height,
+    );
+  }
+
+  Widget _choices({
+    required String label,
+    required Iterable<String> values,
+    required String selected,
+    required String Function(String value) labelOf,
+    required void Function(String value) onSelected,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$label *', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final value in values)
+                  HiveChip(
+                    label: labelOf(value),
+                    isSelected: value == selected,
+                    onTap: () => setState(() => onSelected(value)),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
 }

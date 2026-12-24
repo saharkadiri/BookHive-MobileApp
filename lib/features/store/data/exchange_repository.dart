@@ -25,13 +25,17 @@ class ExchangeRepository {
         .inFilter('id', {for (final row in rows) row['listing_id']}.toList());
     final listingsById = {for (final row in listings) row['id']: row};
     final [books, readers] = await Future.wait([
-      _supabase.from('books').select().inFilter('id', {
-        for (final row in listings) row['book_id'],
-        for (final row in rows) row['offered_book_id'],
-      }.toList()),
-      _supabase.from('public_profiles').select('id, full_name').inFilter('id', {
-        for (final row in rows) ...[row['owner_id'], row['proposer_id']],
-      }.toList()),
+      _supabase.from('books').select().inFilter(
+          'id',
+          {
+            for (final row in listings) row['book_id'],
+            for (final row in rows) row['offered_book_id'],
+          }.toList()),
+      _supabase.from('public_profiles').select('id, full_name').inFilter(
+          'id',
+          {
+            for (final row in rows) ...[row['owner_id'], row['proposer_id']],
+          }.toList()),
     ]);
     final booksById = {
       for (final row in books) row['id']: BookModel.fromRow(row),

@@ -1,4 +1,5 @@
 import '../../l10n/app_localizations.dart';
+import '../models/exchange_proposal_model.dart';
 import '../models/listing_model.dart';
 
 String localizedListingCondition(AppLocalizations l10n, String condition) =>
@@ -9,6 +10,28 @@ String localizedListingCondition(AppLocalizations l10n, String condition) =>
       'Fair' => l10n.conditionFair,
       _ => condition,
     };
+
+String localizedExchangeStatus(AppLocalizations l10n, ExchangeStatus status) =>
+    switch (status) {
+      ExchangeStatus.pending => l10n.exchangePending,
+      ExchangeStatus.accepted => l10n.exchangeAcceptedStatus,
+      ExchangeStatus.declined => l10n.exchangeDeclinedStatus,
+      ExchangeStatus.cancelled => l10n.exchangeWithdrawnStatus,
+    };
+
+String localizedFormat(AppLocalizations l10n, String format) =>
+    switch (format) {
+      'Paperback' => l10n.formatPaperback,
+      'Hardcover' => l10n.formatHardcover,
+      _ => format,
+    };
+
+/// The price of a sale, or what the reader would like in exchange.
+String localizedListingPrice(AppLocalizations l10n, StoreListingModel listing) {
+  if (listing.isForSale) return listing.formattedPrice;
+  final note = listing.exchangeNote?.trim() ?? '';
+  return note.isEmpty ? l10n.openToSwap : note;
+}
 
 String localizedListingStatus(AppLocalizations l10n, ListingStatus status) =>
     switch (status) {

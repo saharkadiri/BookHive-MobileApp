@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/book_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
+import '../../l10n/app_localizations.dart';
 import 'book_cover_art.dart';
 import 'hive_card.dart';
 import 'star_rating_bar.dart';
@@ -34,12 +36,8 @@ class BookCoverCard extends StatelessWidget {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                return BookCoverArt(
-                  title: book.title,
-                  author: book.author,
-                  startColor: book.coverStartColor,
-                  endColor: book.coverEndColor,
-                  textColor: book.coverTextColor,
+                return BookCoverArt.book(
+                  book,
                   width: constraints.maxWidth,
                   height: constraints.maxHeight,
                   borderRadius: 10,
@@ -135,28 +133,22 @@ class BookListCard extends StatelessWidget {
     this.trailing,
   });
 
-  String _formatPrice(int priceDa) {
-    final s = priceDa.toString();
-    if (s.length > 3) {
-      return '${s.substring(0, s.length - 3)},${s.substring(s.length - 3)} DA';
-    }
-    return '$s DA';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final badge = switch (book.badge) {
+      BookBadge.mostLoved => l10n.badgeMostLoved,
+      BookBadge.forSale => l10n.badgeForSale,
+      null => null,
+    };
     return HiveCard(
       onTap: onTap,
       padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BookCoverArt(
-            title: book.title,
-            author: book.author,
-            startColor: book.coverStartColor,
-            endColor: book.coverEndColor,
-            textColor: book.coverTextColor,
+          BookCoverArt.book(
+            book,
             width: 68,
             height: 98,
             borderRadius: 9,
@@ -166,14 +158,14 @@ class BookListCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (book.badgeText != null && showPrice) ...[
+                if (badge != null && showPrice) ...[
                   Text(
-                    book.badgeText!,
-                    style: const TextStyle(
+                    badge,
+                    style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.6,
-                      color: AppColors.honeyDark,
+                      color: context.accentText,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -186,7 +178,7 @@ class BookListCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'by ${book.author}',
+                  l10n.byAuthor(book.author),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall,
@@ -216,10 +208,11 @@ class BookListCard extends StatelessWidget {
                   ),
                 const SizedBox(height: 6),
                 if (metaFooter != null)
-                  Text(metaFooter!, style: Theme.of(context).textTheme.bodySmall)
+                  Text(metaFooter!,
+                      style: Theme.of(context).textTheme.bodySmall)
                 else if (showPrice && book.lowestPriceDa != null)
                   Text(
-                    _formatPrice(book.lowestPriceDa!),
+                    formatDa(book.lowestPriceDa!),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),

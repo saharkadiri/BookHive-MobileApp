@@ -348,8 +348,7 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
         likesCount: post.likesCount + (post.isLiked ? -1 : 1),
       )),
     ));
-    final result =
-        await _repository.setLiked(post.id, isLiked: !post.isLiked);
+    final result = await _repository.setLiked(post.id, isLiked: !post.isLiked);
     if (!result.success) {
       emit(state.copyWith(
         posts: _replaced(post),

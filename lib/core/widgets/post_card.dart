@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../models/post_model.dart';
 import '../theme/app_colors.dart';
@@ -7,15 +6,17 @@ import '../../l10n/app_localizations.dart';
 import '../localization/relative_time_localization.dart';
 import 'hex_avatar.dart';
 import 'hive_card.dart';
+import 'spoiler_text.dart';
 
 enum PostMenuAction { copyLink, hidePost, reportPost, editPost, deletePost }
 
-class PostCard extends StatefulWidget {
+class PostCard extends StatelessWidget {
   final PostModel post;
   final bool isOwnPost;
   final VoidCallback onLikeTap;
   final VoidCallback onCommentTap;
   final VoidCallback? onBookTagTap;
+  final VoidCallback? onAuthorTap;
   final ValueChanged<PostMenuAction>? onMenuSelected;
 
   const PostCard({
@@ -25,21 +26,13 @@ class PostCard extends StatefulWidget {
     required this.onLikeTap,
     required this.onCommentTap,
     this.onBookTagTap,
+    this.onAuthorTap,
     this.onMenuSelected,
   });
 
   @override
-  State<PostCard> createState() => _PostCardState();
-}
-
-class _PostCardState extends State<PostCard> {
-  bool _spoilerRevealed = false;
-
-  @override
   Widget build(BuildContext context) {
-    final post = widget.post;
     final l10n = AppLocalizations.of(context);
-    final blurSpoiler = post.isSpoiler && !_spoilerRevealed;
 
     return HiveCard(
       padding: const EdgeInsets.all(14),
@@ -48,23 +41,43 @@ class _PostCardState extends State<PostCard> {
         children: [
           Row(
             children: [
-              HexAvatar(initials: post.authorInitials, size: 38),
-              const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      post.authorName,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    Text(
-                      localizedRelativeTime(l10n, post.timeAgo),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
+                child: InkWell(
+                  onTap: onAuthorTap,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Row(
+                    children: [
+                      HexAvatar(
+                        initials: post.authorInitials,
+                        size: 38,
+                        imageUrl: post.authorAvatarUrl,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              post.authorName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              [
+                                localizedRelativeTime(l10n, post.timeAgo),
+                                if (isOwnPost) l10n.youLabel,
+                              ].join(' · '),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               PopupMenuButton<PostMenuAction>(
@@ -73,7 +86,7 @@ class _PostCardState extends State<PostCard> {
                   side: BorderSide(color: context.borderColor),
                 ),
                 color: context.cardColor,
-                onSelected: (action) => widget.onMenuSelected?.call(action),
+                onSelected: (action) => onMenuSelected?.call(action),
                 itemBuilder: (ctx) => [
                   PopupMenuItem(
                     value: PostMenuAction.copyLink,
@@ -85,7 +98,7 @@ class _PostCardState extends State<PostCard> {
                       ],
                     ),
                   ),
-                  if (widget.isOwnPost) ...[
+                  if (isOwnPost) ...[
                     PopupMenuItem(
                       value: PostMenuAction.editPost,
                       child: Row(
@@ -162,45 +175,7 @@ class _PostCardState extends State<PostCard> {
             ],
           ),
           const SizedBox(height: 12),
-          if (blurSpoiler)
-            GestureDetector(
-              onTap: () => setState(() => _spoilerRevealed = true),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                    child: Text(
-                      post.text,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.espresso.withAlpha(220),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      AppLocalizations.of(context).spoilerReveal,
-                      style: const TextStyle(
-                        color: AppColors.honey,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            Text(
-              post.text,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+          SpoilerText(text: post.text, hideAll: post.isSpoiler),
           if (post.photoUrl != null && post.photoUrl!.isNotEmpty) ...[
             const SizedBox(height: 10),
             ClipRRect(
@@ -226,7 +201,7 @@ class _PostCardState extends State<PostCard> {
           if (post.taggedBookTitle != null) ...[
             const SizedBox(height: 10),
             InkWell(
-              onTap: widget.onBookTagTap,
+              onTap: onBookTagTap,
               borderRadius: BorderRadius.circular(99),
               child: Container(
                 padding:
@@ -241,12 +216,16 @@ class _PostCardState extends State<PostCard> {
                     const Icon(Icons.menu_book_rounded,
                         size: 14, color: AppColors.espresso),
                     const SizedBox(width: 5),
-                    Text(
-                      post.taggedBookTitle!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                    Flexible(
+                      child: Text(
+                        post.taggedBookTitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.espresso,
+                        ),
                       ),
                     ),
                   ],
@@ -258,7 +237,8 @@ class _PostCardState extends State<PostCard> {
           Row(
             children: [
               InkWell(
-                onTap: widget.onLikeTap,
+                onTap: onLikeTap,
+                key: ValueKey('like_${post.id}'),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding:
@@ -288,7 +268,8 @@ class _PostCardState extends State<PostCard> {
               ),
               const SizedBox(width: 18),
               InkWell(
-                onTap: widget.onCommentTap,
+                onTap: onCommentTap,
+                key: ValueKey('comments_${post.id}'),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding:

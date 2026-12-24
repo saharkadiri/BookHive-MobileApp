@@ -70,13 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueReading => 'CONTINUE READING';
 
   @override
-  String get startNextChapter => 'Start your next chapter';
-
-  @override
-  String get startNextChapterSub =>
-      'Pick a book from the hive to track progress & notes.';
-
-  @override
   String get freshFromHive => 'Fresh from the hive';
 
   @override
@@ -123,9 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forExchange => 'For exchange';
-
-  @override
-  String get filtersLabel => 'Filters';
 
   @override
   String get fromTheHive => 'From the hive';
@@ -328,18 +318,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not show the test notification. Check notification permissions.';
 
   @override
-  String get booksFinished => 'books finished';
-
-  @override
   String get currentlyReadingCount => 'currently reading';
 
   @override
   String get finishedBooks => 'finished books';
-
-  @override
-  String readingAndSaved(String count) {
-    return 'reading · $count saved';
-  }
 
   @override
   String get activeListings => 'active listings';
@@ -364,9 +346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileUpdated => 'Profile updated.';
 
   @override
-  String get profileUpdateFailed => 'Profile update failed.';
-
-  @override
   String get profileImageUploaded => 'Profile image uploaded.';
 
   @override
@@ -374,9 +353,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseImageFormat => 'Choose a JPG, PNG, or WebP image.';
-
-  @override
-  String get likedYourPost => 'liked your post.';
 
   @override
   String get earlierLabel => 'EARLIER';
@@ -614,11 +590,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bookMetadata(int year, String genre, int pages) {
-    return '$year · $genre · $pages pages';
-  }
-
-  @override
   String get bookRatings => 'Book ratings';
 
   @override
@@ -742,10 +713,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportFakeListing => 'Fake or misleading listing';
 
   @override
-  String get postHiddenReportNotice =>
-      'Post hidden from your feed. Reports are not stored yet.';
-
-  @override
   String get bookCompleted => 'Completed';
 
   @override
@@ -757,23 +724,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String statusChanged(String status) {
-    return 'Status changed to \"$status\"';
-  }
-
-  @override
   String get postDeletedSuccess => 'Post deleted.';
 
   @override
-  String get finishedRecently => 'Finished recently';
-
-  @override
   String get myStoreTagline => 'Your books. Their next chapter.';
-
-  @override
-  String saleListingCount(int count) {
-    return '$count sale listings';
-  }
 
   @override
   String get addBook => 'Add Book';
@@ -819,13 +773,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get yourListing => 'Your listing';
-
-  @override
   String get listingActive => 'Active listing';
 
   @override
-  String get listingReserved => 'Withdrawn';
+  String get listingReserved => 'Reserved';
 
   @override
   String get listingSold => 'Sold';
@@ -896,9 +847,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get featureComingLater => 'This feature is coming in a future update.';
-
-  @override
   String get listingVisibleToReaders => 'Your listing is visible to readers.';
 
   @override
@@ -931,12 +879,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get removeListingWarning =>
       'This removes your listing from the BookHive Store. Readers will no longer see it.';
-
-  @override
-  String get couldNotSaveListing => 'Could not save listing changes.';
-
-  @override
-  String get couldNotRemoveListing => 'Could not remove listing.';
 
   @override
   String get justNow => 'Just now';
@@ -995,9 +937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortPrice => 'Price';
 
   @override
-  String get storeOwnerBooksForSale => 'Store owner · Books for sale';
-
-  @override
   String get contactSeller => 'Contact seller';
 
   @override
@@ -1041,4 +980,1484 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatedToday => 'Updated today';
+
+  @override
+  String get abandonBook => 'Abandon this book';
+
+  @override
+  String get aboutThisCopy => 'About this copy';
+
+  @override
+  String get acceptSwap => 'Accept exchange';
+
+  @override
+  String get acceptSwapHelp =>
+      'Both listed copies will be reserved, and you will each see the other\'s phone number.';
+
+  @override
+  String get acceptSwapQuestion => 'Accept this exchange?';
+
+  @override
+  String activeProposals(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n active exchange proposals',
+      one: '1 active exchange proposal',
+      zero: 'No active exchange proposals',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addAnotherExchange => 'Add another exchange proposal';
+
+  @override
+  String addBookTo(String shelf) {
+    return 'Add a book to $shelf';
+  }
+
+  @override
+  String get addCover => 'Add cover';
+
+  @override
+  String get addExchangeTitle => 'Add an exchange proposal';
+
+  @override
+  String get addListingHelp => 'Fields marked with * are required.';
+
+  @override
+  String get addNoteTitle => 'Add a note';
+
+  @override
+  String get addPicture => 'Add a picture';
+
+  @override
+  String get addSaleTitle => 'Add a book for sale';
+
+  @override
+  String get addToCatalogue => 'Add to the catalogue';
+
+  @override
+  String addedToShelf(String shelf) {
+    return 'Saved to $shelf.';
+  }
+
+  @override
+  String alertBookCommented(String name, String book) {
+    return '*$name* also reviewed *$book*.';
+  }
+
+  @override
+  String alertDeadline(String book, String date) {
+    return 'You planned to finish *$book* by *$date*.';
+  }
+
+  @override
+  String alertExchangeAccepted(String name, String wanted, String offered) {
+    return '*$name* accepted your exchange offer for *$wanted* and *$offered*.';
+  }
+
+  @override
+  String alertExchangeDeclined(String name, String wanted, String offered) {
+    return '*$name* declined your exchange offer for *$wanted* and *$offered*.';
+  }
+
+  @override
+  String alertExchangeProposal(String name, String offered, String wanted) {
+    return '*$name* proposed an exchange for *$wanted*, offering *$offered*.';
+  }
+
+  @override
+  String alertListingSaved(int n, String book) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Your listing *$book* was saved by $n readers.',
+      one: 'Your listing *$book* was saved by 1 reader.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alertPackageActive =>
+      'Your BookHive package is now active. Enjoy!';
+
+  @override
+  String alertPostCommented(String name) {
+    return '*$name* commented on your post.';
+  }
+
+  @override
+  String alertPostLiked(String name) {
+    return '*$name* liked your post.';
+  }
+
+  @override
+  String alertReminder(String book) {
+    return 'Your story is waiting. Time to pick up *$book* again.';
+  }
+
+  @override
+  String alertReviewLiked(String name, String book) {
+    return '*$name* liked your review of *$book*.';
+  }
+
+  @override
+  String alertSellerReviewed(String name) {
+    return '*$name* left a review on your shop.';
+  }
+
+  @override
+  String alertWishlist(String name, String book) {
+    return '*$name* is selling a book you want: *$book*.';
+  }
+
+  @override
+  String get allBooks => 'All books';
+
+  @override
+  String get alreadyInHive => 'Already in the hive?';
+
+  @override
+  String get andWord => 'and';
+
+  @override
+  String get anyLabel => 'Any';
+
+  @override
+  String get arrangeHandover => 'Agree on the handover together';
+
+  @override
+  String get authorLabel => 'Author';
+
+  @override
+  String get averageReply => 'Avg. reply';
+
+  @override
+  String awaitingReply(String name) {
+    return 'Awaiting $name\'s reply';
+  }
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get badgeForSale => 'For sale';
+
+  @override
+  String get badgeMostLoved => 'Most loved';
+
+  @override
+  String get bioHint => 'What do you love to read?';
+
+  @override
+  String get blurSelectedText => 'Blur selected text';
+
+  @override
+  String get bookAbandoned => 'Abandoned';
+
+  @override
+  String get bookCopied => 'Book details copied. Paste them anywhere to share.';
+
+  @override
+  String get bookCoverHelp => 'Add a clear photo of the front cover.';
+
+  @override
+  String get bookCoverLabel => 'Book cover';
+
+  @override
+  String get bookFinishedMessage =>
+      'Well done! The book is on your finished shelf.';
+
+  @override
+  String get bookForBook => 'Book for book. No payment needed.';
+
+  @override
+  String get bookForSaleTitle => 'Book for sale';
+
+  @override
+  String get bookLanguageArabic => 'Arabic';
+
+  @override
+  String get bookLanguageEnglish => 'English';
+
+  @override
+  String get bookLanguageFrench => 'French';
+
+  @override
+  String get bookLanguageLabel => 'Book language';
+
+  @override
+  String get bookPaused => 'Paused';
+
+  @override
+  String get bookRemoved => 'Book removed from your library.';
+
+  @override
+  String get bookReviewsTitle => 'Book reviews';
+
+  @override
+  String get bookStaysYours => 'Your book stays yours until you both agree.';
+
+  @override
+  String get bookTitleLabel => 'Book title';
+
+  @override
+  String booksCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n books',
+      one: '1 book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get booksForExchange => 'Books for exchange';
+
+  @override
+  String booksFrom(String name) {
+    return 'Books from $name';
+  }
+
+  @override
+  String get booksSold => 'Books sold';
+
+  @override
+  String get booksThisYear => 'books this year';
+
+  @override
+  String get browseExchangeBooks => 'Browse exchange books';
+
+  @override
+  String get cancelOrder => 'Cancel this order';
+
+  @override
+  String get changeCover => 'Change cover';
+
+  @override
+  String get changeEmail => 'Change email address';
+
+  @override
+  String get changePicture => 'Change picture';
+
+  @override
+  String get checkHighlightedFields => 'Check the highlighted fields.';
+
+  @override
+  String get checkPageNumbers =>
+      'The current page must be between 0 and the last page.';
+
+  @override
+  String get checkSpam => 'Not there? Check your spam folder.';
+
+  @override
+  String get chooseAnotherBook => 'Choose another book';
+
+  @override
+  String get chooseBook => 'Choose a book';
+
+  @override
+  String get chooseBookToOffer => 'Choose a book to offer';
+
+  @override
+  String get chooseDuration => 'Choose your duration';
+
+  @override
+  String get choosePackage => 'Choose your package';
+
+  @override
+  String get chooseStarsFirst => 'Choose a star rating first.';
+
+  @override
+  String get cityHint => 'Algiers';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get clearText => 'Clear text';
+
+  @override
+  String commentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n comments',
+      one: '1 comment',
+      zero: 'Comments',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmPasswordHint => 'Repeat your password';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get confirmationMaybeDone =>
+      'Your email may already be confirmed. Try logging in.';
+
+  @override
+  String get contactEyebrow => 'CONTACT';
+
+  @override
+  String get contactPhoneLabel => 'Contact phone';
+
+  @override
+  String contactThemAt(String phone) {
+    return 'You can contact them at $phone';
+  }
+
+  @override
+  String get continueFree => 'Continue with the free version';
+
+  @override
+  String get continueToLogin => 'Go to login';
+
+  @override
+  String get couldNotLoad => 'Could not load this page';
+
+  @override
+  String get couldNotOpenPhotos =>
+      'Could not open your photos. Check the app permissions.';
+
+  @override
+  String get createFirstPost => 'Write your first post';
+
+  @override
+  String get createPasswordHint => 'Create a password';
+
+  @override
+  String daysLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysLeftPace(int n, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days left',
+      one: '1 day left',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages pages a day',
+      one: '1 page a day',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String daysOverdue(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysShort(int n) {
+    return '$n d';
+  }
+
+  @override
+  String get declineSwap => 'Decline';
+
+  @override
+  String get declineSwapHelp => 'The reader will be told that you declined.';
+
+  @override
+  String get declineSwapQuestion => 'Decline this exchange?';
+
+  @override
+  String get deleteGoal => 'Delete goal';
+
+  @override
+  String get deleteGoalQuestion => 'Delete goal?';
+
+  @override
+  String get deleteGoalWarning =>
+      'Remove this finishing goal? Your book and reading history will stay in My Library.';
+
+  @override
+  String get deleteNote => 'Delete note';
+
+  @override
+  String get deleteNoteQuestion => 'Delete note?';
+
+  @override
+  String get deleteNoteWarning =>
+      'This removes the note from your reading journal. Your book and any shared posts stay unchanged.';
+
+  @override
+  String get didNotGetEmail => 'Didn\'t get the email?';
+
+  @override
+  String get doneLabel => 'Done';
+
+  @override
+  String get dueToday => 'Due today';
+
+  @override
+  String get durationHelp =>
+      'You pay once for the full period. The monthly price is shown for comparison.';
+
+  @override
+  String get durationMonthly => 'Monthly';
+
+  @override
+  String durationMonths(int n) {
+    return '$n months';
+  }
+
+  @override
+  String get durationYearly => 'Yearly';
+
+  @override
+  String get editDeadline => 'Edit deadline';
+
+  @override
+  String get editGoalTitle => 'Edit Goal';
+
+  @override
+  String get editLabel => 'Edit';
+
+  @override
+  String get editList => 'Edit list';
+
+  @override
+  String get editNoteTitle => 'Edit Note';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailResent => 'We sent the email again.';
+
+  @override
+  String get emailSentSubtitle => 'Check your inbox. The link is on its way.';
+
+  @override
+  String get emailSentTitle => 'Email sent!';
+
+  @override
+  String get emptyShelfTitle => 'This shelf is empty';
+
+  @override
+  String emptyStoreCounts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'No active listings · $n active proposals',
+      one: 'No active listings · 1 active proposal',
+      zero: 'No active listings or proposals yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get enterPasswordHint => 'Enter your password';
+
+  @override
+  String get enterValidEmail => 'Enter a valid email address.';
+
+  @override
+  String get enterValidNumber => 'Enter a valid number.';
+
+  @override
+  String get enterValidPhone => 'Enter a valid phone number.';
+
+  @override
+  String get enterValidPrice => 'Enter a price above 0.';
+
+  @override
+  String get enterYourName => 'Enter your name.';
+
+  @override
+  String get exchangeAcceptedStatus => 'Accepted';
+
+  @override
+  String get exchangeBooksTab => 'Exchange Books';
+
+  @override
+  String get exchangeDeclinedStatus => 'Declined';
+
+  @override
+  String get exchangeDetailsTitle => 'Exchange details';
+
+  @override
+  String get exchangeIsLive => 'Your exchange listing is live';
+
+  @override
+  String get exchangeListingTitle => 'Exchange listing';
+
+  @override
+  String get exchangeMessageHint =>
+      'Would you be interested in this book? I think you might love it!';
+
+  @override
+  String get exchangePending => 'Awaiting reply';
+
+  @override
+  String get exchangeProposalTitle => 'Exchange proposal';
+
+  @override
+  String get exchangeProposalsTitle => 'Exchange proposals';
+
+  @override
+  String get exchangeWishHint => 'Looking for fantasy or magical realism';
+
+  @override
+  String get exchangeWishLabel => 'What would you like in return?';
+
+  @override
+  String get exchangeWithdrawnStatus => 'Withdrawn';
+
+  @override
+  String get exportNotes => 'Copy all notes';
+
+  @override
+  String get extendPackage => 'Order more time';
+
+  @override
+  String get favoriteGenresLabel => 'Favorite genres';
+
+  @override
+  String get filterAuthorHint => 'Any author';
+
+  @override
+  String get finishBookHelp =>
+      'How was it? Your rating and thoughts help other readers. You can also skip this.';
+
+  @override
+  String get finishBookTitle => 'You finished it!';
+
+  @override
+  String get finishBy => 'Finish by';
+
+  @override
+  String get finishedEyebrow => 'STORIES YOU LOVED';
+
+  @override
+  String get finishingConfirmation => 'Finishing your confirmation...';
+
+  @override
+  String finishingGoalOf(String book) {
+    return '$book · Finishing goal';
+  }
+
+  @override
+  String get followOfferInStore => 'You can follow your offer in My Store.';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotPasswordHelp =>
+      'Enter the email you used to join. We\'ll send you a link to choose a new password.';
+
+  @override
+  String get forgotPasswordSubtitle => 'Let\'s get you back to your hive.';
+
+  @override
+  String get formatHardcover => 'Hardcover';
+
+  @override
+  String get formatLabel => 'Format';
+
+  @override
+  String get formatPaperback => 'Paperback';
+
+  @override
+  String get fullNameHint => 'Your name';
+
+  @override
+  String get generalNote => 'General note';
+
+  @override
+  String get goToMyStore => 'Go to My Store';
+
+  @override
+  String goalDateSaved(String date) {
+    return 'Finish-by date set to $date.';
+  }
+
+  @override
+  String goalDeleted(String book) {
+    return 'Finishing goal removed for $book.';
+  }
+
+  @override
+  String goalMonthProgress(int done, int target) {
+    return 'This month: $done / $target';
+  }
+
+  @override
+  String goodAfternoon(String name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String goodEvening(String name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String get handoverHint => 'Meet in person or by post';
+
+  @override
+  String get handoverLabel => 'Handover preference';
+
+  @override
+  String get homeNoBooks => 'There are no books in this category yet.';
+
+  @override
+  String get homeSearchHint => 'Find your next story...';
+
+  @override
+  String hoursShort(int n) {
+    return '$n hr';
+  }
+
+  @override
+  String get keepBrowsing => 'Keep browsing';
+
+  @override
+  String lastRead(String when) {
+    return 'Last read $when';
+  }
+
+  @override
+  String lastUpdate(String when) {
+    return 'Updated $when';
+  }
+
+  @override
+  String get leaveReview => 'Leave a review';
+
+  @override
+  String get legalNotice => 'By joining, you accept the';
+
+  @override
+  String libraryCounts(int reading, int saved) {
+    return '$reading reading · $saved saved';
+  }
+
+  @override
+  String get listedByReader => 'Listed by a BookHive reader';
+
+  @override
+  String get listingDescriptionHint =>
+      'A warm, funny romance. Clean pages, light wear on the corners.';
+
+  @override
+  String get listingHiddenFromStore =>
+      'This listing is not shown to readers in the store.';
+
+  @override
+  String get listingPublished => 'Your listing is live.';
+
+  @override
+  String get listingRemoved => 'Listing removed.';
+
+  @override
+  String get listingSaved => 'Listing saved.';
+
+  @override
+  String get listingSavedChanges => 'Listing updated.';
+
+  @override
+  String get listingUnsaved => 'Removed from your saved listings.';
+
+  @override
+  String get makePrivate => 'Make private';
+
+  @override
+  String get markAsFinished => 'Mark as finished';
+
+  @override
+  String memberSince(String year) {
+    return 'Member since $year';
+  }
+
+  @override
+  String messageTo(String name) {
+    return 'Message to $name';
+  }
+
+  @override
+  String get myStoreEmptyTagline => 'Your little shop is ready when you are.';
+
+  @override
+  String get myStoreTitle => 'My Store';
+
+  @override
+  String get newBookDescriptionHint => 'What is this book about?';
+
+  @override
+  String get newBookTitle => 'Add a new book';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get newPasswordSubtitle => 'Choose a new password for your account.';
+
+  @override
+  String get newPasswordTitle => 'A fresh start.';
+
+  @override
+  String get newToBookHive => 'New to BookHive?';
+
+  @override
+  String get nextChapterStarts => 'Your book\'s next chapter starts here.';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String noActiveListingsOf(String username) {
+    return '@$username has no active listings right now.';
+  }
+
+  @override
+  String get noAvailableBooks => 'No available books';
+
+  @override
+  String get noBookToOffer => 'You have not chosen a book to offer yet';
+
+  @override
+  String get noCommentsYet => 'No comments yet. Start the conversation.';
+
+  @override
+  String get noEmailApp => 'No email app was found on this device.';
+
+  @override
+  String get noExchangeBooksSubtitle =>
+      'Put a book you\'ve finished into another reader\'s hands, and discover a story that\'s new to you.';
+
+  @override
+  String get noExchangeBooksTitle => 'No books available for exchange';
+
+  @override
+  String get noFinishedFound => 'No finished books found';
+
+  @override
+  String get noFinishedYet => 'Books you finish will be kept here.';
+
+  @override
+  String get noNotesForBook =>
+      'No notes yet. Keep a thought, a quote or a question.';
+
+  @override
+  String get noNotesFound => 'No note matches your search.';
+
+  @override
+  String get noNotesTitle => 'No notes here';
+
+  @override
+  String get noNotesYet =>
+      'Open a book in My Library to write your first note.';
+
+  @override
+  String get noNotificationsHelp =>
+      'Likes, comments, exchange offers and reading reminders will show up here.';
+
+  @override
+  String get noPhoneNumber => 'No phone number provided';
+
+  @override
+  String noPhoneShared(String name) {
+    return '$name has not added a phone number yet.';
+  }
+
+  @override
+  String get noProposalsSubtitle =>
+      'Publish an exchange listing so readers can offer you a book from their shelves.';
+
+  @override
+  String get noProposalsTitle => 'No exchange proposals yet';
+
+  @override
+  String get noReadersSubtitle =>
+      'Try another name or username. Your next reading friend could be a different spelling away.';
+
+  @override
+  String get noReadersTitle => 'No readers just yet';
+
+  @override
+  String get noSavedYet =>
+      'Save books you want to read and they will wait here.';
+
+  @override
+  String get noShelfResults => 'Try another title or author.';
+
+  @override
+  String get noStoreResults =>
+      'Nothing matches right now. Try other filters or come back soon.';
+
+  @override
+  String get notInLibraryHelp =>
+      'Add it to a shelf from its details page to follow your progress.';
+
+  @override
+  String get notInLibraryTitle => 'This book is not in your library';
+
+  @override
+  String get noteDeleted => 'Note deleted.';
+
+  @override
+  String noteFrom(String name) {
+    return 'A note from $name';
+  }
+
+  @override
+  String get noteHint => 'Write what you are thinking...';
+
+  @override
+  String get noteIsEmpty => 'Write something first.';
+
+  @override
+  String get noteOptions => 'Note options';
+
+  @override
+  String get notePrivateAgain => 'Only you can see this note now.';
+
+  @override
+  String get noteSaved => 'Note saved.';
+
+  @override
+  String get noteShared => 'Readers can now see this note on the book\'s page.';
+
+  @override
+  String get noteUpdated => 'Note updated.';
+
+  @override
+  String get notesCopied => 'Notes copied. Paste them anywhere.';
+
+  @override
+  String notesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n notes',
+      one: '1 note',
+      zero: 'No notes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offerAnotherBook => 'Offer another book';
+
+  @override
+  String offerNotFinal(String name) {
+    return 'Sending an offer doesn\'t complete the exchange. $name can accept or decline first.';
+  }
+
+  @override
+  String get offerOnItsWay => 'Your offer is on its way';
+
+  @override
+  String offerOnItsWayHelp(String name, String offered, String wanted) {
+    return '$name will review $offered in exchange for $wanted. You\'ll get a notification when they reply.';
+  }
+
+  @override
+  String get offerWithdrawn => 'Offer withdrawn.';
+
+  @override
+  String get offersFromReaders => 'Offers from other readers';
+
+  @override
+  String get openEmailApp => 'Open email app';
+
+  @override
+  String get openLibraryFailed =>
+      'Open Library could not be reached. Try again, or type the details yourself.';
+
+  @override
+  String get openLibraryNothing =>
+      'Open Library has no match. You can type the details yourself.';
+
+  @override
+  String get openLibraryResults => 'From Open Library';
+
+  @override
+  String get openToSwap => 'Open to a book swap';
+
+  @override
+  String get orderCancelled => 'Order cancelled.';
+
+  @override
+  String get orderPackage => 'Order this package';
+
+  @override
+  String get orderPendingHelp =>
+      'Your order is waiting for payment. The BookHive team activates the package once the payment is received.';
+
+  @override
+  String get orderSent =>
+      'Order received. The package starts once your payment is confirmed.';
+
+  @override
+  String outgoingProposals(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n outgoing proposals',
+      one: '1 outgoing proposal',
+      zero: 'No offers waiting for a reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownedBy(String name) {
+    return 'Owned by $name';
+  }
+
+  @override
+  String packageActiveUntil(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String get packageAdvertising => 'Advertising';
+
+  @override
+  String get packageAdvertisingDetails =>
+      'A separate advertising package. It does not include the Premium benefits.';
+
+  @override
+  String get packageAdvertisingTagline =>
+      'Show your listings in the sponsored spot of the store.';
+
+  @override
+  String get packageBasic => 'Premium Basic';
+
+  @override
+  String get packageBasicTagline => 'Ad-free browsing.';
+
+  @override
+  String get packagePending => 'Order waiting for payment';
+
+  @override
+  String get packagePlus => 'Premium Plus';
+
+  @override
+  String get packagePlusDetails =>
+      'The books you sell appear near the top of recent books and search results, and get more visibility in the store.';
+
+  @override
+  String get packagePlusTagline => 'Ad-free browsing + selling visibility.';
+
+  @override
+  String get packagesSettings => 'Packages';
+
+  @override
+  String get packagesSettingsHelp => 'Premium and advertising';
+
+  @override
+  String get packagesSubtitle =>
+      'Pick one of our three packages, or keep reading for free.';
+
+  @override
+  String get packagesTitle => 'A sweeter chapter starts here.';
+
+  @override
+  String get packagesWelcome => 'YOU\'RE IN. WELCOME TO THE HIVE.';
+
+  @override
+  String pageCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pageCountLabel => 'Number of pages';
+
+  @override
+  String pageLabel(int n) {
+    return 'Page $n';
+  }
+
+  @override
+  String pageProgress(int page, int total, int percent) {
+    return 'Page $page of $total · $percent%';
+  }
+
+  @override
+  String get pageShort => 'Page';
+
+  @override
+  String get passwordChanged => 'Password changed. You are logged in.';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordRule => 'Use at least 8 characters, with a number.';
+
+  @override
+  String get passwordsDoNotMatch => 'The passwords do not match.';
+
+  @override
+  String get pauseBook => 'Pause this book';
+
+  @override
+  String get paymentHelp =>
+      'Order here, then arrange the payment with the BookHive team. Nothing is charged in the app.';
+
+  @override
+  String percentOff(int n) {
+    return '$n% off';
+  }
+
+  @override
+  String percentReadNoDeadline(int n) {
+    return '$n% read · No deadline yet';
+  }
+
+  @override
+  String personalNotesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n personal notes',
+      one: '1 personal note',
+      zero: 'Personal notes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneOptionalLabel => 'Phone number (optional)';
+
+  @override
+  String get phoneSharedAfterSwap =>
+      'Shown only to a reader whose exchange you accept.';
+
+  @override
+  String get phoneShownToBuyers =>
+      'Readers use it to contact you about this book.';
+
+  @override
+  String get photoTooLarge =>
+      'This photo is too large. Choose one under 10 MB.';
+
+  @override
+  String get pickFromCatalogue => 'Choose from the catalogue';
+
+  @override
+  String get pickerNothingInCatalogue => 'Not in the BookHive catalogue yet.';
+
+  @override
+  String get postNotFound => 'Post not found';
+
+  @override
+  String get postNotFoundHelp => 'It may have been deleted by its author.';
+
+  @override
+  String get postPublished => 'Your post is in the hive.';
+
+  @override
+  String get postTitle => 'Post';
+
+  @override
+  String get postUpdated => 'Post updated.';
+
+  @override
+  String prelovedFrom(String username) {
+    return 'Pre-loved books from @$username';
+  }
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price DZD/month';
+  }
+
+  @override
+  String priceTotal(String price) {
+    return '$price DZD total';
+  }
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get privateLabel => 'Private';
+
+  @override
+  String get privateNote => 'Private note';
+
+  @override
+  String progressSaved(int page, int total) {
+    return 'Progress saved: page $page of $total.';
+  }
+
+  @override
+  String get proposalNotFound => 'This proposal is no longer available.';
+
+  @override
+  String get proposalPublishedTitle => 'Proposal published';
+
+  @override
+  String get proposalSentTitle => 'Proposal sent';
+
+  @override
+  String get proposeExchange => 'Propose an Exchange';
+
+  @override
+  String get proposeExchangeSubtitle =>
+      'Choose what you\'ll offer and say hello.';
+
+  @override
+  String get proposeExchangeTitle => 'Propose an exchange';
+
+  @override
+  String get proposedExchange => 'Proposed an exchange';
+
+  @override
+  String get publishExchange => 'Publish exchange proposal';
+
+  @override
+  String get publishSale => 'Publish listing';
+
+  @override
+  String get readAgain => 'Read again';
+
+  @override
+  String get readerNotFound => 'Reader not found';
+
+  @override
+  String readerOfferedFor(String name, String offered, String wanted) {
+    return '$name offered $offered for $wanted';
+  }
+
+  @override
+  String get readerRatings => 'Reader ratings';
+
+  @override
+  String get readersCanPropose =>
+      'Readers can now propose a book swap. We\'ll let you know when an offer arrives.';
+
+  @override
+  String get readingDeadline => 'Reading deadline';
+
+  @override
+  String get readingEyebrow => 'BETWEEN THE PAGES';
+
+  @override
+  String receivedTab(int n) {
+    return 'Received · $n';
+  }
+
+  @override
+  String get receivedYourOffer => 'Received your offer';
+
+  @override
+  String get removeBookQuestion => 'Remove this book?';
+
+  @override
+  String get removeBookWarning =>
+      'Your progress, rating and notes for this book will be deleted from your library.';
+
+  @override
+  String get removeFromLibrary => 'Remove from my library';
+
+  @override
+  String get removeLabel => 'Remove';
+
+  @override
+  String get removePicture => 'Remove picture';
+
+  @override
+  String get reportSent => 'Report sent. This post is hidden from your feed.';
+
+  @override
+  String get resendLink => 'Resend link';
+
+  @override
+  String get responseRate => 'Response rate';
+
+  @override
+  String get resumeBook => 'Resume reading';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get reviewPosted => 'Review posted.';
+
+  @override
+  String get reviewProposal => 'Review proposal';
+
+  @override
+  String reviewReader(String name) {
+    return 'Review $name';
+  }
+
+  @override
+  String get reviewReaderHelp =>
+      'Share your experience after a purchase or an exchange.';
+
+  @override
+  String get reviewReaderHint =>
+      'Was the book as described? Was the reader easy to reach?';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get saveListing => 'Save this listing';
+
+  @override
+  String get saveNewPassword => 'Save new password';
+
+  @override
+  String get saveNote => 'Save Note';
+
+  @override
+  String get savedListingsTab => 'Saved';
+
+  @override
+  String get searchFinishedHint => 'Search finished books';
+
+  @override
+  String get searchNotesHint => 'Search your notes';
+
+  @override
+  String get searchOpenLibrary => 'Search Open Library';
+
+  @override
+  String get searchReadingHint => 'Search current reads';
+
+  @override
+  String get searchSavedHint => 'Search saved books';
+
+  @override
+  String get selectTextToBlur => 'Select the words to blur first.';
+
+  @override
+  String get selectedLabel => 'Selected';
+
+  @override
+  String sellerRatingLabel(String rating) {
+    return '$rating seller rating';
+  }
+
+  @override
+  String get sendLabel => 'Send';
+
+  @override
+  String get sendProposal => 'Send exchange proposal';
+
+  @override
+  String get sendVerificationLink => 'Send verification link';
+
+  @override
+  String get sending => 'Sending...';
+
+  @override
+  String sentTab(int n) {
+    return 'Sent · $n';
+  }
+
+  @override
+  String get setFinishByDate => 'Set finish-by date';
+
+  @override
+  String get shareLabel => 'Share';
+
+  @override
+  String get shareOnBookPage => 'Share on the book\'s page';
+
+  @override
+  String get shareToCommunity => 'Post to the community';
+
+  @override
+  String get sharedLabel => 'Shared';
+
+  @override
+  String get sharedNotesTitle => 'Notes from readers';
+
+  @override
+  String shelvesTakingBreather(String name) {
+    return '$name\'s shelves are taking a breather. Visit their profile or explore other readers\' books.';
+  }
+
+  @override
+  String get sortPage => 'Page';
+
+  @override
+  String get sponsoredLabel => 'Sponsored';
+
+  @override
+  String get startReading => 'Start reading';
+
+  @override
+  String startedOn(String date) {
+    return 'Started $date';
+  }
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get storeFiltersButton => 'Filters: genre, condition & price';
+
+  @override
+  String storeOf(String name) {
+    return '$name\'s Store';
+  }
+
+  @override
+  String get storeOwnerKind => 'Reader and seller';
+
+  @override
+  String get swapAccepted => 'Exchange accepted';
+
+  @override
+  String get swapDeclined => 'Exchange declined';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get toSellEyebrow => 'READY FOR A NEW HOME';
+
+  @override
+  String toSellTabCount(int n) {
+    return 'To sell · $n';
+  }
+
+  @override
+  String get toSellTitle => 'To Sell';
+
+  @override
+  String get todayWord => 'Today';
+
+  @override
+  String get typeBookDetails => 'Type the details myself';
+
+  @override
+  String get underOneHour => '<1 hr';
+
+  @override
+  String get unreadLabel => 'Unread';
+
+  @override
+  String get unsaveListing => 'Remove from saved';
+
+  @override
+  String get usernameLabel => 'Username';
+
+  @override
+  String get usernameRule =>
+      'Use 3 to 30 letters, numbers, dots or underscores.';
+
+  @override
+  String get verificationSentTo => 'Link sent to';
+
+  @override
+  String get viewExchangeProposals => 'View exchange proposals';
+
+  @override
+  String get viewProposal => 'View proposal';
+
+  @override
+  String get viewPublicProfile => 'View public profile';
+
+  @override
+  String viewStoreOf(String name) {
+    return 'View $name\'s Store >';
+  }
+
+  @override
+  String get viewStoreShort => 'View store';
+
+  @override
+  String get viewYourOffer => 'View your offer';
+
+  @override
+  String get wantEyebrow => 'YOUR NEXT ADVENTURES';
+
+  @override
+  String get withdrawOffer => 'Withdraw my offer';
+
+  @override
+  String get writeComment => 'Write a comment...';
+
+  @override
+  String get writeSomethingFirst => 'Write something or add a picture first.';
+
+  @override
+  String get youGiveYourCopy => 'You give · Your copy';
+
+  @override
+  String get youLabel => 'You';
+
+  @override
+  String youOfferedFor(String offered, String wanted) {
+    return 'You offered $offered for $wanted';
+  }
+
+  @override
+  String youReceiveFrom(String name) {
+    return 'You receive · From $name';
+  }
+
+  @override
+  String youWouldReceive(String book) {
+    return 'You\'d receive $book';
+  }
+
+  @override
+  String get yourNote => 'Your note';
+
+  @override
+  String get yourPostsEmpty =>
+      'Your posts will appear here once you share with the hive.';
+
+  @override
+  String get yourPostsSubtitle => 'Everything you shared with the hive';
+
+  @override
+  String get yourPostsTitle => 'Your posts';
+
+  @override
+  String get termsBody =>
+      'BookHive is a place for readers to track their books, share thoughts and pass books on to each other. By using the app you agree to these terms.\n\nYour account. Give correct information and keep your password to yourself. You are responsible for what is done with your account.\n\nWhat you share. You keep the rights to your posts, reviews, notes and photos. You allow BookHive to show them to other readers in the app. Do not share anything that is illegal, insulting, misleading, or that belongs to someone else.\n\nBuying, selling and exchanging. BookHive lets readers find each other. It is not part of the sale or the exchange, takes no payment for books and does not deliver them. Describe your books honestly, and agree on price, handover and payment directly with the other reader.\n\nPackages. Premium and advertising packages are ordered in the app and start once the BookHive team has confirmed your payment. They end on the date shown in the app and do not renew by themselves.\n\nReports. Readers can report posts. The BookHive team can remove content or close accounts that break these terms.\n\nChanges. If these terms change, the new version is shown on this page.';
+
+  @override
+  String get privacyBody =>
+      'This page explains what BookHive keeps about you and who can see it.\n\nWhat we keep. Your name, username, email, and the phone number, city, photo, bio and favorite genres you choose to add. Also your shelves, reading progress, notes, goals, ratings, posts, listings, exchange offers and package orders.\n\nWhat other readers see. Your name, username, photo, bio, city, favorite genres, finished books, reviews, posts, shared notes and listings.\n\nWhat stays private. Your email, private notes, goals, page progress, saved books and saved listings are visible only to you.\n\nYour phone number. It is shown to signed-in readers on books you list for sale, and to a reader whose exchange you accept.\n\nServices we use. Data is stored with Supabase. Notifications are sent with Firebase Cloud Messaging. When you look for a new book, the title you type is sent to Open Library.\n\nOn your device. The app keeps a copy of your library and goals so that it opens offline.\n\nYour choices. You can change your profile and delete your notes, posts, listings and shelves in the app. To delete your whole account, contact the BookHive team.';
 }

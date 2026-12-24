@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/localization/genre_localization.dart';
+import '../../../../core/localization/listing_localization.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_chip.dart';
-import '../../../../core/widgets/snack_bar.dart';
+import '../../../../core/widgets/price_range_fields.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/store_bloc.dart';
 
@@ -38,7 +40,8 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
   void initState() {
     super.initState();
     final st = context.read<StoreBloc>().state;
-    _listingType = st.activeFilter;
+    _listingType =
+        _types.contains(st.activeFilter) ? st.activeFilter : 'All listings';
     _genre = _genres.contains(st.filterGenre) ? st.filterGenre : 'All genres';
     _condition =
         _conditions.contains(st.filterCondition) ? st.filterCondition : 'Any';
@@ -90,26 +93,8 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
           'All listings' => l10n.allListings,
           'For sale' => l10n.forSale,
           'For exchange' => l10n.forExchange,
-          'All genres' => l10n.filterAllGenres,
-          'Any' => l10n.filterAnyRating,
-          'New' => Localizations.localeOf(context).languageCode == 'fr'
-              ? 'Neuf'
-              : value,
-          'Like new' => Localizations.localeOf(context).languageCode == 'fr'
-              ? 'Comme neuf'
-              : value,
-          'Good' => Localizations.localeOf(context).languageCode == 'fr'
-              ? 'Bon'
-              : value,
-          'Fair' => Localizations.localeOf(context).languageCode == 'fr'
-              ? 'Correct'
-              : value,
-          'Fiction' => l10n.categoryFiction,
-          'Fantasy' => l10n.categoryFantasy,
-          'Romance' => l10n.categoryRomance,
-          'Mystery' => l10n.categoryMystery,
-          'Nonfiction' => l10n.categoryNonfiction,
-          _ => value,
+          'Any' => l10n.anyLabel,
+          _ => localizedGenre(l10n, localizedListingCondition(l10n, value)),
         };
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
@@ -119,7 +104,7 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
           Text(
             l10n.storeFiltersTitle,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontFamily: 'Georgia',
+                  fontFamily: AppFonts.serif,
                 ),
           ),
           const SizedBox(height: 4),
@@ -138,16 +123,7 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
                 .map((t) => HiveChip(
                       label: localized(t),
                       isSelected: _listingType == t,
-                      onTap: () {
-                        if (t == 'For exchange') {
-                          MySnackBar.showInfo(
-                            context,
-                            'This feature is left for Sprint 2.',
-                          );
-                          return;
-                        }
-                        setState(() => _listingType = t);
-                      },
+                      onTap: () => setState(() => _listingType = t),
                     ))
                 .toList(),
           ),
@@ -187,33 +163,7 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _minCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    prefixText: '${l10n.filterMin}  ',
-                    suffixText: ' DA',
-                    hintText: '0',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _maxCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    prefixText: '${l10n.filterMax}  ',
-                    suffixText: ' DA',
-                    hintText: '3000',
-                  ),
-                ),
-              ),
-            ],
-          ),
+          PriceRangeFields(minController: _minCtrl, maxController: _maxCtrl),
           const SizedBox(height: 6),
           Text(
             l10n.filterExchangeNoPrice,

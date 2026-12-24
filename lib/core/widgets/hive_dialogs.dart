@@ -4,29 +4,8 @@ import '../models/listing_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'hive_button.dart';
-import 'confirmation_dialog.dart';
 import 'snack_bar.dart';
 import '../../l10n/app_localizations.dart';
-
-Future<bool> showHiveConfirmSheet(
-  BuildContext context, {
-  required String title,
-  required String message,
-  String? highlightText,
-  required String confirmLabel,
-  String cancelLabel = 'Cancel',
-  bool isDestructive = true,
-}) {
-  return MyConfirmationDialog.show(
-    context,
-    title: title,
-    message: message,
-    highlightText: highlightText,
-    confirmLabel: confirmLabel,
-    cancelLabel: cancelLabel,
-    isDestructive: isDestructive,
-  );
-}
 
 Future<void> showSellerContactSheet(
   BuildContext context, {
@@ -35,6 +14,7 @@ Future<void> showSellerContactSheet(
   if (listing.sellerPhone.trim().isEmpty) return Future<void>.value();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     showDragHandle: true,
     builder: (ctx) {
       final l10n = AppLocalizations.of(ctx);
@@ -72,7 +52,10 @@ Future<void> showSellerContactSheet(
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${listing.sellerCity} · ${listing.title} (${listing.formattedPrice})',
+                      [
+                        if (listing.sellerCity.isNotEmpty) listing.sellerCity,
+                        '${listing.title} (${listing.formattedPrice})',
+                      ].join(' · '),
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),

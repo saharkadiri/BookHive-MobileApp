@@ -166,8 +166,8 @@ class BookCatalogState extends Equatable {
     return books
         .where((b) =>
             b.genre.toLowerCase() == selectedHomeGenre.toLowerCase() ||
-            b.tags.any(
-                (t) => t.toLowerCase() == selectedHomeGenre.toLowerCase()))
+            b.tags
+                .any((t) => t.toLowerCase() == selectedHomeGenre.toLowerCase()))
         .toList();
   }
 
@@ -276,10 +276,8 @@ class BookCatalogState extends Equatable {
       filterMinRating: filterMinRating ?? this.filterMinRating,
       filterForSaleOnly: filterForSaleOnly ?? this.filterForSaleOnly,
       filterAuthor: filterAuthor ?? this.filterAuthor,
-      filterMinPriceDa:
-          filterPrice == null ? filterMinPriceDa : filterPrice.$1,
-      filterMaxPriceDa:
-          filterPrice == null ? filterMaxPriceDa : filterPrice.$2,
+      filterMinPriceDa: filterPrice == null ? filterMinPriceDa : filterPrice.$1,
+      filterMaxPriceDa: filterPrice == null ? filterMaxPriceDa : filterPrice.$2,
       errorMessage: errorMessage,
       lastResult: lastResult,
     );

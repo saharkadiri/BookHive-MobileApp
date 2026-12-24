@@ -15,6 +15,7 @@ class SyncService {
   SyncService(this._db, this._supabase);
 
   DateTime? get lastSyncedAt => _lastSyncedAt;
+  bool get hasPendingChanges => _db.pendingMutations.isNotEmpty;
   bool get isBackendReachable => _lastSyncOnline;
 
   /// Two syncs at once would send the same change twice, so callers share one.

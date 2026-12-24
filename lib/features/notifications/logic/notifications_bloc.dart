@@ -64,7 +64,9 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
         emit,
         [
           for (final item in state.items)
-            item.id == event.notificationId ? item.copyWith(isRead: true) : item,
+            item.id == event.notificationId
+                ? item.copyWith(isRead: true)
+                : item,
         ],
         () => _repository.markAsRead(event.notificationId),
       ),

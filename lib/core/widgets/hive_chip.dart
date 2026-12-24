@@ -104,7 +104,8 @@ class HiveSegmentedToggle extends StatelessWidget {
                     Icon(
                       options[i].$2,
                       size: 16,
-                      color: active ? AppColors.espresso : context.textSecondary,
+                      color:
+                          active ? AppColors.espresso : context.textSecondary,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -112,7 +113,8 @@ class HiveSegmentedToggle extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: active ? AppColors.espresso : context.textSecondary,
+                        color:
+                            active ? AppColors.espresso : context.textSecondary,
                       ),
                     ),
                   ],

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/localization/genre_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
+import '../../../../core/widgets/hive_text_field.dart';
+import '../../../../core/widgets/price_range_fields.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/book_catalog_bloc.dart';
 
@@ -23,9 +26,7 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
 
   static const _languages = [
     'All languages',
-    'English',
-    'French',
-    'Arabic',
+    ...AppGenres.bookLanguages,
   ];
 
   static const _ratingOptions = <(String key, double value)>[
@@ -39,6 +40,9 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
   late String _language;
   late double _minRating;
   late bool _forSaleOnly;
+  late final TextEditingController _authorCtrl;
+  late final TextEditingController _minCtrl;
+  late final TextEditingController _maxCtrl;
 
   @override
   void initState() {
@@ -50,6 +54,17 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
         : 'All languages';
     _minRating = st.filterMinRating;
     _forSaleOnly = st.filterForSaleOnly;
+    _authorCtrl = TextEditingController(text: st.filterAuthor);
+    _minCtrl = TextEditingController(text: '${st.filterMinPriceDa ?? ''}');
+    _maxCtrl = TextEditingController(text: '${st.filterMaxPriceDa ?? ''}');
+  }
+
+  @override
+  void dispose() {
+    _authorCtrl.dispose();
+    _minCtrl.dispose();
+    _maxCtrl.dispose();
+    super.dispose();
   }
 
   void _reset() {
@@ -58,6 +73,9 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
       _language = 'All languages';
       _minRating = 0.0;
       _forSaleOnly = false;
+      _authorCtrl.clear();
+      _minCtrl.clear();
+      _maxCtrl.clear();
     });
     context.read<BookCatalogBloc>().add(const DiscoverFiltersReset());
   }
@@ -69,6 +87,9 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
             language: _language,
             minRating: _minRating,
             forSaleOnly: _forSaleOnly,
+            author: _authorCtrl.text,
+            minPriceDa: int.tryParse(_minCtrl.text.trim()),
+            maxPriceDa: int.tryParse(_maxCtrl.text.trim()),
           ),
         );
     context.pop();
@@ -77,27 +98,12 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    String genreLabel(String genre) => switch (genre) {
-          'All genres' => l10n.filterAllGenres,
-          'For you' => l10n.categoryForYou,
-          'Fiction' => l10n.categoryFiction,
-          'Romance' => l10n.categoryRomance,
-          'Mystery' => l10n.categoryMystery,
-          'Fantasy' => l10n.categoryFantasy,
-          'Nonfiction' => l10n.categoryNonfiction,
-          'Contemporary' => l10n.categoryContemporary,
-          'Historical' => l10n.categoryHistorical,
-          'Satire' => l10n.categorySatire,
-          _ => genre,
-        };
     String ratingLabel(String key) => switch (key) {
           'any' => l10n.filterAnyRating,
           '3' => '3+ ${l10n.starsLabel}',
           '4' => '4+ ${l10n.starsLabel}',
           _ => '4.5+ ${l10n.starsLabel}',
         };
-    String languageLabel(String language) =>
-        language == 'All languages' ? l10n.filterAllLanguages : language;
     return Scaffold(
       appBar: const HiveAppBar(showBack: true, showBrand: true),
       body: ListView(
@@ -108,21 +114,19 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 20),
-
           Text(l10n.filterGenre, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             initialValue: _genre,
             items: _genres
-                .map((g) =>
-                    DropdownMenuItem(value: g, child: Text(genreLabel(g))))
+                .map((g) => DropdownMenuItem(
+                    value: g, child: Text(localizedGenre(l10n, g))))
                 .toList(),
             onChanged: (v) {
               if (v != null) setState(() => _genre = v);
             },
           ),
           const SizedBox(height: 16),
-
           Row(
             children: [
               Expanded(
@@ -137,7 +141,8 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
                       isExpanded: true,
                       items: _languages
                           .map((l) => DropdownMenuItem(
-                              value: l, child: Text(languageLabel(l))))
+                              value: l,
+                              child: Text(localizedLanguage(l10n, l))))
                           .toList(),
                       onChanged: (v) {
                         if (v != null) setState(() => _language = v);
@@ -171,7 +176,17 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
             ],
           ),
           const SizedBox(height: 20),
-
+          HiveTextField(
+            label: l10n.authorLabel,
+            hint: l10n.filterAuthorHint,
+            controller: _authorCtrl,
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.filterPriceRange,
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          PriceRangeFields(minController: _minCtrl, maxController: _maxCtrl),
+          const SizedBox(height: 12),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: Text(
@@ -187,7 +202,6 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
             onChanged: (v) => setState(() => _forSaleOnly = v),
           ),
           const SizedBox(height: 24),
-
           Row(
             children: [
               Expanded(

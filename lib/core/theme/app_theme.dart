@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
+/// The three type families of the design.
+class AppFonts {
+  const AppFonts._();
+
+  static const String body = 'Inter';
+  static const String rounded = 'Nunito'; // welcome, sign-in, goals, premium
+  static const String serif = 'Lora'; // library, store and profile titles
+}
+
 class AppTheme {
   const AppTheme._();
 
@@ -37,6 +46,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: AppFonts.body,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: bg,
       dividerColor: border,
@@ -50,7 +60,7 @@ class AppTheme {
           color: textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          fontFamily: 'Georgia',
+          fontFamily: AppFonts.serif,
         ),
       ),
       textTheme: TextTheme(
@@ -161,4 +171,7 @@ extension BookHiveThemeX on BuildContext {
       isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
   Color get textSecondary =>
       isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+
+  /// Honey that stays readable as text on both themes.
+  Color get accentText => isDark ? AppColors.honey : AppColors.honeyDark;
 }

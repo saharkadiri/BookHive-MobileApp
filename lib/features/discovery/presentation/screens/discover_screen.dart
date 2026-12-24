@@ -11,6 +11,7 @@ import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/hive_text_field.dart';
+import '../../../../core/widgets/sort_menu.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/book_catalog_bloc.dart';
 
@@ -24,12 +25,22 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final _searchCtrl = TextEditingController();
   int _activeTab = 0; // 0 = Books, 1 = Readers
+  String _readerSort = 'All';
+
+  void _clearSearch() {
+    _searchCtrl.clear();
+    context.read<BookCatalogBloc>()
+      ..add(const DiscoverQueryChanged(''))
+      ..add(const DiscoverFiltersReset());
+  }
 
   @override
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
   }
+
+  Widget _emptyList(Widget child) => SingleChildScrollView(child: child);
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +57,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             return r.fullName.toLowerCase().contains(q) ||
                 r.username.toLowerCase().contains(q);
           }).toList();
+          switch (_readerSort) {
+            case 'Name':
+              readers.sort((a, b) => a.fullName.compareTo(b.fullName));
+            case 'Books read':
+              readers.sort((a, b) => b.booksRead.compareTo(a.booksRead));
+            case 'Rate':
+              readers.sort((a, b) => b.sellerRating.compareTo(a.sellerRating));
+          }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,10 +95,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           onChanged: (v) => context
                               .read<BookCatalogBloc>()
                               .add(DiscoverQueryChanged(v)),
-                          onFilterTap: () =>
-                              context.push(AppRoutes.discoverFilters),
+                          // The filters are about books.
+                          onFilterTap: _activeTab == 0
+                              ? () => context.push(AppRoutes.discoverFilters)
+                              : null,
                         ),
-                        if (state.activeFilterCount > 0)
+                        if (_activeTab == 0 && state.activeFilterCount > 0)
                           Positioned(
                             right: 2,
                             top: -4,
@@ -131,63 +152,28 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
-                        if (_activeTab == 0)
-                          PopupMenuButton<String>(
-                            initialValue: state.sortBy,
-                            onSelected: (val) => context
-                                .read<BookCatalogBloc>()
-                                .add(DiscoverSortChanged(val)),
-                            itemBuilder: (_) => [
-                              PopupMenuItem(
-                                  value: 'All', child: Text(l10n.sortAll)),
-                              PopupMenuItem(
-                                  value: 'Date', child: Text(l10n.sortDate)),
-                              PopupMenuItem(
-                                  value: 'Name', child: Text(l10n.sortName)),
-                              PopupMenuItem(
-                                  value: 'Rate', child: Text(l10n.sortRate)),
-                              PopupMenuItem(
-                                  value: 'Price', child: Text(l10n.sortPrice)),
-                            ],
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: context.cardColor,
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(color: context.borderColor),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    state.sortBy == 'All'
-                                        ? l10n.sortBy
-                                        : l10n
-                                            .sortPrefix(switch (state.sortBy) {
-                                            'Date' => l10n.sortDate,
-                                            'Name' => l10n.sortName,
-                                            'Rate' => l10n.sortRate,
-                                            'Price' => l10n.sortPrice,
-                                            _ => l10n.sortAll,
-                                          }),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(color: context.textPrimary),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    size: 16,
-                                    color: context.textPrimary,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                        SortMenu(
+                          value: _activeTab == 0 ? state.sortBy : _readerSort,
+                          options: _activeTab == 0
+                              ? {
+                                  'All': l10n.sortAll,
+                                  'Date': l10n.sortDate,
+                                  'Name': l10n.sortName,
+                                  'Rate': l10n.sortRate,
+                                  'Price': l10n.sortPrice,
+                                }
+                              : {
+                                  'All': l10n.sortAll,
+                                  'Name': l10n.sortName,
+                                  'Books read': l10n.booksRead,
+                                  'Rate': l10n.sortRate,
+                                },
+                          onSelected: (value) => _activeTab == 0
+                              ? context
+                                  .read<BookCatalogBloc>()
+                                  .add(DiscoverSortChanged(value))
+                              : setState(() => _readerSort = value),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -197,8 +183,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               Expanded(
                 child: _activeTab == 0
                     ? (books.isEmpty
-                        ? HiveEmptyState.variant(
-                            HiveEmptyVariant.noBooksSearch,
+                        ? _emptyList(
+                            HiveEmptyState(
+                              title: l10n.noBooksYetTitle,
+                              subtitle: l10n.noBooksYetSubtitle,
+                              primaryLabel: l10n.clearSearch,
+                              onPrimaryTap: _clearSearch,
+                            ),
                           )
                         : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -216,10 +207,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             },
                           ))
                     : (readers.isEmpty
-                        ? const HiveEmptyState(
-                            title: 'No readers just yet',
-                            subtitle:
-                                'Try another name or username. Your next reading friend could be one search away.',
+                        ? _emptyList(
+                            HiveEmptyState(
+                              title: l10n.noReadersTitle,
+                              subtitle: l10n.noReadersSubtitle,
+                              primaryLabel: l10n.clearSearch,
+                              onPrimaryTap: _clearSearch,
+                            ),
                           )
                         : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -229,6 +223,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             itemBuilder: (context, index) {
                               final reader = readers[index];
                               return HiveCard(
+                                key: ValueKey(reader.id),
                                 onTap: () => context.push(
                                   AppRoutes.userInfoPath(reader.id),
                                 ),
@@ -236,6 +231,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                   children: [
                                     HexAvatar(
                                       initials: reader.initials,
+                                      imageUrl: reader.avatarUrl,
                                       size: 44,
                                     ),
                                     const SizedBox(width: 12),
@@ -252,7 +248,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            reader.bio,
+                                            reader.bio.isNotEmpty
+                                                ? reader.bio
+                                                : '@${reader.username}',
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: Theme.of(context)

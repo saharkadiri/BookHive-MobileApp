@@ -43,8 +43,8 @@ class HiveButton extends StatelessWidget {
         fg = AppColors.espresso;
         break;
       case HiveButtonVariant.secondary:
-        bg = context.isDark ? AppColors.darkSurfaceAlt : AppColors.espresso;
-        fg = Colors.white;
+        bg = context.isDark ? const Color(0xFFFCEFDC) : AppColors.espresso;
+        fg = context.isDark ? AppColors.espresso : Colors.white;
         break;
       case HiveButtonVariant.outlined:
         bg = context.cardColor;

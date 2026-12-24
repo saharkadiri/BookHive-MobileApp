@@ -9,7 +9,7 @@ class SearchableListState<T> extends Equatable {
   final String query;
   final String activeFilter;
   final String sortBy;
-   final String? errorMessage;
+  final String? errorMessage;
   const SearchableListState({
     this.status = AsyncStatus.initial,
     this.allItems = const [],
@@ -122,8 +122,7 @@ class SearchableListCubit<T> extends Cubit<SearchableListState<T>> {
 
     final result = source.where((item) {
       final queryOk = q.isEmpty || matchesQuery(item, q);
-      final filterOk =
-          matchesFilter == null || matchesFilter!(item, f);
+      final filterOk = matchesFilter == null || matchesFilter!(item, f);
       return queryOk && filterOk;
     }).toList();
 

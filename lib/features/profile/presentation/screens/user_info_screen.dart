@@ -1,118 +1,140 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/localization/genre_localization.dart';
+import '../../../../core/localization/relative_time_localization.dart';
+import '../../../../core/models/book_model.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
-import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/services/service_locator.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/network_errors.dart';
+import '../../../../core/widgets/book_cards.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/snack_bar.dart';
+import '../../../../core/widgets/hive_dialogs.dart';
+import '../../../../core/widgets/hive_empty_state.dart';
+import '../../../../core/widgets/spoiler_text.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
+import '../../../community/logic/community_bloc.dart';
+import '../../../community/presentation/widgets/post_list_item.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
+import '../../data/profile_repository.dart';
+import '../widgets/seller_review_card.dart';
+import '../widgets/seller_review_sheet.dart';
 
-class UserInfoScreen extends StatelessWidget {
+/// The public profile of a reader.
+class UserInfoScreen extends StatefulWidget {
   final String userId;
   const UserInfoScreen({super.key, required this.userId});
 
-  void _showContactSheet(
-    BuildContext context,
-    UserModel reader,
-    String phone,
-  ) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Contact ${reader.fullName}',
-                  style: Theme.of(ctx).textTheme.titleLarge),
-              const SizedBox(height: 6),
-              Text(
-                'Contact happens directly outside BookHive. Copy the phone number to coordinate pickup or delivery.',
-                style: Theme.of(ctx).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 14),
-              HiveCard(
-                color: ctx.surfaceAltColor,
-                child: Row(
-                  children: [
-                    const Icon(Icons.phone_outlined,
-                        color: AppColors.honeyDark),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        phone,
-                        style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              HiveButton(
-                label: 'Copy phone number',
-                leadingIcon: Icons.copy_rounded,
-                borderRadius: 12,
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: phone));
-                  if (!context.mounted || !ctx.mounted) return;
-                  Navigator.of(ctx).pop();
-                  MySnackBar.showSuccess(context, 'Copied $phone');
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  @override
+  State<UserInfoScreen> createState() => _UserInfoScreenState();
+}
+
+class _UserInfoScreenState extends State<UserInfoScreen> {
+  ReaderDetails? _details;
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
+
+  Future<void> _load() async {
+    try {
+      final details = await ServiceLocator.profiles.fetchReader(widget.userId);
+      if (!mounted) return;
+      setState(() {
+        _details = details;
+        _isLoading = false;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _error = errorMessage(error);
+      });
+    }
+  }
+
+  Future<void> _review(UserModel reader) async {
+    final userId = context.read<AuthBloc>().state.user?.id;
+    final own = reader.recentFeedback
+        .where((review) => review.reviewerId == userId)
+        .firstOrNull;
+    final saved = await showSellerReviewSheet(
+      context,
+      sellerId: reader.id,
+      name: reader.firstName,
+      rating: own?.rating ?? 0,
+      comment: own?.comment ?? '',
+    );
+    if (saved && mounted) await _load();
+  }
+
+  String _replyTime(AppLocalizations l10n, int? minutes) => switch (minutes) {
+        null => '–',
+        < 60 => l10n.underOneHour,
+        < 1440 => l10n.hoursShort((minutes / 60).round()),
+        _ => l10n.daysShort((minutes / 1440).round()),
+      };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final currentUserId =
-        context.select((AuthBloc b) => b.state.user?.id ?? '');
-    final reader = context.select(
-      (BookCatalogBloc b) => b.state.findReaderById(userId),
-    );
-    final listings = context.select(
-      (StoreBloc b) => b.state.listingsForUser(userId),
-    );
-    final activeListings = listings
-        .where((listing) => listing.status == ListingStatus.available)
-        .toList();
-    final contactListings = activeListings
-        .where(
-          (listing) =>
-              listing.isForSale && listing.sellerPhone.trim().isNotEmpty,
-        )
-        .toList();
-    final contactListing =
-        contactListings.isEmpty ? null : contactListings.first;
+    final text = Theme.of(context).textTheme;
+    final catalog = context.watch<BookCatalogBloc>().state;
+    final reader = _details?.reader ?? catalog.findReaderById(widget.userId);
+    final isMe =
+        context.select((AuthBloc bloc) => bloc.state.user?.id) == widget.userId;
 
     if (reader == null) {
-      return const Scaffold(
-        appBar: HiveAppBar(showBack: true),
-        body: Center(child: Text('Reader not found.')),
+      return Scaffold(
+        appBar: const HiveAppBar(showBack: true),
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : HiveEmptyState(
+                title: l10n.readerNotFound,
+                subtitle: _error ?? '',
+                primaryLabel: l10n.retry,
+                onPrimaryTap: _load,
+              ),
       );
     }
+
+    final listings = context
+        .watch<StoreBloc>()
+        .state
+        .listingsForUser(widget.userId)
+        .where((listing) => listing.status == ListingStatus.available)
+        .toList();
+    final contact = listings
+        .where((l) => l.isForSale && l.sellerPhone.trim().isNotEmpty)
+        .firstOrNull;
+    final posts =
+        context.watch<CommunityBloc>().state.postsByUser(widget.userId);
+    final finished = [
+      for (final id in _details?.finishedBookIds ?? const <String>[])
+        if (catalog.findById(id) case final book?) book,
+    ];
+    final reviews = <(BookModel, BookReview)>[
+      for (final book in catalog.books)
+        for (final review in book.reviews)
+          if (review.authorId == widget.userId &&
+              review.comment.trim().isNotEmpty)
+            (book, review),
+    ];
 
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
@@ -122,217 +144,255 @@ class UserInfoScreen extends StatelessWidget {
           HiveCard(
             padding: const EdgeInsets.all(16),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    HexAvatar(initials: reader.initials, size: 58),
+                    HexAvatar(
+                      initials: reader.initials,
+                      imageUrl: reader.avatarUrl,
+                      size: 64,
+                    ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            reader.fullName,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                          Text(reader.fullName, style: text.titleLarge),
+                          Text('@${reader.username}', style: text.bodySmall),
                           const SizedBox(height: 2),
                           Text(
                             [
                               if (reader.city.isNotEmpty) reader.city,
                               if (reader.memberSinceYear > 0)
-                                'Member since ${reader.memberSinceYear}',
-                            ].isEmpty
-                                ? 'BookHive reader'
-                                : [
-                                    if (reader.city.isNotEmpty) reader.city,
-                                    if (reader.memberSinceYear > 0)
-                                      'Member since ${reader.memberSinceYear}',
-                                  ].join(' · '),
-                            style: Theme.of(context).textTheme.bodySmall,
+                                l10n.memberSince('${reader.memberSinceYear}'),
+                            ].join(' · '),
+                            style: text.bodySmall,
                           ),
-                          const SizedBox(height: 6),
-                          StarRatingDisplay(
-                            rating: reader.sellerRating,
-                            iconSize: 15,
-                            suffixText:
-                                '${reader.sellerRating.toStringAsFixed(1)} (${reader.sellerReviewCount} reviews)',
-                          ),
+                          const SizedBox(height: 4),
+                          reader.sellerReviewCount == 0
+                              ? Text(l10n.noSellerReviews,
+                                  style: text.bodySmall)
+                              : StarRatingDisplay(
+                                  rating: reader.sellerRating,
+                                  suffixText:
+                                      '${reader.sellerRating.toStringAsFixed(1)} (${reader.sellerReviewCount})',
+                                ),
                         ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _MetricCell(
-                      value: '${reader.booksSold}',
-                      label: 'Books sold',
-                    ),
-                    Container(
-                      height: 30,
-                      width: 1,
-                      color: context.borderColor,
-                    ),
-                    _MetricCell(
-                      value: reader.responseRate.isEmpty
-                          ? '—'
-                          : reader.responseRate,
-                      label: 'Response rate',
-                    ),
-                    Container(
-                      height: 30,
-                      width: 1,
-                      color: context.borderColor,
-                    ),
-                    _MetricCell(
-                      value: reader.avgReplyTime.isEmpty
-                          ? '—'
-                          : reader.avgReplyTime,
-                      label: 'Avg. reply',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (contactListing != null && userId != currentUserId)
-                  HiveButton(
-                    label: l10n.contactSeller,
-                    borderRadius: 12,
-                    height: 46,
-                    onPressed: () => _showContactSheet(
-                      context,
-                      reader,
-                      contactListing.sellerPhone,
+                if (reader.bio.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    '“${reader.bio}”',
+                    style: text.bodyMedium?.copyWith(
+                      fontFamily: AppFonts.serif,
+                      fontStyle: FontStyle.italic,
                     ),
                   ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 18),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Reader ratings',
-                  style: Theme.of(context).textTheme.titleMedium),
-              Text('${reader.sellerReviewCount} reviews',
-                  style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-          const SizedBox(height: 8),
-          HiveCard(
-            child: Row(
-              children: [
-                Column(
+                ],
+                if (reader.favoriteGenres.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    reader.favoriteGenres
+                        .map((genre) => localizedGenre(l10n, genre))
+                        .join(' · '),
+                    style: text.titleSmall?.copyWith(color: context.accentText),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      reader.sellerRating.toStringAsFixed(1),
-                      style: Theme.of(context).textTheme.headlineLarge,
+                    _metric('${reader.booksRead}', l10n.booksRead),
+                    _metric('${reader.booksSold}', l10n.booksSold),
+                    _metric(
+                      reader.responseRate == null
+                          ? '–'
+                          : '${reader.responseRate}%',
+                      l10n.responseRate,
                     ),
-                    StarRatingDisplay(
-                        rating: reader.sellerRating, iconSize: 13),
+                    _metric(
+                      _replyTime(l10n, reader.replyMinutes),
+                      l10n.averageReply,
+                    ),
                   ],
                 ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: RatingBreakdownBars(breakdown: reader.ratingBreakdown),
-                ),
+                if (!isMe) ...[
+                  const SizedBox(height: 16),
+                  if (contact != null) ...[
+                    HiveButton(
+                      label: l10n.contactSeller,
+                      borderRadius: 12,
+                      height: 46,
+                      onPressed: () =>
+                          showSellerContactSheet(context, listing: contact),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(
+                        child: HiveButton(
+                          label: l10n.viewStoreShort,
+                          variant: HiveButtonVariant.outlined,
+                          borderRadius: 12,
+                          height: 44,
+                          onPressed: () => context.push(
+                            AppRoutes.storefrontPath(widget.userId),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: HiveButton(
+                          label: l10n.leaveReview,
+                          variant: HiveButtonVariant.outlined,
+                          borderRadius: 12,
+                          height: 44,
+                          onPressed: () => _review(reader),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-
-          if (activeListings.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            Text('Books from ${reader.firstName}',
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            ...activeListings.map(
-              (l) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: StoreListingCard(
-                  listing: l,
-                  actionLabel: l10n.viewBookDetails,
-                  onActionTap: () =>
-                      context.push(AppRoutes.listingDetailsPath(l.id)),
+          if (reader.sellerReviewCount > 0) ...[
+            _section(
+              l10n.readerRatings,
+              trailing: l10n.sellerReviewCount(reader.sellerReviewCount),
+            ),
+            HiveCard(
+              child: Row(
+                children: [
+                  Column(
+                    children: [
+                      Text(
+                        reader.sellerRating.toStringAsFixed(1),
+                        style: text.headlineLarge,
+                      ),
+                      StarRatingDisplay(
+                          rating: reader.sellerRating, iconSize: 13),
+                    ],
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child:
+                        RatingBreakdownBars(breakdown: reader.ratingBreakdown),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          _section(l10n.recentFeedback),
+          if (reader.recentFeedback.isEmpty)
+            HiveCard(
+              child: Text(l10n.noFeedbackComments, style: text.bodySmall),
+            ),
+          for (final review in reader.recentFeedback.take(5))
+            SellerReviewCard(review: review),
+          if (finished.isNotEmpty) ...[
+            _section(l10n.booksRead),
+            SizedBox(
+              height: 196,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: finished.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) => SizedBox(
+                  width: 104,
+                  child: BookCoverCard(
+                    book: finished[index],
+                    onTap: () => context.push(
+                      AppRoutes.bookDetailsPath(finished[index].id),
+                    ),
+                  ),
                 ),
               ),
             ),
           ],
-
-          const SizedBox(height: 14),
-          Text(l10n.recentFeedback,
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (reader.recentFeedback.isEmpty)
-            HiveCard(
-              child: Text(
-                l10n.noFeedbackComments,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            )
-          else
-            ...reader.recentFeedback.map(
-              (fb) => Padding(
+          if (reviews.isNotEmpty) ...[
+            _section(l10n.bookReviewsTitle),
+            for (final (book, review) in reviews.take(5))
+              Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: HiveCard(
+                  onTap: () => context.push(AppRoutes.bookDetailsPath(book.id)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          HexAvatar(initials: fb.reviewerInitials, size: 34),
-                          const SizedBox(width: 10),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(fb.reviewerName,
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall),
-                                Text(
-                                    '${fb.city} · ${localizedRelativeTime(l10n, fb.timeAgo)}',
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall),
-                              ],
-                            ),
+                            child: Text(book.title, style: text.titleSmall),
                           ),
                           StarRatingDisplay(
-                              rating: fb.rating.toDouble(), iconSize: 13),
+                            rating: review.rating.toDouble(),
+                            iconSize: 13,
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(fb.comment,
-                          style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: 6),
+                      SpoilerText(text: review.comment),
+                      const SizedBox(height: 6),
+                      Text(
+                        localizedRelativeTime(l10n, review.timeAgo),
+                        style: text.bodySmall,
+                      ),
                     ],
                   ),
                 ),
               ),
-            ),
+          ],
+          if (listings.isNotEmpty) ...[
+            _section(l10n.booksFrom(reader.firstName)),
+            for (final listing in listings)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: StoreListingCard(
+                  listing: listing,
+                  isOwnListing: isMe,
+                  actionLabel: l10n.viewBookDetails,
+                  onActionTap: () =>
+                      context.push(AppRoutes.listingDetailsPath(listing.id)),
+                ),
+              ),
+          ],
+          if (posts.isNotEmpty) ...[
+            _section(l10n.postsLabel),
+            for (final post in posts.take(3))
+              PostListItem(key: ValueKey(post.id), post: post),
+          ],
         ],
       ),
     );
   }
-}
 
-class _MetricCell extends StatelessWidget {
-  final String value;
-  final String label;
-  const _MetricCell({required this.value, required this.label});
+  Widget _section(String title, {String? trailing}) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: text.titleMedium)),
+          if (trailing != null) Text(trailing, style: text.bodySmall),
+        ],
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _metric(String value, String label) {
+    final text = Theme.of(context).textTheme;
     return Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-          ),
+          Text(value, style: text.titleMedium),
           const SizedBox(height: 2),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Text(label, textAlign: TextAlign.center, style: text.bodySmall),
         ],
       ),
     );

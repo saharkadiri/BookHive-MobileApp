@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../../core/bloc/async_status.dart';
+import '../../../../core/localization/date_localization.dart';
 import '../../../../core/models/notification_model.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
-import '../../../../core/widgets/hive_button.dart';
-import '../../../../core/widgets/hive_card.dart';
+import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/snack_bar.dart';
-import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../logic/notification_target.dart';
 import '../../logic/notifications_bloc.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -26,432 +28,240 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context
-            .read<NotificationsBloc>()
-            .add(const NotificationsLoadRequested());
-      }
-    });
+    context.read<NotificationsBloc>().add(const NotificationsLoadRequested());
   }
 
-  void _handleNotificationTap(BuildContext context, NotificationModel item) {
-    context.read<NotificationsBloc>().add(NotificationMarkedRead(item.id));
-
-    switch (item.type) {
-      case NotificationType.exchangeAccepted:
-        if (item.contactPhone != null) {
-          Clipboard.setData(ClipboardData(text: item.contactPhone!));
-          MySnackBar.showSuccess(
-            context,
-            'Copied ${item.actorName} phone: ${item.contactPhone}',
-          );
-        }
-        break;
-      case NotificationType.exchangeProposal:
-        _showProposalPreviewSheet(context, item);
-        break;
-      case NotificationType.listingSaved:
-        if (item.targetListingId != null) {
-          context.push(AppRoutes.listingDetailsPath(item.targetListingId!));
-        } else {
-          context.push(AppRoutes.myStore);
-        }
-        break;
-      case NotificationType.reviewLiked:
-        if (item.targetBookId != null) {
-          context.push(AppRoutes.bookDetailsPath(item.targetBookId!));
-        }
-        break;
-      case NotificationType.postLiked:
-        context.push(AppRoutes.yourPosts);
-        break;
+  void _open(NotificationModel item) {
+    if (!item.isRead) {
+      context.read<NotificationsBloc>().add(NotificationMarkedRead(item.id));
     }
+    final target = notificationTarget(item);
+    if (target != null) context.push(target);
   }
 
-  void _showProposalPreviewSheet(
-    BuildContext context,
-    NotificationModel item,
-  ) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final state = context.watch<NotificationsBloc>().state;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    final groups = <String, List<NotificationModel>>{};
+    for (final item in state.items) {
+      final label = !item.createdAt.isBefore(today)
+          ? l10n.todayLabel
+          : !item.createdAt.isBefore(yesterday)
+              ? l10n.yesterdayLabel
+              : l10n.earlierLabel;
+      groups.putIfAbsent(label, () => []).add(item);
+    }
+
+    return Scaffold(
+      appBar: const HiveAppBar(showBack: true, isNotificationsPage: true),
+      body: BlocListener<NotificationsBloc, NotificationsState>(
+        listenWhen: (previous, current) =>
+            current.status.isFailure && !previous.status.isFailure,
+        listener: (context, state) =>
+            MySnackBar.showError(context, state.errorMessage ?? ''),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            final bloc = context.read<NotificationsBloc>()
+              ..add(const NotificationsLoadRequested(withReminders: true));
+            await bloc.stream.firstWhere((state) => !state.status.isLoading);
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
             children: [
+              Text(l10n.notificationsTitle, style: text.headlineMedium),
+              const SizedBox(height: 4),
               Row(
                 children: [
-                  HexAvatar(initials: item.actorInitials, size: 42),
-                  const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Exchange proposal',
-                            style: Theme.of(ctx).textTheme.titleLarge),
-                        Text(
-                          'From ${item.actorName}',
-                          style: Theme.of(ctx).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
+                    child: Text(l10n.whatsBuzzing, style: text.bodySmall),
                   ),
+                  if (state.unreadCount > 0)
+                    TextButton(
+                      onPressed: () => context
+                          .read<NotificationsBloc>()
+                          .add(const NotificationsAllMarkedRead()),
+                      child: Text(l10n.markAllRead),
+                    ),
                 ],
               ),
-              const SizedBox(height: 14),
-              HiveCard(
-                color: ctx.surfaceAltColor,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Book-for-book · No payment needed',
-                      style: Theme.of(ctx).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${item.primaryBold ?? 'Offered book'}  ⇄  ${item.secondaryBold ?? 'Your book'}',
-                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    if (item.proposalNote != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        '"${item.proposalNote!}"',
-                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                              fontStyle: FontStyle.italic,
-                            ),
+              const SizedBox(height: 12),
+              if (state.items.isEmpty)
+                state.status.isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : HiveEmptyState(
+                        isHappy: true,
+                        title: l10n.noNotifications,
+                        subtitle: l10n.noNotificationsHelp,
                       ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: HiveButton(
-                      label: 'Decline',
-                      variant: HiveButtonVariant.outlined,
-                      height: 46,
-                      borderRadius: 12,
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        MySnackBar.showInfo(
-                          context,
-                          'This feature is left for Sprint 2.',
-                        );
-                      },
-                    ),
+              for (final MapEntry(key: label, value: items)
+                  in groups.entries) ...[
+                Text(label, style: text.labelSmall),
+                const SizedBox(height: 10),
+                for (final item in items)
+                  _NotificationTile(
+                    key: ValueKey(item.id),
+                    item: item,
+                    onTap: () => _open(item),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: HiveButton(
-                      label: 'Accept swap',
-                      height: 46,
-                      borderRadius: 12,
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        MySnackBar.showInfo(
-                          context,
-                          'This feature is left for Sprint 2.',
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
+                const SizedBox(height: 14),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+String _localDate(AppLocalizations l10n, String isoDate) {
+  final date = DateTime.tryParse(isoDate);
+  return date == null
+      ? isoDate
+      : DateFormat.yMMMd(l10n.localeName).format(date);
+}
 
-    return Scaffold(
-      appBar: const HiveAppBar(
-        showBack: true,
-        isNotificationsPage: true,
-      ),
-      body: BlocConsumer<NotificationsBloc, NotificationsState>(
-        listenWhen: (prev, curr) =>
-            curr.lastResult != null && prev.lastResult != curr.lastResult,
-        listener: (context, state) {
-          if (state.lastResult != null) {
-            MySnackBar.showFromResult(context, state.lastResult!);
-          }
-        },
-        builder: (context, state) {
-          final today = state.byGroup('TODAY');
-          final yesterday = state.byGroup('YESTERDAY');
-          final earlier = state.items
-              .where((item) =>
-                  item.groupLabel != 'TODAY' && item.groupLabel != 'YESTERDAY')
-              .toList();
-
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.notificationsTitle,
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.whatsBuzzing,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              if (state.unreadCount > 0)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    onPressed: () => context
-                        .read<NotificationsBloc>()
-                        .add(const NotificationsAllMarkedRead()),
-                    child: Text(
-                      l10n.markAllRead,
-                      style: const TextStyle(
-                        color: AppColors.honeyDark,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              if (state.items.isEmpty)
-                HiveCard(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.notifications_none_rounded,
-                        color: context.textSecondary,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.noNotifications,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else ...[
-                if (today.isNotEmpty) ...[
-                  Text(
-                    l10n.todayLabel,
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                  const SizedBox(height: 10),
-                  ...today.map(
-                    (n) => _NotificationTile(
-                      item: n,
-                      onTap: () => _handleNotificationTap(context, n),
-                      onRemoveTap: () => context
-                          .read<NotificationsBloc>()
-                          .add(NotificationRemoved(n.id)),
-                      removeLabel: l10n.removeNotification,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                ],
-                if (yesterday.isNotEmpty) ...[
-                  Text(
-                    l10n.yesterdayLabel,
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                  const SizedBox(height: 10),
-                  ...yesterday.map(
-                    (n) => _NotificationTile(
-                      item: n,
-                      onTap: () => _handleNotificationTap(context, n),
-                      onRemoveTap: () => context
-                          .read<NotificationsBloc>()
-                          .add(NotificationRemoved(n.id)),
-                      removeLabel: l10n.removeNotification,
-                    ),
-                  ),
-                ],
-                if (earlier.isNotEmpty) ...[
-                  Text(
-                    l10n.earlierLabel,
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                  const SizedBox(height: 10),
-                  ...earlier.map(
-                    (n) => _NotificationTile(
-                      item: n,
-                      onTap: () => _handleNotificationTap(context, n),
-                      onRemoveTap: () => context
-                          .read<NotificationsBloc>()
-                          .add(NotificationRemoved(n.id)),
-                      removeLabel: l10n.removeNotification,
-                    ),
-                  ),
-                ],
-              ],
-            ],
-          );
-        },
-      ),
-    );
-  }
+/// The sentence of an alert, in the reader's language. Bold parts are between
+/// asterisks in the translations.
+String notificationSentence(AppLocalizations l10n, NotificationModel item) {
+  final name = item.actorName;
+  final first = item.primaryBold ?? '';
+  final second = item.secondaryBold ?? '';
+  return switch (item.type) {
+    NotificationType.exchangeAccepted =>
+      l10n.alertExchangeAccepted(name, first, second),
+    NotificationType.exchangeProposal =>
+      l10n.alertExchangeProposal(name, first, second),
+    NotificationType.exchangeDeclined =>
+      l10n.alertExchangeDeclined(name, first, second),
+    NotificationType.listingSaved =>
+      l10n.alertListingSaved(int.tryParse(second) ?? 1, first),
+    NotificationType.reviewLiked => l10n.alertReviewLiked(name, first),
+    NotificationType.postLiked => l10n.alertPostLiked(name),
+    NotificationType.postCommented => l10n.alertPostCommented(name),
+    NotificationType.bookCommented => l10n.alertBookCommented(name, first),
+    NotificationType.wishlistForSale => l10n.alertWishlist(name, first),
+    NotificationType.readingReminder => second.isEmpty
+        ? l10n.alertReminder(first)
+        : l10n.alertDeadline(first, _localDate(l10n, second)),
+    NotificationType.sellerReviewed => l10n.alertSellerReviewed(name),
+    NotificationType.packageActivated => l10n.alertPackageActive,
+  };
 }
 
 class _NotificationTile extends StatelessWidget {
   final NotificationModel item;
   final VoidCallback onTap;
-  final VoidCallback onRemoveTap;
-  final String removeLabel;
-
-  const _NotificationTile({
-    required this.item,
-    required this.onTap,
-    required this.onRemoveTap,
-    required this.removeLabel,
-  });
+  const _NotificationTile({super.key, required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = Theme.of(context).textTheme.bodyMedium;
-    final boldStyle = baseStyle?.copyWith(fontWeight: FontWeight.w800);
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final phone = item.contactPhone ?? '';
+    // A title may itself hold an asterisk, so split on the translated markers.
+    final parts = notificationSentence(l10n, item).split('*');
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: InkWell(
-        onTap: onTap,
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: item.isRead ? Colors.transparent : context.surfaceAltColor,
         borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: item.isRead
-                ? Colors.transparent
-                : context.surfaceAltColor.withAlpha(140),
-            borderRadius: BorderRadius.circular(14),
-            border: item.isRead
-                ? null
-                : Border.all(color: AppColors.honey.withAlpha(110)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  HexAvatar(initials: item.actorInitials, size: 42),
-                  if (!item.isRead)
-                    Positioned(
-                      right: -2,
-                      top: -2,
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: AppColors.honey,
-                          shape: BoxShape.circle,
-                          border:
-                              Border.all(color: context.bgColor, width: 1.5),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HexAvatar(
+                  initials: item.actorName.isEmpty
+                      ? 'HB'
+                      : initialsOf(item.actorName),
+                  size: 42,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          style: text.bodyMedium,
+                          children: [
+                            for (final (index, part) in parts.indexed)
+                              TextSpan(
+                                text: part,
+                                style: index.isOdd
+                                    ? const TextStyle(
+                                        fontWeight: FontWeight.w700)
+                                    : null,
+                              ),
+                          ],
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    RichText(
-                      text: TextSpan(
-                        style: baseStyle,
-                        children: [
-                          TextSpan(
-                            text: item.type == NotificationType.postLiked
-                                ? '${item.actorName} '
-                                : item.actorName,
-                            style: item.actorName.startsWith('Your')
-                                ? baseStyle
-                                : boldStyle,
-                          ),
-                          TextSpan(
-                            text: item.type == NotificationType.postLiked
-                                ? AppLocalizations.of(context).likedYourPost
-                                : item.bodyPrefix,
-                          ),
-                          if (item.primaryBold != null)
-                            TextSpan(text: item.primaryBold, style: boldStyle),
-                          if (item.middleText != null)
-                            TextSpan(text: item.middleText),
-                          if (item.secondaryBold != null)
-                            TextSpan(
-                                text: item.secondaryBold, style: boldStyle),
-                          if (item.bodySuffix != null)
-                            TextSpan(text: item.bodySuffix),
-                        ],
-                      ),
-                    ),
-                    if (item.categoryTag != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        item.categoryTag!,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    ],
-                    if (item.actionLabel != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        item.actionLabel!,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: item.type == NotificationType.exchangeProposal
-                              ? AppColors.honeyDark
-                              : context.textPrimary,
+                      if (phone.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(l10n.contactEyebrow, style: text.labelSmall),
+                        TextButton.icon(
+                          onPressed: () async {
+                            await Clipboard.setData(ClipboardData(text: phone));
+                            if (context.mounted) {
+                              MySnackBar.showSuccess(
+                                  context, l10n.phoneCopied(phone));
+                            }
+                          },
+                          icon: const Icon(Icons.copy_rounded, size: 16),
+                          label: Text(l10n.contactThemAt(phone)),
                         ),
-                      ),
-                    ],
-                    if (item.timeAgo != null) ...[
+                      ],
+                      if (item.type == NotificationType.exchangeProposal) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.viewProposal,
+                          style: text.titleSmall
+                              ?.copyWith(color: context.accentText),
+                        ),
+                      ],
                       const SizedBox(height: 4),
                       Text(
-                        localizedRelativeTime(
-                          AppLocalizations.of(context),
-                          item.timeAgo!,
-                        ),
-                        style: Theme.of(context).textTheme.bodySmall,
+                        relativeDate(context, item.createdAt),
+                        style: text.bodySmall,
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              if (item.isRead)
-                IconButton(
-                  tooltip: removeLabel,
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onRemoveTap,
-                  icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                ),
-            ],
+                if (!item.isRead)
+                  Semantics(
+                    label: l10n.unreadLabel,
+                    child: Container(
+                      width: 9,
+                      height: 9,
+                      margin: const EdgeInsets.all(12),
+                      decoration: const BoxDecoration(
+                        color: AppColors.honey,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  )
+                else
+                  IconButton(
+                    tooltip: l10n.removeNotification,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.close_rounded,
+                        size: 18, color: context.textSecondary),
+                    onPressed: () => context
+                        .read<NotificationsBloc>()
+                        .add(NotificationRemoved(item.id)),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

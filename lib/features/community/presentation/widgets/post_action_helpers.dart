@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/bloc/async_status.dart';
 import '../../../../core/models/post_model.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/utils/bloc_result.dart';
+import '../../../../core/utils/spoiler_markup.dart';
 import '../../../../core/widgets/confirmation_dialog.dart';
+import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/post_card.dart';
 import '../../logic/community_bloc.dart';
@@ -18,7 +21,7 @@ Future<void> handlePostMenuAction(
   final l10n = AppLocalizations.of(context);
   switch (action) {
     case PostMenuAction.copyLink:
-      final link = 'https://bookhive.app/post/${post.id}';
+      final link = AppRoutes.postLink(post.id);
       await Clipboard.setData(ClipboardData(text: link));
       if (context.mounted) {
         MySnackBar.showSuccess(context, l10n.postLinkCopied);
@@ -53,8 +56,8 @@ Future<void> handlePostMenuAction(
 
 Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
   final l10n = AppLocalizations.of(context);
-  final preview =
-      post.text.length > 90 ? '${post.text.substring(0, 90)}...' : post.text;
+  final text = withoutSpoilers(post.text);
+  final preview = text.length > 90 ? '${text.substring(0, 90)}...' : text;
   final confirmed = await MyConfirmationDialog.show(
     context,
     title: l10n.deletePostQuestion,
@@ -64,23 +67,16 @@ Future<void> _showDeletePostSheet(BuildContext context, PostModel post) async {
   );
 
   if (confirmed && context.mounted) {
-    final communityBloc = context.read<CommunityBloc>();
-    final previousResult = communityBloc.state.lastResult;
-    communityBloc.add(CommunityPostDeleted(post.id));
-    final resultState = await communityBloc.stream.firstWhere(
-      (state) =>
-          !state.status.isLoading &&
-          state.lastResult != null &&
-          !identical(state.lastResult, previousResult),
+    final result = await addAndWait(
+      context.read<CommunityBloc>(),
+      CommunityPostDeleted(post),
+      resultOf: (state) => state.lastResult,
     );
     if (!context.mounted) return;
-    if (resultState.lastResult?.success == true) {
+    if (result.success) {
       MySnackBar.showSuccess(context, l10n.postDeletedSuccess);
     } else {
-      MySnackBar.showError(
-        context,
-        l10n.couldNotDeletePost,
-      );
+      MySnackBar.showError(context, l10n.couldNotDeletePost);
     }
   }
 }
@@ -94,43 +90,41 @@ Future<void> _showReportPostSheet(BuildContext context, PostModel post) async {
     l10n.reportFakeListing,
   ];
 
-  await showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.reportPost, style: Theme.of(ctx).textTheme.titleLarge),
-            const SizedBox(height: 4),
-            Text(
-              l10n.reportPostQuestion,
-              style: Theme.of(ctx).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            ...reasons.map(
-              (reason) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(reason),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () {
-                  context.read<CommunityBloc>().add(
-                        CommunityPostReported(postId: post.id, reason: reason),
-                      );
-                  Navigator.of(ctx).pop();
-                  MySnackBar.showInfo(
-                    context,
-                    l10n.postHiddenReportNotice,
-                  );
-                },
-              ),
-            ),
-          ],
+  await showHiveSheet<void>(
+    context,
+    builder: (ctx) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.reportPost, style: Theme.of(ctx).textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text(
+          l10n.reportPostQuestion,
+          style: Theme.of(ctx).textTheme.bodySmall,
         ),
-      ),
+        const SizedBox(height: 12),
+        ...reasons.map(
+          (reason) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(reason),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () async {
+              Navigator.of(ctx).pop();
+              final result = await addAndWait(
+                context.read<CommunityBloc>(),
+                CommunityPostReported(postId: post.id, reason: reason),
+                resultOf: (state) => state.lastResult,
+              );
+              if (!context.mounted) return;
+              if (result.success) {
+                MySnackBar.showInfo(context, l10n.reportSent);
+              } else {
+                MySnackBar.showError(context, result.message);
+              }
+            },
+          ),
+        ),
+      ],
     ),
   );
 }

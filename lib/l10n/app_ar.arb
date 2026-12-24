@@ -19,8 +19,6 @@
   "goodMorning": "صباح الخير، {name}",
   "homeGreeting": "أهلاً بعودتك إلى الخلية.",
   "continueReading": "واصل القراءة",
-  "startNextChapter": "ابدأ فصلك القادم",
-  "startNextChapterSub": "اختر كتاباً من الخلية لتتبع التقدم والملاحظات.",
   "freshFromHive": "جديد الخلية",
   "discoverTitle": "استكشاف",
   "discoverSubtitle": "ابحث عن الكتب والقراء",
@@ -37,7 +35,6 @@
   "allListings": "كل الإعلانات",
   "forSale": "للبيع",
   "forExchange": "للتبادل",
-  "filtersLabel": "تصفية",
   "fromTheHive": "من الخلية",
   "storeOwners": "أصحاب المتاجر",
   "communityTitle": "الخلية",
@@ -103,11 +100,8 @@
   "testNotificationTitle": "اختبار BookHive",
   "testNotificationBody": "الإشعارات تعمل على هذا الجهاز.",
   "notificationTestFailed": "تعذر عرض الإشعار. تحقق من أذونات الإشعارات.",
-  "booksFinished": "كتب منتهية",
   "currentlyReadingCount": "تُقرأ حالياً",
   "finishedBooks": "كتب منتهية",
-  "readingAndSaved": "قيد القراءة · {count} محفوظة",
-  "@readingAndSaved": {"placeholders": {"count": {"type": "String"}}},
   "activeListings": "إعلانات نشطة",
   "noSellerReviews": "لا توجد تقييمات للبائع بعد",
   "communityPostsEmpty": "ستظهر منشوراتك هنا عندما تشاركها مع الخلية.",
@@ -115,11 +109,9 @@
   "bioLabel": "نبذة تعريفية",
   "phoneNumberLabel": "رقم الهاتف",
   "profileUpdated": "تم تحديث الملف الشخصي.",
-  "profileUpdateFailed": "تعذر تحديث الملف الشخصي.",
   "profileImageUploaded": "تم رفع صورة الملف الشخصي.",
   "profileImageUploadFailed": "تعذر رفع صورة الملف الشخصي.",
   "chooseImageFormat": "اختر صورة بصيغة JPG أو PNG أو WebP.",
-  "likedYourPost": "أُعجب بمنشورك.",
   "earlierLabel": "سابقاً",
   "tagBookOptional": "أضف كتاباً (اختياري)",
   "noBookTagged": "لم يتم تحديد كتاب",
@@ -179,109 +171,665 @@
   "reportSpam": "رسائل مزعجة أو ترويج ذاتي",
   "reportHarassment": "مضايقة أو تعليق غير محترم",
   "reportFakeListing": "إعلان مزيف أو مضلل",
-  "postHiddenReportNotice": "تم إخفاء المنشور. لم تُحفظ البلاغات بعد.",
   "bookCompleted": "مكتمل",
   "bookInProgress": "قيد التقدم",
   "bookFinishedDate": "مكتمل · {date}",
-  "@bookFinishedDate": {"placeholders": {"date": {"type": "String"}}},
-  "statusChanged": "تم تغيير الحالة إلى «{status}»",
-  "@statusChanged": {"placeholders": {"status": {"type": "String"}}},
+  "@bookFinishedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "postDeletedSuccess": "تم حذف المنشور.",
-  "finishedRecently": "أُنهيت قراءته مؤخراً"
-  ,"myStoreTagline": "كتبك تمنح قراءها فصلاً جديداً."
-  ,"saleListingCount": "{count} إعلانات للبيع"
-  ,"@saleListingCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"addBook": "إضافة كتاب"
-  ,"exchangeBook": "تبادل كتاب"
-  ,"storeAllTab": "الكل"
-  ,"salesBooksTab": "كتب للبيع"
-  ,"booksForSale": "كتب للبيع"
-  ,"reviewsAboutMe": "آراء حول متجري"
-  ,"sellerReviewCount": "{count} تقييمات"
-  ,"@sellerReviewCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"noWrittenReviews": "لا توجد تقييمات مكتوبة بعد"
-  ,"inviteReaderReview": "بعد الشراء أو التبادل، ادعُ القارئ لمشاركة تجربته."
-  ,"storeAwningEyebrow": "كتب مستعملة بحالة جيدة"
-  ,"storeListingsCount": "{count} إعلانات"
-  ,"@storeListingsCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"storeReviewsCount": "{count} تقييمات"
-  ,"@storeReviewsCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"yourListing": "إعلانك"
-  ,"listingActive": "إعلان نشط"
-  ,"listingReserved": "مسحوب"
-  ,"listingSold": "مباع"
-  ,"conditionNew": "جديد"
-  ,"conditionLikeNew": "كالجديد"
-  ,"conditionGood": "جيد"
-  ,"conditionFair": "مقبول"
-  ,"listingSaleCondition": "للبيع · {condition}"
-  ,"@listingSaleCondition": {"placeholders": {"condition": {"type": "String"}}}
-  ,"listingExchangeCondition": "للتبادل · {condition}"
-  ,"@listingExchangeCondition": {"placeholders": {"condition": {"type": "String"}}}
-  ,"listingPriceCondition": "{type} · {price}"
-  ,"@listingPriceCondition": {"placeholders": {"type": {"type": "String"}, "price": {"type": "String"}}}
-  ,"listingStatusCondition": "{condition} · {status}"
-  ,"@listingStatusCondition": {"placeholders": {"condition": {"type": "String"}, "status": {"type": "String"}}}
-  ,"listingFromSeller": "من {seller}"
-  ,"@listingFromSeller": {"placeholders": {"seller": {"type": "String"}}}
-  ,"myStoreEmptyTitle": "رفوفك جاهزة"
-  ,"myStoreEmptySubtitle": "أدرج كتاباً للبيع أو انشر اقتراح تبادل للبدء."
-  ,"addSaleListing": "إضافة كتاب للبيع"
-  ,"addExchangeProposal": "إضافة اقتراح تبادل"
-  ,"browseStore": "تصفح المتجر"
-  ,"noSaleBooksTitle": "لا توجد كتب معروضة للبيع"
-  ,"noSaleBooksSubtitle": "أفسح مكاناً لقراءتك القادمة. انشر أول إعلان بيع عندما تكون مستعداً."
-  ,"shopName": "متجر {name}"
-  ,"@shopName": {"placeholders": {"name": {"type": "String"}}}
-  ,"featureComingLater": "ستتوفر هذه الميزة في تحديث قادم."
-  ,"listingVisibleToReaders": "إعلانك ظاهر للقراء."
-  ,"listingInformation": "معلومات الإعلان"
-  ,"sellingPriceDA": "سعر البيع (دج)"
-  ,"exchangeNote": "ملاحظة التبادل"
-  ,"requiredField": "حقل مطلوب"
-  ,"descriptionLabel": "الوصف"
-  ,"conditionLabel": "الحالة"
-  ,"saveListingChanges": "حفظ تعديلات الإعلان"
-  ,"removeListing": "إزالة الإعلان"
-  ,"removeListingQuestion": "إزالة الإعلان؟"
-  ,"removeListingWarning": "سيُزال إعلانك من متجر BookHive ولن يتمكن القراء من رؤيته."
-  ,"couldNotSaveListing": "تعذر حفظ تعديلات الإعلان."
-  ,"couldNotRemoveListing": "تعذر إزالة الإعلان."
-  ,"justNow": "الآن"
-  ,"minutesAgo": "قبل {count} د"
-  ,"@minutesAgo": {"placeholders": {"count": {"type": "int"}}}
-  ,"hoursAgo": "قبل {count} س"
-  ,"@hoursAgo": {"placeholders": {"count": {"type": "int"}}}
-  ,"daysAgo": "قبل {count} ي"
-  ,"@daysAgo": {"placeholders": {"count": {"type": "int"}}}
-  ,"updatedJustNow": "تم التحديث الآن"
-  ,"editedJustNow": "تم التعديل الآن"
-  ,"sortBy": "ترتيب حسب"
-  ,"sortPrefix": "الترتيب: {sort}"
-  ,"@sortPrefix": {"placeholders": {"sort": {"type": "String"}}}
-  ,"sortRecent": "الأحدث"
-  ,"sortTitle": "العنوان"
-  ,"sortRating": "التقييم"
-  ,"sortAll": "الكل"
-  ,"sortDate": "التاريخ"
-  ,"sortName": "الاسم"
-  ,"sortRate": "التقييم"
-  ,"sortPrice": "السعر"
-  ,"storeOwnerBooksForSale": "المتجر · كتب للبيع"
-  ,"contactSeller": "تواصل مع البائع"
-  ,"buyBook": "شراء الكتاب"
-  ,"removeNotification": "إزالة الإشعار"
-  ,"overviewTab": "نظرة عامة"
-  ,"readingTabCount": "قيد القراءة · {count}"
-  ,"@readingTabCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"finishedTabCount": "منتهية · {count}"
-  ,"@finishedTabCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"wantTabCount": "أريد قراءتها · {count}"
-  ,"@wantTabCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"arrangeExchange": "ترتيب تبادل الكتاب"
-  ,"contactOutsideApp": "يتم التواصل مباشرة خارج BookHive. تواصل لترتيب الاستلام أو التوصيل."
-  ,"copyPhoneNumber": "نسخ رقم الهاتف"
-  ,"phoneCopied": "تم نسخ {phone}"
-  ,"@phoneCopied": {"placeholders": {"phone": {"type": "String"}}}
-  ,"updatedToday": "تم التحديث اليوم"
+  "myStoreTagline": "كتبك تمنح قراءها فصلاً جديداً.",
+  "addBook": "إضافة كتاب",
+  "exchangeBook": "تبادل كتاب",
+  "storeAllTab": "الكل",
+  "salesBooksTab": "كتب للبيع",
+  "booksForSale": "كتب للبيع",
+  "reviewsAboutMe": "آراء حول متجري",
+  "sellerReviewCount": "{count} تقييمات",
+  "@sellerReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noWrittenReviews": "لا توجد تقييمات مكتوبة بعد",
+  "inviteReaderReview": "بعد الشراء أو التبادل، ادعُ القارئ لمشاركة تجربته.",
+  "storeAwningEyebrow": "كتب مستعملة بحالة جيدة",
+  "storeListingsCount": "{count} إعلانات",
+  "@storeListingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReviewsCount": "{count} تقييمات",
+  "@storeReviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingActive": "إعلان نشط",
+  "listingReserved": "محجوز",
+  "listingSold": "مباع",
+  "conditionNew": "جديد",
+  "conditionLikeNew": "كالجديد",
+  "conditionGood": "جيد",
+  "conditionFair": "مقبول",
+  "listingSaleCondition": "للبيع · {condition}",
+  "@listingSaleCondition": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "listingExchangeCondition": "للتبادل · {condition}",
+  "@listingExchangeCondition": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "listingPriceCondition": "{type} · {price}",
+  "@listingPriceCondition": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "listingStatusCondition": "{condition} · {status}",
+  "@listingStatusCondition": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "listingFromSeller": "من {seller}",
+  "@listingFromSeller": {
+    "placeholders": {
+      "seller": {
+        "type": "String"
+      }
+    }
+  },
+  "myStoreEmptyTitle": "رفوفك جاهزة",
+  "myStoreEmptySubtitle": "أدرج كتاباً للبيع أو انشر اقتراح تبادل للبدء.",
+  "addSaleListing": "إضافة كتاب للبيع",
+  "addExchangeProposal": "إضافة اقتراح تبادل",
+  "browseStore": "تصفح المتجر",
+  "noSaleBooksTitle": "لا توجد كتب معروضة للبيع",
+  "noSaleBooksSubtitle": "أفسح مكاناً لقراءتك القادمة. انشر أول إعلان بيع عندما تكون مستعداً.",
+  "shopName": "متجر {name}",
+  "@shopName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listingVisibleToReaders": "إعلانك ظاهر للقراء.",
+  "listingInformation": "معلومات الإعلان",
+  "sellingPriceDA": "سعر البيع (دج)",
+  "exchangeNote": "ملاحظة التبادل",
+  "requiredField": "حقل مطلوب",
+  "descriptionLabel": "الوصف",
+  "conditionLabel": "الحالة",
+  "saveListingChanges": "حفظ تعديلات الإعلان",
+  "removeListing": "إزالة الإعلان",
+  "removeListingQuestion": "إزالة الإعلان؟",
+  "removeListingWarning": "سيُزال إعلانك من متجر BookHive ولن يتمكن القراء من رؤيته.",
+  "justNow": "الآن",
+  "minutesAgo": "قبل {count} د",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "قبل {count} س",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "قبل {count} ي",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedJustNow": "تم التحديث الآن",
+  "editedJustNow": "تم التعديل الآن",
+  "sortBy": "ترتيب حسب",
+  "sortPrefix": "الترتيب: {sort}",
+  "@sortPrefix": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "sortRecent": "الأحدث",
+  "sortTitle": "العنوان",
+  "sortRating": "التقييم",
+  "sortAll": "الكل",
+  "sortDate": "التاريخ",
+  "sortName": "الاسم",
+  "sortRate": "التقييم",
+  "sortPrice": "السعر",
+  "contactSeller": "تواصل مع البائع",
+  "buyBook": "شراء الكتاب",
+  "removeNotification": "إزالة الإشعار",
+  "overviewTab": "نظرة عامة",
+  "readingTabCount": "قيد القراءة · {count}",
+  "@readingTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishedTabCount": "منتهية · {count}",
+  "@finishedTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wantTabCount": "أريد قراءتها · {count}",
+  "@wantTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "arrangeExchange": "ترتيب تبادل الكتاب",
+  "contactOutsideApp": "يتم التواصل مباشرة خارج BookHive. تواصل لترتيب الاستلام أو التوصيل.",
+  "copyPhoneNumber": "نسخ رقم الهاتف",
+  "phoneCopied": "تم نسخ {phone}",
+  "@phoneCopied": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedToday": "تم التحديث اليوم",
+  "abandonBook": "التخلي عن هذا الكتاب",
+  "aboutThisCopy": "عن هذه النسخة",
+  "acceptSwap": "قبول التبادل",
+  "acceptSwapHelp": "سيتم حجز النسختين، وسيرى كل منكما رقم هاتف الآخر.",
+  "acceptSwapQuestion": "هل تقبل هذا التبادل؟",
+  "activeProposals": "{n, plural, =0{لا توجد عروض تبادل نشطة} =1{عرض تبادل نشط واحد} =2{عرضا تبادل نشطان} few{{n} عروض تبادل نشطة} other{{n} عرض تبادل نشط}}",
+  "addAnotherExchange": "إضافة عرض تبادل آخر",
+  "addBookTo": "إضافة كتاب إلى {shelf}",
+  "addCover": "إضافة غلاف",
+  "addExchangeTitle": "إضافة عرض تبادل",
+  "addListingHelp": "الحقول التي تحمل علامة * إلزامية.",
+  "addNoteTitle": "إضافة ملاحظة",
+  "addPicture": "إضافة صورة",
+  "addSaleTitle": "إضافة كتاب للبيع",
+  "addToCatalogue": "إضافة إلى الفهرس",
+  "addedToShelf": "تم الحفظ في {shelf}.",
+  "alertBookCommented": "كتب *{name}* أيضًا رأيًا عن *{book}*.",
+  "alertDeadline": "خططت لإنهاء *{book}* قبل *{date}*.",
+  "alertExchangeAccepted": "قبل *{name}* عرض التبادل الخاص بك بين *{wanted}* و*{offered}*.",
+  "alertExchangeDeclined": "رفض *{name}* عرض التبادل الخاص بك بين *{wanted}* و*{offered}*.",
+  "alertExchangeProposal": "اقترح *{name}* تبادلًا للحصول على *{wanted}* مقابل *{offered}*.",
+  "alertListingSaved": "{n, plural, =1{حفظ قارئ واحد إعلانك *{book}*.} =2{حفظ قارئان إعلانك *{book}*.} few{حفظ {n} قراء إعلانك *{book}*.} other{حفظ {n} قارئًا إعلانك *{book}*.}}",
+  "alertPackageActive": "باقة BookHive الخاصة بك مفعّلة الآن. استمتع!",
+  "alertPostCommented": "علّق *{name}* على منشورك.",
+  "alertPostLiked": "أُعجب *{name}* بمنشورك.",
+  "alertReminder": "قصتك بانتظارك. حان وقت العودة إلى *{book}*.",
+  "alertReviewLiked": "أُعجب *{name}* برأيك في *{book}*.",
+  "alertSellerReviewed": "ترك *{name}* تقييمًا لمتجرك.",
+  "alertWishlist": "يبيع *{name}* كتابًا تريد قراءته: *{book}*.",
+  "allBooks": "كل الكتب",
+  "alreadyInHive": "لديك حساب في الخلية؟",
+  "andWord": "و",
+  "anyLabel": "الكل",
+  "arrangeHandover": "اتفقا معًا على طريقة التسليم",
+  "authorLabel": "المؤلف",
+  "averageReply": "متوسط الرد",
+  "awaitingReply": "بانتظار رد {name}",
+  "backToLogin": "العودة إلى تسجيل الدخول",
+  "badgeForSale": "للبيع",
+  "badgeMostLoved": "الأكثر حبًا",
+  "bioHint": "ماذا تحب أن تقرأ؟",
+  "blurSelectedText": "إخفاء النص المحدد",
+  "bookAbandoned": "متروك",
+  "bookCopied": "تم نسخ تفاصيل الكتاب. الصقها حيث تشاء للمشاركة.",
+  "bookCoverHelp": "أضف صورة واضحة للغلاف الأمامي.",
+  "bookCoverLabel": "غلاف الكتاب",
+  "bookFinishedMessage": "أحسنت! أصبح الكتاب على رف الكتب المنتهية.",
+  "bookForBook": "كتاب مقابل كتاب. دون أي دفع.",
+  "bookForSaleTitle": "كتاب للبيع",
+  "bookLanguageArabic": "العربية",
+  "bookLanguageEnglish": "الإنجليزية",
+  "bookLanguageFrench": "الفرنسية",
+  "bookLanguageLabel": "لغة الكتاب",
+  "bookPaused": "متوقف مؤقتًا",
+  "bookRemoved": "تمت إزالة الكتاب من مكتبتك.",
+  "bookReviewsTitle": "آراء حول الكتب",
+  "bookStaysYours": "يبقى كتابك لك حتى تتفقا معًا.",
+  "bookTitleLabel": "عنوان الكتاب",
+  "booksCount": "{n, plural, =0{لا كتب} =1{كتاب واحد} =2{كتابان} few{{n} كتب} other{{n} كتابًا}}",
+  "booksForExchange": "كتب للتبادل",
+  "booksFrom": "كتب {name}",
+  "booksSold": "كتب مباعة",
+  "booksThisYear": "كتب هذا العام",
+  "browseExchangeBooks": "تصفح كتب التبادل",
+  "cancelOrder": "إلغاء هذا الطلب",
+  "changeCover": "تغيير الغلاف",
+  "changeEmail": "تغيير البريد الإلكتروني",
+  "changePicture": "تغيير الصورة",
+  "checkHighlightedFields": "تحقق من الحقول المشار إليها.",
+  "checkPageNumbers": "يجب أن تكون الصفحة الحالية بين 0 وآخر صفحة.",
+  "checkSpam": "لم تصلك؟ تحقق من مجلد الرسائل غير المرغوبة.",
+  "chooseAnotherBook": "اختيار كتاب آخر",
+  "chooseBook": "اختيار كتاب",
+  "chooseBookToOffer": "اختر كتابًا لعرضه",
+  "chooseDuration": "اختر المدة",
+  "choosePackage": "اختر باقتك",
+  "chooseStarsFirst": "اختر عدد النجوم أولًا.",
+  "cityHint": "الجزائر العاصمة",
+  "cityLabel": "المدينة",
+  "clearSearch": "مسح البحث",
+  "clearText": "مسح النص",
+  "commentsCount": "{n, plural, =0{التعليقات} =1{تعليق واحد} =2{تعليقان} few{{n} تعليقات} other{{n} تعليقًا}}",
+  "confirmPasswordHint": "أعد كتابة كلمة المرور",
+  "confirmPasswordLabel": "تأكيد كلمة المرور",
+  "confirmationMaybeDone": "ربما تم تأكيد بريدك بالفعل. جرّب تسجيل الدخول.",
+  "contactEyebrow": "للتواصل",
+  "contactPhoneLabel": "هاتف التواصل",
+  "contactThemAt": "يمكنك التواصل على {phone}",
+  "continueFree": "المتابعة بالنسخة المجانية",
+  "continueToLogin": "الذهاب إلى تسجيل الدخول",
+  "couldNotLoad": "تعذر تحميل هذه الصفحة",
+  "couldNotOpenPhotos": "تعذر فتح صورك. تحقق من أذونات التطبيق.",
+  "createFirstPost": "اكتب أول منشور لك",
+  "createPasswordHint": "أنشئ كلمة مرور",
+  "daysLeft": "{n, plural, =1{بقي يوم واحد} =2{بقي يومان} few{بقيت {n} أيام} other{بقي {n} يومًا}}",
+  "daysLeftPace": "{n, plural, =1{بقي يوم واحد} =2{بقي يومان} few{بقيت {n} أيام} other{بقي {n} يومًا}} · {pages, plural, =1{صفحة واحدة يوميًا} =2{صفحتان يوميًا} few{{pages} صفحات يوميًا} other{{pages} صفحة يوميًا}}",
+  "daysOverdue": "{n, plural, =1{متأخر بيوم واحد} =2{متأخر بيومين} few{متأخر بـ {n} أيام} other{متأخر بـ {n} يومًا}}",
+  "daysShort": "{n} ي",
+  "declineSwap": "رفض",
+  "declineSwapHelp": "سيتم إعلام القارئ برفضك.",
+  "declineSwapQuestion": "هل ترفض هذا التبادل؟",
+  "deleteGoal": "حذف الهدف",
+  "deleteGoalQuestion": "حذف الهدف؟",
+  "deleteGoalWarning": "إزالة هدف الإنهاء هذا؟ سيبقى كتابك وسجل قراءتك في مكتبتي.",
+  "deleteNote": "حذف الملاحظة",
+  "deleteNoteQuestion": "حذف الملاحظة؟",
+  "deleteNoteWarning": "ستُزال الملاحظة من يوميات قراءتك. لن يتغير كتابك ولا منشوراتك.",
+  "didNotGetEmail": "لم تصلك الرسالة؟",
+  "doneLabel": "تم",
+  "dueToday": "الموعد اليوم",
+  "durationHelp": "تدفع مرة واحدة عن كامل المدة. السعر الشهري للمقارنة فقط.",
+  "durationMonthly": "شهري",
+  "durationMonths": "{n, plural, =2{شهران} few{{n} أشهر} other{{n} شهرًا}}",
+  "durationYearly": "سنوي",
+  "editDeadline": "تعديل الموعد",
+  "editGoalTitle": "تعديل الهدف",
+  "editLabel": "تعديل",
+  "editList": "تعديل القائمة",
+  "editNoteTitle": "تعديل الملاحظة",
+  "emailLabel": "البريد الإلكتروني",
+  "emailResent": "أعدنا إرسال الرسالة.",
+  "emailSentSubtitle": "تفقد بريدك الوارد. الرابط في الطريق إليك.",
+  "emailSentTitle": "تم إرسال الرسالة!",
+  "emptyShelfTitle": "هذا الرف فارغ",
+  "emptyStoreCounts": "{n, plural, =0{لا توجد إعلانات أو عروض نشطة بعد} =1{لا إعلانات · عرض نشط واحد} =2{لا إعلانات · عرضان نشطان} few{لا إعلانات · {n} عروض نشطة} other{لا إعلانات · {n} عرضًا نشطًا}}",
+  "enterPasswordHint": "أدخل كلمة المرور",
+  "enterValidEmail": "أدخل بريدًا إلكترونيًا صحيحًا.",
+  "enterValidNumber": "أدخل رقمًا صحيحًا.",
+  "enterValidPhone": "أدخل رقم هاتف صحيحًا.",
+  "enterValidPrice": "أدخل سعرًا أكبر من 0.",
+  "enterYourName": "أدخل اسمك.",
+  "exchangeAcceptedStatus": "مقبول",
+  "exchangeBooksTab": "كتب التبادل",
+  "exchangeDeclinedStatus": "مرفوض",
+  "exchangeDetailsTitle": "تفاصيل التبادل",
+  "exchangeIsLive": "إعلان التبادل الخاص بك منشور الآن",
+  "exchangeListingTitle": "إعلان تبادل",
+  "exchangeMessageHint": "هل يهمك هذا الكتاب؟ أظن أنه سيعجبك!",
+  "exchangePending": "بانتظار الرد",
+  "exchangeProposalTitle": "عرض تبادل",
+  "exchangeProposalsTitle": "عروض التبادل",
+  "exchangeWishHint": "أبحث عن فانتازيا أو واقعية سحرية",
+  "exchangeWishLabel": "ماذا تريد في المقابل؟",
+  "exchangeWithdrawnStatus": "مسحوب",
+  "exportNotes": "نسخ كل الملاحظات",
+  "extendPackage": "تمديد المدة",
+  "favoriteGenresLabel": "الأنواع المفضلة",
+  "filterAuthorHint": "أي مؤلف",
+  "finishBookHelp": "كيف كان؟ تقييمك ورأيك يساعدان القراء الآخرين. يمكنك أيضًا تخطي هذا.",
+  "finishBookTitle": "لقد أنهيته!",
+  "finishBy": "إنهاء قبل",
+  "finishedEyebrow": "قصص أنهيتها",
+  "finishingConfirmation": "جارٍ إكمال التأكيد...",
+  "finishingGoalOf": "{book} · هدف الإنهاء",
+  "followOfferInStore": "يمكنك متابعة عرضك في متجري.",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "forgotPasswordHelp": "أدخل بريد حسابك. سنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
+  "forgotPasswordSubtitle": "لنُعدك إلى خليتك.",
+  "formatHardcover": "غلاف مقوى",
+  "formatLabel": "نوع الغلاف",
+  "formatPaperback": "غلاف ورقي",
+  "fullNameHint": "اسمك",
+  "generalNote": "ملاحظة عامة",
+  "goToMyStore": "الذهاب إلى متجري",
+  "goalDateSaved": "تم تحديد موعد الإنهاء في {date}.",
+  "goalDeleted": "تمت إزالة هدف الإنهاء لـ {book}.",
+  "goalMonthProgress": "هذا الشهر: {done} / {target}",
+  "goodAfternoon": "طاب مساؤك، {name}",
+  "goodEvening": "مساء الخير، {name}",
+  "handoverHint": "لقاء مباشر أو عبر البريد",
+  "handoverLabel": "طريقة التسليم المفضلة",
+  "homeNoBooks": "لا توجد كتب في هذه الفئة بعد.",
+  "homeSearchHint": "ابحث عن قصتك القادمة...",
+  "hoursShort": "{n} س",
+  "keepBrowsing": "متابعة التصفح",
+  "lastRead": "آخر قراءة: {when}",
+  "lastUpdate": "آخر تحديث: {when}",
+  "leaveReview": "اترك تقييمًا",
+  "legalNotice": "بانضمامك فإنك توافق على",
+  "libraryCounts": "{reading} قيد القراءة · {saved} محفوظة",
+  "listedByReader": "معروض من قارئ في BookHive",
+  "listingDescriptionHint": "رواية دافئة ومرحة. صفحات نظيفة وأثر استعمال بسيط على الزوايا.",
+  "listingHiddenFromStore": "هذا الإعلان غير ظاهر للقراء في المتجر.",
+  "listingPublished": "إعلانك منشور الآن.",
+  "listingRemoved": "تمت إزالة الإعلان.",
+  "listingSaved": "تم حفظ الإعلان.",
+  "listingSavedChanges": "تم تحديث الإعلان.",
+  "listingUnsaved": "تمت الإزالة من إعلاناتك المحفوظة.",
+  "makePrivate": "جعلها خاصة",
+  "markAsFinished": "وضع علامة منتهٍ",
+  "memberSince": "عضو منذ {year}",
+  "messageTo": "رسالة إلى {name}",
+  "myStoreEmptyTagline": "متجرك الصغير جاهز متى شئت.",
+  "myStoreTitle": "متجري",
+  "newBookDescriptionHint": "عمّ يتحدث هذا الكتاب؟",
+  "newBookTitle": "إضافة كتاب جديد",
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "newPasswordSubtitle": "اختر كلمة مرور جديدة لحسابك.",
+  "newPasswordTitle": "بداية جديدة.",
+  "newToBookHive": "جديد في BookHive؟",
+  "nextChapterStarts": "الفصل القادم من كتابك يبدأ هنا.",
+  "nextPage": "الصفحة التالية",
+  "noActiveListingsOf": "لا توجد إعلانات نشطة لدى @{username} حاليًا.",
+  "noAvailableBooks": "لا توجد كتب متاحة",
+  "noBookToOffer": "لم تختر كتابًا لعرضه بعد",
+  "noCommentsYet": "لا توجد تعليقات بعد. ابدأ النقاش.",
+  "noEmailApp": "لم يتم العثور على تطبيق بريد في هذا الجهاز.",
+  "noExchangeBooksSubtitle": "ضع كتابًا أنهيته بين يدي قارئ آخر، واكتشف قصة جديدة.",
+  "noExchangeBooksTitle": "لا توجد كتب متاحة للتبادل",
+  "noFinishedFound": "لم يتم العثور على كتب منتهية",
+  "noFinishedYet": "ستُحفظ هنا الكتب التي تنهيها.",
+  "noNotesForBook": "لا توجد ملاحظات بعد. احفظ فكرة أو اقتباسًا أو سؤالًا.",
+  "noNotesFound": "لا توجد ملاحظة تطابق بحثك.",
+  "noNotesTitle": "لا توجد ملاحظات هنا",
+  "noNotesYet": "افتح كتابًا من مكتبتي لكتابة أول ملاحظة.",
+  "noNotificationsHelp": "ستظهر هنا الإعجابات والتعليقات وعروض التبادل وتذكيرات القراءة.",
+  "noPhoneNumber": "لا يوجد رقم هاتف",
+  "noPhoneShared": "لم يُضف {name} رقم هاتف بعد.",
+  "noProposalsSubtitle": "انشر إعلان تبادل ليعرض عليك القراء كتبًا من رفوفهم.",
+  "noProposalsTitle": "لا توجد عروض تبادل بعد",
+  "noReadersSubtitle": "جرّب اسمًا آخر. قد يكون صديق القراءة القادم على بُعد حرف واحد.",
+  "noReadersTitle": "لا يوجد قراء بعد",
+  "noSavedYet": "احفظ الكتب التي تريد قراءتها وستنتظرك هنا.",
+  "noShelfResults": "جرّب عنوانًا أو مؤلفًا آخر.",
+  "noStoreResults": "لا شيء مطابق حاليًا. جرّب عوامل تصفية أخرى أو عُد قريبًا.",
+  "notInLibraryHelp": "أضفه إلى رف من صفحة تفاصيله لمتابعة تقدمك.",
+  "notInLibraryTitle": "هذا الكتاب ليس في مكتبتك",
+  "noteDeleted": "تم حذف الملاحظة.",
+  "noteFrom": "رسالة من {name}",
+  "noteHint": "اكتب ما يدور في ذهنك...",
+  "noteIsEmpty": "اكتب شيئًا أولًا.",
+  "noteOptions": "خيارات الملاحظة",
+  "notePrivateAgain": "لا يرى هذه الملاحظة الآن سواك.",
+  "noteSaved": "تم حفظ الملاحظة.",
+  "noteShared": "يمكن للقراء الآن رؤية هذه الملاحظة في صفحة الكتاب.",
+  "noteUpdated": "تم تحديث الملاحظة.",
+  "notesCopied": "تم نسخ الملاحظات. الصقها حيث تشاء.",
+  "notesCount": "{n, plural, =0{لا ملاحظات} =1{ملاحظة واحدة} =2{ملاحظتان} few{{n} ملاحظات} other{{n} ملاحظة}}",
+  "offerAnotherBook": "عرض كتاب آخر",
+  "offerNotFinal": "إرسال العرض لا يُتم التبادل. يمكن لـ {name} القبول أو الرفض أولًا.",
+  "offerOnItsWay": "عرضك في الطريق",
+  "offerOnItsWayHelp": "سيراجع {name} كتاب {offered} مقابل {wanted}. سيصلك إشعار عند الرد.",
+  "offerWithdrawn": "تم سحب العرض.",
+  "offersFromReaders": "عروض من قراء آخرين",
+  "openEmailApp": "فتح تطبيق البريد",
+  "openLibraryFailed": "تعذر الوصول إلى Open Library. حاول مجددًا أو اكتب التفاصيل بنفسك.",
+  "openLibraryNothing": "لا نتائج في Open Library. يمكنك كتابة التفاصيل بنفسك.",
+  "openLibraryResults": "من Open Library",
+  "openToSwap": "متاح للتبادل",
+  "orderCancelled": "تم إلغاء الطلب.",
+  "orderPackage": "طلب هذه الباقة",
+  "orderPendingHelp": "طلبك بانتظار الدفع. يفعّل فريق BookHive الباقة عند استلام المبلغ.",
+  "orderSent": "تم استلام الطلب. تبدأ الباقة بعد تأكيد الدفع.",
+  "outgoingProposals": "{n, plural, =0{لا عروض بانتظار الرد} =1{عرض مرسل واحد} =2{عرضان مرسلان} few{{n} عروض مرسلة} other{{n} عرضًا مرسلًا}}",
+  "ownedBy": "يملكه {name}",
+  "packageActiveUntil": "مفعّلة حتى {date}",
+  "packageAdvertising": "الإعلانات",
+  "packageAdvertisingDetails": "باقة إعلانية منفصلة. لا تشمل مزايا Premium.",
+  "packageAdvertisingTagline": "اعرض إعلاناتك في المساحة الممولة من المتجر.",
+  "packageBasic": "Premium Basic",
+  "packageBasicTagline": "تصفح دون إعلانات.",
+  "packagePending": "الطلب بانتظار الدفع",
+  "packagePlus": "Premium Plus",
+  "packagePlusDetails": "تظهر الكتب التي تبيعها في أعلى الكتب الحديثة ونتائج البحث، مع ظهور أكبر في المتجر.",
+  "packagePlusTagline": "تصفح دون إعلانات + ظهور أكبر لمبيعاتك.",
+  "packagesSettings": "الباقات",
+  "packagesSettingsHelp": "Premium والإعلانات",
+  "packagesSubtitle": "اختر واحدة من باقاتنا الثلاث، أو تابع القراءة مجانًا.",
+  "packagesTitle": "فصل أحلى يبدأ هنا.",
+  "packagesWelcome": "أهلًا بك في الخلية.",
+  "pageCount": "{n, plural, =1{صفحة واحدة} =2{صفحتان} few{{n} صفحات} other{{n} صفحة}}",
+  "pageCountLabel": "عدد الصفحات",
+  "pageLabel": "صفحة {n}",
+  "pageProgress": "صفحة {page} من {total} · {percent}%",
+  "pageShort": "صفحة",
+  "passwordChanged": "تم تغيير كلمة المرور. أنت مسجل الدخول.",
+  "passwordLabel": "كلمة المرور",
+  "passwordRule": "استخدم 8 أحرف على الأقل، منها رقم.",
+  "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين.",
+  "pauseBook": "إيقاف مؤقت",
+  "paymentHelp": "اطلب من هنا ثم رتّب الدفع مع فريق BookHive. لا يُخصم أي مبلغ داخل التطبيق.",
+  "percentOff": "خصم {n}%",
+  "percentReadNoDeadline": "قُرئ {n}% · لا موعد بعد",
+  "personalNotesCount": "{n, plural, =0{ملاحظات شخصية} =1{ملاحظة شخصية واحدة} =2{ملاحظتان شخصيتان} few{{n} ملاحظات شخصية} other{{n} ملاحظة شخصية}}",
+  "phoneOptionalLabel": "رقم الهاتف (اختياري)",
+  "phoneSharedAfterSwap": "يظهر فقط للقارئ الذي تقبل تبادله.",
+  "phoneShownToBuyers": "يستخدمه القراء للتواصل معك بشأن هذا الكتاب.",
+  "photoTooLarge": "هذه الصورة كبيرة جدًا. اختر صورة أقل من 10 ميغابايت.",
+  "pickFromCatalogue": "الاختيار من الفهرس",
+  "pickerNothingInCatalogue": "غير موجود في فهرس BookHive بعد.",
+  "postNotFound": "المنشور غير موجود",
+  "postNotFoundHelp": "ربما حذفه صاحبه.",
+  "postPublished": "منشورك أصبح في الخلية.",
+  "postTitle": "منشور",
+  "postUpdated": "تم تحديث المنشور.",
+  "prelovedFrom": "كتب محبوبة من @{username}",
+  "previousPage": "الصفحة السابقة",
+  "pricePerMonth": "{price} دج/شهر",
+  "priceTotal": "المجموع {price} دج",
+  "privacyPolicy": "سياسة الخصوصية",
+  "privateLabel": "خاصة",
+  "privateNote": "ملاحظة خاصة",
+  "progressSaved": "تم حفظ التقدم: صفحة {page} من {total}.",
+  "proposalNotFound": "هذا العرض لم يعد متاحًا.",
+  "proposalPublishedTitle": "تم نشر العرض",
+  "proposalSentTitle": "تم إرسال العرض",
+  "proposeExchange": "اقتراح تبادل",
+  "proposeExchangeSubtitle": "اختر ما ستعرضه وألقِ التحية.",
+  "proposeExchangeTitle": "اقتراح تبادل",
+  "proposedExchange": "اقترح تبادلًا",
+  "publishExchange": "نشر عرض التبادل",
+  "publishSale": "نشر الإعلان",
+  "readAgain": "القراءة مجددًا",
+  "readerNotFound": "القارئ غير موجود",
+  "readerOfferedFor": "عرض {name} كتاب {offered} مقابل {wanted}",
+  "readerRatings": "تقييمات القراء",
+  "readersCanPropose": "يمكن للقراء الآن اقتراح تبادل. سنخبرك عند وصول عرض.",
+  "readingDeadline": "موعد إنهاء القراءة",
+  "readingEyebrow": "بين الصفحات",
+  "receivedTab": "واردة · {n}",
+  "receivedYourOffer": "تلقى عرضك",
+  "removeBookQuestion": "إزالة هذا الكتاب؟",
+  "removeBookWarning": "سيُحذف تقدمك وتقييمك وملاحظاتك عن هذا الكتاب من مكتبتك.",
+  "removeFromLibrary": "إزالة من مكتبتي",
+  "removeLabel": "إزالة",
+  "removePicture": "إزالة الصورة",
+  "reportSent": "تم إرسال البلاغ. أُخفي هذا المنشور من صفحتك.",
+  "resendLink": "إعادة إرسال الرابط",
+  "responseRate": "معدل الرد",
+  "resumeBook": "استئناف القراءة",
+  "retry": "إعادة المحاولة",
+  "reviewPosted": "تم نشر رأيك.",
+  "reviewProposal": "مراجعة العرض",
+  "reviewReader": "تقييم {name}",
+  "reviewReaderHelp": "شارك تجربتك بعد الشراء أو التبادل.",
+  "reviewReaderHint": "هل كان الكتاب كما وُصف؟ هل كان التواصل سهلًا؟",
+  "saveChanges": "حفظ التغييرات",
+  "saveListing": "حفظ هذا الإعلان",
+  "saveNewPassword": "حفظ كلمة المرور الجديدة",
+  "saveNote": "حفظ الملاحظة",
+  "savedListingsTab": "المحفوظة",
+  "searchFinishedHint": "ابحث في الكتب المنتهية",
+  "searchNotesHint": "ابحث في ملاحظاتك",
+  "searchOpenLibrary": "البحث في Open Library",
+  "searchReadingHint": "ابحث في قراءاتك الحالية",
+  "searchSavedHint": "ابحث في الكتب المحفوظة",
+  "selectTextToBlur": "حدد أولًا الكلمات التي تريد إخفاءها.",
+  "selectedLabel": "محدد",
+  "sellerRatingLabel": "تقييم البائع {rating}",
+  "sendLabel": "إرسال",
+  "sendProposal": "إرسال عرض التبادل",
+  "sendVerificationLink": "إرسال الرابط",
+  "sending": "جارٍ الإرسال...",
+  "sentTab": "مرسلة · {n}",
+  "setFinishByDate": "تحديد موعد الإنهاء",
+  "shareLabel": "مشاركة",
+  "shareOnBookPage": "مشاركة في صفحة الكتاب",
+  "shareToCommunity": "نشر في المجتمع",
+  "sharedLabel": "مشتركة",
+  "sharedNotesTitle": "ملاحظات القراء",
+  "shelvesTakingBreather": "رفوف {name} في استراحة. زر ملفه الشخصي أو استكشف كتب قراء آخرين.",
+  "sortPage": "الصفحة",
+  "sponsoredLabel": "إعلان ممول",
+  "startReading": "بدء القراءة",
+  "startedOn": "بدأ في {date}",
+  "statusLabel": "الحالة",
+  "storeFiltersButton": "تصفية: النوع والحالة والسعر",
+  "storeOf": "متجر {name}",
+  "storeOwnerKind": "قارئ وبائع",
+  "swapAccepted": "تم قبول التبادل",
+  "swapDeclined": "تم رفض التبادل",
+  "termsOfService": "شروط الاستخدام",
+  "toSellEyebrow": "جاهزة لبيت جديد",
+  "toSellTabCount": "للبيع · {n}",
+  "toSellTitle": "للبيع",
+  "todayWord": "اليوم",
+  "typeBookDetails": "كتابة التفاصيل بنفسي",
+  "underOneHour": "<1 س",
+  "unreadLabel": "غير مقروء",
+  "unsaveListing": "إزالة من المحفوظة",
+  "usernameLabel": "اسم المستخدم",
+  "usernameRule": "استخدم من 3 إلى 30 حرفًا أو رقمًا أو نقطة أو شرطة سفلية.",
+  "verificationSentTo": "أُرسل الرابط إلى",
+  "viewExchangeProposals": "عرض عروض التبادل",
+  "viewProposal": "عرض التفاصيل",
+  "viewPublicProfile": "عرض الملف العام",
+  "viewStoreOf": "عرض متجر {name} >",
+  "viewStoreShort": "عرض المتجر",
+  "viewYourOffer": "عرض اقتراحك",
+  "wantEyebrow": "مغامراتك القادمة",
+  "withdrawOffer": "سحب عرضي",
+  "writeComment": "اكتب تعليقًا...",
+  "writeSomethingFirst": "اكتب شيئًا أو أضف صورة أولًا.",
+  "youGiveYourCopy": "تعطي · نسختك",
+  "youLabel": "أنت",
+  "youOfferedFor": "عرضت {offered} مقابل {wanted}",
+  "youReceiveFrom": "تستلم · من {name}",
+  "youWouldReceive": "ستحصل على {book}",
+  "yourNote": "رسالتك",
+  "yourPostsEmpty": "ستظهر منشوراتك هنا عندما تشارك مع الخلية.",
+  "yourPostsSubtitle": "كل ما شاركته مع الخلية",
+  "yourPostsTitle": "منشوراتك",
+  "termsBody": "‏BookHive مكان للقراء لمتابعة كتبهم ومشاركة أفكارهم وتبادل الكتب فيما بينهم. باستخدامك للتطبيق فإنك توافق على هذه الشروط.\n\nحسابك. قدّم معلومات صحيحة واحتفظ بكلمة المرور لنفسك. أنت مسؤول عما يتم عبر حسابك.\n\nما تشاركه. تحتفظ بحقوقك في منشوراتك وآرائك وملاحظاتك وصورك، وتسمح لـ BookHive بعرضها على القراء الآخرين داخل التطبيق. لا تشارك أي شيء غير قانوني أو مسيء أو مضلل أو مملوك لغيرك.\n\nالبيع والشراء والتبادل. يساعد BookHive القراء على التواصل، لكنه ليس طرفًا في البيع أو التبادل، ولا يستلم ثمن الكتب ولا يوصلها. صف كتبك بصدق، واتفق على السعر والتسليم والدفع مباشرة مع القارئ الآخر.\n\nالباقات. تُطلب باقات Premium والإعلانات من التطبيق وتبدأ بعد أن يؤكد فريق BookHive الدفع. تنتهي في التاريخ المعروض ولا تتجدد تلقائيًا.\n\nالبلاغات. يمكن للقراء الإبلاغ عن المنشورات. ويمكن لفريق BookHive إزالة المحتوى أو إغلاق الحسابات المخالفة لهذه الشروط.\n\nالتعديلات. إذا تغيرت هذه الشروط فستظهر النسخة الجديدة في هذه الصفحة.",
+  "privacyBody": "توضح هذه الصفحة ما يحتفظ به BookHive عنك ومن يمكنه رؤيته.\n\nما نحتفظ به. اسمك واسم المستخدم وبريدك الإلكتروني، وما تختار إضافته من هاتف ومدينة وصورة ونبذة وأنواع مفضلة. وكذلك رفوفك وتقدمك في القراءة وملاحظاتك وأهدافك وتقييماتك ومنشوراتك وإعلاناتك وعروض التبادل وطلبات الباقات.\n\nما يراه القراء الآخرون. اسمك واسم المستخدم وصورتك ونبذتك ومدينتك وأنواعك المفضلة والكتب التي أنهيتها وآراؤك ومنشوراتك وملاحظاتك المشتركة وإعلاناتك.\n\nما يبقى خاصًا. بريدك وملاحظاتك الخاصة وأهدافك وصفحات تقدمك والكتب والإعلانات المحفوظة لا يراها سواك.\n\nرقم هاتفك. يظهر للقراء المسجلين على الكتب التي تعرضها للبيع، وللقارئ الذي تقبل تبادله.\n\nالخدمات المستخدمة. تُخزّن البيانات لدى Supabase. وتُرسل الإشعارات عبر Firebase Cloud Messaging. وعند البحث عن كتاب جديد يُرسل العنوان الذي تكتبه إلى Open Library.\n\nعلى جهازك. يحتفظ التطبيق بنسخة من مكتبتك وأهدافك ليعمل دون اتصال.\n\nخياراتك. يمكنك تعديل ملفك وحذف ملاحظاتك ومنشوراتك وإعلاناتك ورفوفك من التطبيق. لحذف حسابك بالكامل تواصل مع فريق BookHive.",
+  "goalsThisMonth": "هذا الشهر",
+  "starsLabel": "نجوم",
+  "rateBook": "قيّم هذا الكتاب",
+  "byAuthor": "بقلم {author}",
+  "communityEmptyTitle": "لا توجد منشورات بعد",
+  "availableFromPrice": "متاح ابتداءً من {price} دج",
+  "postWhatsMind": "بماذا تفكر؟",
+  "goalsSavedNote": "يتم حفظ أهدافك ومواعيد الإنهاء.",
+  "goalsOpenLibrary": "فتح مكتبتي",
+  "goalsSetMonthly": "اضغط + لتحديد هدف شهري",
+  "goalsNoCurrentBooks": "لا توجد كتب قيد القراءة",
+  "rateAndComment": "تقييم وتعليق",
+  "outOfFive": "من 5",
+  "communityEmptySubtitle": "كن أول من يشارك شيئًا مع الخلية.",
+  "commentsAboutBook": "تعليقات حول الكتاب",
+  "postBlurSpoiler": "إخفاء كحرق للأحداث",
+  "readingCurrentPage": "الصفحة الحالية",
+  "bookRatings": "تقييمات الكتاب",
+  "sellersCount": "البائعون ({count})",
+  "postSaveChanges": "حفظ التغييرات",
+  "goalsThisYear": "هذا العام",
+  "sellerDeliveryNote": "يتم الاتفاق على التسليم أو الاستلام مع كل بائع.",
+  "tapStarToRate": "اضغط على نجمة لتقييم هذا الكتاب",
+  "yourRatingSaved": "تقييمك: {rating} / 5 (تم الحفظ فورًا)",
+  "readingOutOf": "من أصل",
+  "goalsMonthRemaining": "بقي {count} من الكتب قبل {day} {month} {year}",
+  "goalsFinishLine": "حدد خط نهاية صغيرًا لقراءاتك الحالية.",
+  "goalsFinishBy": "إنهاء كتاب قبل...",
+  "goalsYearRemaining": "بقي {count} من الكتب قبل 31 ديسمبر {year}",
+  "addPostTitle": "إضافة منشور",
+  "goalsCompleted": "قرأت {completed} من {target} كتب",
+  "goalsHeadline": "أقرب قليلًا مع كل فصل.",
+  "goalsSubtitle": "حدد إيقاعك. وأفسح مكانًا لقراءتك الرائعة القادمة.",
+  "goalsMonthReached": "تحقق هدف شهر {month}!",
+  "goalsSetYearly": "اضغط + لتحديد هدف سنوي",
+  "postSubmit": "نشر في الخلية",
+  "bookNotFound": "لم يتم العثور على الكتاب.",
+  "postSharingHive": "مشاركة مع الخلية",
+  "goalsReadBooks": "أريد أن أقرأ\nكتبًا",
+  "goalsMarkReading": "ضع كتابًا في «قيد القراءة» من صفحة الاكتشاف أو مكتبتي لتحديد موعد إنهائه.",
+  "noOneSellingCopy": "لا أحد يبيع هذا الكتاب بعد. اعرض نسختك في متجري!",
+  "noActiveListings": "لا توجد إعلانات نشطة بعد",
+  "readingPageHint": "مرر أو أدخل الصفحة التي وصلت إليها",
+  "goalsYearReached": "تحقق هدف عام {year}!",
+  "readingPages": "صفحات",
+  "goalsTarget": "الهدف {target}",
+  "ratingCount": "{count} تقييمات",
+  "postSpoilerHelp": "حافظ على متعة القراءة — يضغط القراء للكشف.",
+  "reviewHint": "شارك رأيك الصادق حول هذا الكتاب..."
 }

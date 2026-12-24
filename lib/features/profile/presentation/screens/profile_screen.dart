@@ -1,32 +1,30 @@
-import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
-import '../../../../core/localization/locale_cubit.dart';
+import '../../../../core/localization/genre_localization.dart';
+import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/services/fcm_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/theme_cubit.dart';
+import '../../../../core/utils/bloc_result.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
+import '../../../../core/widgets/confirmation_dialog.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/hive_chip.dart';
-import '../../../../core/widgets/confirmation_dialog.dart';
-import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/snack_bar.dart';
-import '../../../../core/widgets/post_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../community/logic/community_bloc.dart';
-import '../../../community/presentation/widgets/comments_bottom_sheet.dart';
-import '../../../community/presentation/widgets/post_action_helpers.dart';
+import '../../../community/presentation/widgets/post_list_item.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
 import '../../logic/goals_cubit.dart';
+import '../widgets/edit_profile_sheet.dart';
+import '../widgets/settings_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -38,271 +36,21 @@ class ProfileScreen extends StatelessWidget {
     return '$pages';
   }
 
-  Future<void> _openEditProfileDialog(BuildContext context) async {
-    final user = context.read<AuthBloc>().state.user;
-    if (user == null) return;
-    final nameCtrl = TextEditingController(text: user.fullName);
-    final bioCtrl = TextEditingController(text: user.bio);
-    final phoneCtrl = TextEditingController(text: user.phone);
-
-    final l10n = AppLocalizations.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          4,
-          20,
-          MediaQuery.of(ctx).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.editProfile, style: Theme.of(ctx).textTheme.titleLarge),
-            const SizedBox(height: 14),
-            TextField(
-              controller: nameCtrl,
-              decoration: InputDecoration(labelText: l10n.fullNameLabel),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: bioCtrl,
-              maxLines: 2,
-              decoration: InputDecoration(labelText: l10n.bioLabel),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: phoneCtrl,
-              decoration: InputDecoration(labelText: l10n.phoneNumberLabel),
-            ),
-            const SizedBox(height: 18),
-            MyProgressButton(
-              label: l10n.saveProfile,
-              borderRadius: 12,
-              onPressedAsync: () async {
-                final authBloc = context.read<AuthBloc>();
-                final previousResult = authBloc.state.lastResult;
-                authBloc.add(
-                  AuthProfileUpdated(
-                    user.copyWith(
-                      fullName: nameCtrl.text.trim(),
-                      bio: bioCtrl.text.trim(),
-                      phone: phoneCtrl.text.trim(),
-                    ),
-                  ),
-                );
-                final savedState = await authBloc.stream.firstWhere(
-                  (state) =>
-                      !state.status.isLoading &&
-                      !identical(state.lastResult, previousResult),
-                );
-                if (!ctx.mounted || !context.mounted) return;
-                if (savedState.lastResult?.success == true) {
-                  Navigator.of(ctx).pop();
-                  MySnackBar.showSuccess(context, l10n.profileUpdated);
-                } else {
-                  MySnackBar.showError(
-                    context,
-                    savedState.lastResult?.message ?? l10n.profileUpdateFailed,
-                  );
-                }
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _pickProfileImage(BuildContext context) async {
-    try {
-      final image = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1024,
-        imageQuality: 85,
-      );
-      if (image == null || !context.mounted) return;
-
-      var extension = image.name.split('.').last.toLowerCase();
-      if (extension != 'jpg' &&
-          extension != 'jpeg' &&
-          extension != 'png' &&
-          extension != 'webp') {
-        extension = switch (image.mimeType?.toLowerCase()) {
-          'image/jpeg' || 'image/jpg' => 'jpg',
-          'image/png' => 'png',
-          'image/webp' => 'webp',
-          _ => extension,
-        };
-      }
-      final contentType = switch (extension) {
-        'jpg' || 'jpeg' => 'image/jpeg',
-        'png' => 'image/png',
-        'webp' => 'image/webp',
-        _ => null,
-      };
-      if (contentType == null) {
-        MySnackBar.showError(
-          context,
-          AppLocalizations.of(context).chooseImageFormat,
-        );
-        return;
-      }
-
-      final authBloc = context.read<AuthBloc>();
-      final previousResult = authBloc.state.lastResult;
-      authBloc.add(
-        AuthAvatarUploadRequested(
-          bytes: await image.readAsBytes(),
-          extension: extension == 'jpeg' ? 'jpg' : extension,
-          contentType: contentType,
-        ),
-      );
-      final savedState = await authBloc.stream.firstWhere(
-        (state) =>
-            !state.status.isLoading &&
-            !identical(state.lastResult, previousResult),
-      );
-      if (!context.mounted) return;
-      if (savedState.lastResult?.success == true &&
-          (savedState.user?.avatarUrl?.isNotEmpty ?? false)) {
-        MySnackBar.showSuccess(
-            context, AppLocalizations.of(context).profileImageUploaded);
-      } else {
-        MySnackBar.showError(
-          context,
-          savedState.lastResult?.message ??
-              AppLocalizations.of(context).profileImageUploadFailed,
-        );
-      }
-    } on Exception catch (error) {
-      if (context.mounted) MySnackBar.showError(context, error.toString());
-    }
-  }
-
-  Future<void> _openSettingsSheet(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            4,
-            20,
-            MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: BlocBuilder<ThemeCubit, ThemeMode>(
-            builder: (ctx, themeMode) {
-              return BlocBuilder<LocaleCubit, Locale>(
-                builder: (ctx, currentLocale) {
-                  final l10n = AppLocalizations.of(ctx);
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.settingsTitle,
-                        style: Theme.of(ctx).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 12),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        secondary: Icon(
-                          ctx.isDark
-                              ? Icons.wb_sunny_rounded
-                              : Icons.dark_mode_rounded,
-                          color: AppColors.honeyDark,
-                        ),
-                        title: Text(
-                          l10n.darkAppearance,
-                          style: Theme.of(ctx).textTheme.titleSmall,
-                        ),
-                        subtitle: Text(
-                          themeMode == ThemeMode.dark
-                              ? l10n.darkMode
-                              : l10n.lightMode,
-                          style: Theme.of(ctx).textTheme.bodySmall,
-                        ),
-                        activeThumbColor: AppColors.honey,
-                        value: ctx.isDark,
-                        onChanged: (_) => ctx.read<ThemeCubit>().toggleTheme(),
-                      ),
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.notifications_active_outlined,
-                            color: AppColors.honeyDark),
-                        title: Text(l10n.testNotification,
-                            style: Theme.of(ctx).textTheme.titleSmall),
-                        subtitle: Text(l10n.testNotificationHelp,
-                            style: Theme.of(ctx).textTheme.bodySmall),
-                        trailing: IconButton(
-                          tooltip: l10n.testNotification,
-                          icon: const Icon(Icons.send_rounded),
-                          onPressed: () async {
-                            try {
-                              await FcmService.showTestNotification(
-                                title: l10n.testNotificationTitle,
-                                body: l10n.testNotificationBody,
-                              );
-                            } catch (_) {
-                              if (ctx.mounted) {
-                                ScaffoldMessenger.of(ctx).showSnackBar(
-                                  SnackBar(
-                                      content:
-                                          Text(l10n.notificationTestFailed)),
-                                );
-                              }
-                            }
-                          },
-                        ),
-                      ),
-                      const Divider(height: 20),
-                      Text(
-                        l10n.languageLabel,
-                        style: Theme.of(ctx).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          HiveChip(
-                            label: l10n.languageEnglish,
-                            isSelected: currentLocale.languageCode == 'en',
-                            onTap: () => ctx
-                                .read<LocaleCubit>()
-                                .setLocale(const Locale('en')),
-                          ),
-                          HiveChip(
-                            label: l10n.languageFrench,
-                            isSelected: currentLocale.languageCode == 'fr',
-                            onTap: () => ctx
-                                .read<LocaleCubit>()
-                                .setLocale(const Locale('fr')),
-                          ),
-                          HiveChip(
-                            label: l10n.languageArabic,
-                            isSelected: currentLocale.languageCode == 'ar',
-                            onTap: () => ctx
-                                .read<LocaleCubit>()
-                                .setLocale(const Locale('ar')),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ),
+    final photo = await pickPhotoOrExplain(context, maxWidth: 1024);
+    if (photo == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final result = await addAndWait(
+      context.read<AuthBloc>(),
+      AuthAvatarUploadRequested(photo),
+      resultOf: (state) => state.status.isLoading ? null : state.lastResult,
     );
+    if (!context.mounted) return;
+    if (result.success) {
+      MySnackBar.showSuccess(context, l10n.profileImageUploaded);
+    } else {
+      MySnackBar.showError(context, l10n.profileImageUploadFailed);
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
@@ -315,8 +63,8 @@ class ProfileScreen extends StatelessWidget {
       cancelLabel: l10n.cancel,
     );
     if (ok && context.mounted) {
+      // The app goes to the welcome page once the session has ended.
       context.read<AuthBloc>().add(const AuthLogoutRequested());
-      context.go(AppRoutes.welcome);
     }
   }
 
@@ -328,14 +76,20 @@ class ProfileScreen extends StatelessWidget {
     final storeState = context.watch<StoreBloc>().state;
     final commState = context.watch<CommunityBloc>().state;
 
-    final myListings =
-        user == null ? const [] : storeState.listingsForUser(user.id);
+    final myListings = user == null
+        ? const <StoreListingModel>[]
+        : storeState
+            .listingsForUser(user.id)
+            .where((l) => l.status == ListingStatus.available)
+            .toList();
+    final goals = context.watch<GoalsCubit>().state;
+    final now = DateTime.now();
     final myPosts = user == null ? const [] : commState.postsByUser(user.id);
 
     return Scaffold(
       appBar: HiveAppBar(
         isProfilePage: true,
-        onSettingsTap: () => _openSettingsSheet(context),
+        onSettingsTap: () => showSettingsSheet(context),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
@@ -369,18 +123,23 @@ class ProfileScreen extends StatelessWidget {
                       user?.fullName ?? '',
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                fontFamily: 'Georgia',
+                                fontFamily: AppFonts.serif,
                               ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
+                    if (user?.username.isNotEmpty == true)
+                      Text(
+                        '@${user!.username}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     const SizedBox(height: 6),
                     if (user?.bio.isNotEmpty == true)
                       Text(
-                        user!.bio,
+                        '“${user!.bio}”',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontStyle: FontStyle.italic,
-                              fontFamily: 'Georgia',
+                              fontFamily: AppFonts.serif,
                             ),
                       ),
                     if (user?.favoriteGenres.isNotEmpty == true) ...[
@@ -405,17 +164,7 @@ class ProfileScreen extends StatelessWidget {
                               border: Border.all(color: context.borderColor),
                             ),
                             child: Text(
-                              switch (entry.value) {
-                                'Fiction' => l10n.categoryFiction,
-                                'Romance' => l10n.categoryRomance,
-                                'Mystery' => l10n.categoryMystery,
-                                'Fantasy' => l10n.categoryFantasy,
-                                'Nonfiction' => l10n.categoryNonfiction,
-                                'Contemporary' => l10n.categoryContemporary,
-                                'Historical' => l10n.categoryHistorical,
-                                'Satire' => l10n.categorySatire,
-                                _ => entry.value,
-                              },
+                              localizedGenre(l10n, entry.value),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -428,6 +177,35 @@ class ProfileScreen extends StatelessWidget {
                         }).toList(),
                       ),
                     ],
+                    const SizedBox(height: 10),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 14,
+                      runSpacing: 4,
+                      children: [
+                        for (final (icon, value) in [
+                          (Icons.mail_outline_rounded, user?.email ?? ''),
+                          (Icons.phone_outlined, user?.phone ?? ''),
+                          (Icons.place_outlined, user?.city ?? ''),
+                        ])
+                          if (value.isNotEmpty)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(icon,
+                                    size: 14, color: context.textSecondary),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    value,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ),
+                              ],
+                            ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     HiveButton(
                       label: l10n.editProfile,
@@ -435,14 +213,15 @@ class ProfileScreen extends StatelessWidget {
                       variant: HiveButtonVariant.secondary,
                       borderRadius: 14,
                       height: 46,
-                      onPressed: () => _openEditProfileDialog(context),
+                      onPressed: user == null
+                          ? null
+                          : () => showEditProfileSheet(context, user),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: HiveStatsCard(
@@ -450,7 +229,7 @@ class ProfileScreen extends StatelessWidget {
                 ('${libState.finished.length}', l10n.booksRead, null),
                 (_formatPages(libState.totalPagesRead), l10n.pagesLabel, null),
                 (
-                  libState.averagePersonalRating.toStringAsFixed(1),
+                  libState.averagePersonalRating?.toStringAsFixed(1) ?? '–',
                   l10n.avgRating,
                   null
                 ),
@@ -458,31 +237,24 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
                 Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      final goalTarget = context.select(
-                        (GoalsCubit g) => g.state.yearlyTarget,
-                      );
-                      final effectiveTarget = goalTarget > 0
-                          ? goalTarget
-                          : (user?.yearlyGoalTarget ?? 0);
-                      return _QuickNavTile(
-                        title: l10n.myGoals,
-                        metric: effectiveTarget > 0
-                            ? '${libState.finished.length} / $effectiveTarget'
-                            : '${libState.finished.length}',
-                        subtitle: l10n.booksFinished,
-                        footer:
-                            '${libState.reading.length} ${l10n.currentlyReadingCount}',
-                        onTap: () => context.push(AppRoutes.myGoals),
-                      );
-                    },
+                  child: _QuickNavTile(
+                    title: l10n.myGoals,
+                    metric: goals.yearlyTarget > 0
+                        ? '${libState.finishedIn(now.year)} / ${goals.yearlyTarget}'
+                        : '${libState.finishedIn(now.year)}',
+                    subtitle: l10n.booksThisYear,
+                    footer: goals.monthlyTarget > 0
+                        ? l10n.goalMonthProgress(
+                            libState.finishedIn(now.year, now.month),
+                            goals.monthlyTarget,
+                          )
+                        : '${libState.activeReading.length} ${l10n.currentlyReadingCount}',
+                    onTap: () => context.push(AppRoutes.myGoals),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -491,8 +263,10 @@ class ProfileScreen extends StatelessWidget {
                     title: l10n.myLibraryTitle,
                     metric: '${libState.finished.length}',
                     subtitle: l10n.finishedBooks,
-                    footer: l10n
-                        .readingAndSaved(libState.wantToRead.length.toString()),
+                    footer: l10n.libraryCounts(
+                      libState.reading.length,
+                      libState.wantToRead.length,
+                    ),
                     onTap: () => context.push(AppRoutes.myLibrary),
                   ),
                 ),
@@ -503,7 +277,7 @@ class ProfileScreen extends StatelessWidget {
                     metric: '${myListings.length}',
                     subtitle: l10n.activeListings,
                     footer: (user?.sellerReviewCount ?? 0) > 0
-                        ? '${user!.sellerRating} ★ · ${user.sellerReviewCount} rev'
+                        ? '${user!.sellerRating} ★ · ${l10n.storeReviewsCount(user.sellerReviewCount)}'
                         : l10n.noSellerReviews,
                     onTap: () => context.push(AppRoutes.myStore),
                   ),
@@ -512,9 +286,6 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-
-          const SizedBox(height: 20),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: HiveSectionHeader(
@@ -535,31 +306,11 @@ class ProfileScreen extends StatelessWidget {
               ),
             )
           else
-            ...myPosts.take(2).map(
-                  (post) => Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: PostCard(
-                      post: post,
-                      isOwnPost: true,
-                      onLikeTap: () => context
-                          .read<CommunityBloc>()
-                          .add(CommunityPostLikeToggled(post.id)),
-                      onCommentTap: () =>
-                          showPostCommentsSheet(context, post.id),
-                      onBookTagTap: post.taggedBookId == null
-                          ? null
-                          : () => context.push(
-                                AppRoutes.bookDetailsPath(post.taggedBookId!),
-                              ),
-                      onMenuSelected: (action) => handlePostMenuAction(
-                        context,
-                        post: post,
-                        action: action,
-                      ),
-                    ),
-                  ),
-                ),
-
+            for (final post in myPosts.take(2))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: PostListItem(key: ValueKey(post.id), post: post),
+              ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
             child: HiveButton(

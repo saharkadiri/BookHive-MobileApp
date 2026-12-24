@@ -173,10 +173,8 @@ class BookRepository {
   Future<List<UserModel>> fetchReaders() async {
     await _db.init();
     try {
-      final rows = await _supabase
-          .from('public_profiles')
-          .select()
-          .order('full_name');
+      final rows =
+          await _supabase.from('public_profiles').select().order('full_name');
       final readers = rows.map(UserModel.fromPublicRow).toList();
       _db.readers
         ..clear()
@@ -298,8 +296,7 @@ class BookRepository {
           .limit(1);
       var id = same.isEmpty ? null : same.first['id'] as String;
       if (id == null) {
-        final palette =
-            _coverPalettes[title.length % _coverPalettes.length];
+        final palette = _coverPalettes[title.length % _coverPalettes.length];
         final row = await _supabase
             .from('books')
             .insert({

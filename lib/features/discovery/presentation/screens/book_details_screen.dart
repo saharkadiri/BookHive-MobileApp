@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/bloc/async_status.dart';
 import '../../../../core/models/book_model.dart';
 import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
+import '../../../../core/localization/genre_localization.dart';
+import '../../../../core/localization/reading_status_localization.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/service_locator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cover_art.dart';
@@ -12,15 +17,19 @@ import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_dialogs.dart';
-import '../../../../core/widgets/progress_button.dart';
+import '../../../../core/utils/bloc_result.dart';
 import '../../../../core/widgets/snack_bar.dart';
+import '../../../../core/widgets/spoiler_text.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../../store/logic/store_bloc.dart';
+import '../../data/book_repository.dart';
 import '../../logic/book_catalog_bloc.dart';
+import '../widgets/review_sheet.dart';
+import '../widgets/shared_notes_section.dart';
 
 class BookDetailsScreen extends StatefulWidget {
   final String bookId;
@@ -33,104 +42,60 @@ class BookDetailsScreen extends StatefulWidget {
 class _BookDetailsScreenState extends State<BookDetailsScreen> {
   bool _sellersExpanded = false;
 
-  void _openCommentSheet(BuildContext context, BookModel book) {
-    final commentCtrl = TextEditingController();
-    int selectedRating = book.userRating ?? 5;
+  late Future<List<SharedNote>> _sharedNotes;
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                4,
-                20,
-                MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(AppLocalizations.of(context).rateAndComment,
-                      style: Theme.of(ctx).textTheme.titleLarge),
-                  const SizedBox(height: 6),
-                  Text(book.title, style: Theme.of(ctx).textTheme.bodySmall),
-                  const SizedBox(height: 12),
-                  InteractiveStarRating(
-                    currentRating: selectedRating,
-                    onRated: (val) => setSheetState(() => selectedRating = val),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: commentCtrl,
-                    maxLines: 4,
-                    decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context).reviewHint,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  MyProgressButton(
-                    label: AppLocalizations.of(context).postReview,
-                    borderRadius: 12,
-                    onPressedAsync: () async {
-                      final text = commentCtrl.text.trim();
-                      if (text.isEmpty) {
-                        MySnackBar.showError(
-                          ctx,
-                          'Please write a comment before posting.',
-                        );
-                        return;
-                      }
-                      final user = context.read<AuthBloc>().state.user;
-                      if (user == null) {
-                        MySnackBar.showError(
-                          ctx,
-                          'Sign in to post a review.',
-                        );
-                        return;
-                      }
-                      final catalogBloc = context.read<BookCatalogBloc>();
-                      final previousResult = catalogBloc.state.lastResult;
-                      catalogBloc.add(
-                        BookCommentAdded(
-                          bookId: book.id,
-                          author: user,
-                          rating: selectedRating,
-                          comment: text,
-                        ),
-                      );
-                      final savedState = await catalogBloc.stream.firstWhere(
-                        (state) =>
-                            state.lastResult != null &&
-                            !identical(state.lastResult, previousResult),
-                      );
-                      if (!ctx.mounted || !context.mounted) return;
-                      if (savedState.lastResult?.success == true) {
-                        Navigator.of(ctx).pop();
-                        MySnackBar.showSuccess(
-                          context,
-                          savedState.lastResult?.message ?? 'Review posted!',
-                        );
-                      } else {
-                        MySnackBar.showError(
-                          ctx,
-                          savedState.lastResult?.message ??
-                              'Could not post review.',
-                        );
-                      }
-                    },
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
+  @override
+  void initState() {
+    super.initState();
+    _sharedNotes = ServiceLocator.books.fetchSharedNotes(widget.bookId);
+  }
+
+  Future<void> _share(BookModel book) async {
+    final l10n = AppLocalizations.of(context);
+    await Clipboard.setData(
+      ClipboardData(text: '${book.title} – ${book.author} (BookHive)'),
     );
+    if (mounted) MySnackBar.showSuccess(context, l10n.bookCopied);
+  }
+
+  Future<void> _rate(BookModel book, int rating) async {
+    final user = context.read<AuthBloc>().state.user;
+    if (user == null) return;
+    final library = context.read<LibraryBloc>();
+    final result = await addAndWait(
+      context.read<BookCatalogBloc>(),
+      BookRated(bookId: book.id, author: user, rating: rating),
+      resultOf: (state) => state.lastResult,
+    );
+    // The shelf shows the same rating.
+    library.add(const LibraryLoadRequested());
+    if (mounted && !result.success) {
+      MySnackBar.showError(context, result.message);
+    }
+  }
+
+  Future<void> _setStatus(BookModel book, ReadingStatus status) async {
+    final l10n = AppLocalizations.of(context);
+    final library = context.read<LibraryBloc>();
+    if (library.state.statusForBook(book.id) == status) return;
+    if (status == ReadingStatus.finished) {
+      await showFinishBookSheet(context, book);
+      return;
+    }
+    final result = await addAndWait(
+      library,
+      LibraryStatusUpdated(book: book, status: status),
+      resultOf: (state) => state.lastResult,
+    );
+    if (!mounted) return;
+    if (result.success) {
+      MySnackBar.showSuccess(
+        context,
+        l10n.addedToShelf(localizedReadingShelf(l10n, status)),
+      );
+    } else {
+      MySnackBar.showError(context, result.message);
+    }
   }
 
   @override
@@ -151,10 +116,17 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     if (book == null) {
       return Scaffold(
         appBar: HiveAppBar(showBack: true, title: l10n.bookDetails),
-        body: Center(child: Text(l10n.bookNotFound)),
+        body: Center(
+          child: context.watch<BookCatalogBloc>().state.status.isLoading
+              ? const CircularProgressIndicator()
+              : Text(l10n.bookNotFound),
+        ),
       );
     }
 
+    final comments = book.reviews
+        .where((review) => review.comment.trim().isNotEmpty)
+        .toList();
     final minPrice = sellers.isEmpty
         ? null
         : sellers
@@ -176,19 +148,14 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ),
               const Spacer(),
               IconButton(
+                tooltip: l10n.shareLabel,
                 icon: Icon(Icons.share_outlined,
                     size: 20, color: context.textSecondary),
-                onPressed: () {
-                  MySnackBar.showSuccess(
-                    context,
-                    'Shared "${book.title}" link!',
-                  );
-                },
+                onPressed: () => _share(book),
               ),
             ],
           ),
           const SizedBox(height: 8),
-
           HiveCard(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -197,12 +164,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    BookCoverArt(
-                      title: book.title,
-                      author: book.author,
-                      startColor: book.coverStartColor,
-                      endColor: book.coverEndColor,
-                      textColor: book.coverTextColor,
+                    BookCoverArt.book(
+                      book,
                       width: 82,
                       height: 118,
                     ),
@@ -222,8 +185,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            l10n.bookMetadata(
-                                book.year, book.genre, book.pages),
+                            [
+                              if (book.year > 0) '${book.year}',
+                              if (book.genre.isNotEmpty)
+                                localizedGenre(l10n, book.genre),
+                              if (book.pages > 0) l10n.pageCount(book.pages),
+                            ].join(' · '),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           const SizedBox(height: 8),
@@ -235,9 +202,11 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           if (book.tags.isNotEmpty) ...[
                             const SizedBox(height: 6),
                             Text(
-                              book.tags.join(' · '),
-                              style: const TextStyle(
-                                color: AppColors.honeyDark,
+                              book.tags
+                                  .map((tag) => localizedGenre(l10n, tag))
+                                  .join(' · '),
+                              style: TextStyle(
+                                color: context.accentText,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -248,21 +217,26 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  book.description,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.textPrimary,
-                      ),
-                ),
+                if (book.description.isNotEmpty) const SizedBox(height: 12),
+                if (book.description.isNotEmpty)
+                  Text(
+                    book.description,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: context.textPrimary,
+                        ),
+                  ),
                 const SizedBox(height: 14),
                 Row(
-                  children: ReadingStatus.values.map((status) {
+                  children: const [
+                    ReadingStatus.finished,
+                    ReadingStatus.wantToRead,
+                    ReadingStatus.reading,
+                  ].map((status) {
                     final selected = readingStatus == status;
                     return Expanded(
                       child: Padding(
-                        padding: EdgeInsets.only(
-                          right: status == ReadingStatus.wantToRead ? 0 : 8,
+                        padding: EdgeInsetsDirectional.only(
+                          end: status == ReadingStatus.reading ? 0 : 8,
                         ),
                         child: _StatusToggleButton(
                           label: switch (status) {
@@ -271,27 +245,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                             ReadingStatus.wantToRead => l10n.statusWantToRead,
                           },
                           isSelected: selected,
-                          onTap: () async {
-                            final libraryBloc = context.read<LibraryBloc>();
-                            final previousResult = libraryBloc.state.lastResult;
-                            libraryBloc.add(
-                              LibraryStatusUpdated(
-                                book: book,
-                                status: status,
-                              ),
-                            );
-                            final savedState =
-                                await libraryBloc.stream.firstWhere(
-                              (state) =>
-                                  state.lastResult != null &&
-                                  !identical(state.lastResult, previousResult),
-                            );
-                            if (!context.mounted) return;
-                            MySnackBar.showFromResult(
-                              context,
-                              savedState.lastResult!,
-                            );
-                          },
+                          onTap: () => _setStatus(book, status),
                         ),
                       ),
                     );
@@ -300,9 +254,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 18),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -335,9 +287,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 14),
-
           HiveCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,18 +297,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 const SizedBox(height: 6),
                 InteractiveStarRating(
                   currentRating: book.userRating ?? 0,
-                  onRated: (star) async {
-                    final catalogBloc = context.read<BookCatalogBloc>();
-                    final previousResult = catalogBloc.state.lastResult;
-                    catalogBloc.add(BookRated(bookId: book.id, rating: star));
-                    final savedState = await catalogBloc.stream.firstWhere(
-                      (state) =>
-                          state.lastResult != null &&
-                          !identical(state.lastResult, previousResult),
-                    );
-                    if (!context.mounted) return;
-                    MySnackBar.showFromResult(context, savedState.lastResult!);
-                  },
+                  onRated: (star) => _rate(book, star),
                 ),
                 Text(
                   book.userRating != null
@@ -369,9 +308,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 14),
-
           HiveCard(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -461,13 +398,11 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 18),
-
           Text(l10n.commentsAboutBook,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
-          if (book.reviews.isEmpty)
+          if (comments.isEmpty)
             HiveCard(
               child: Text(
                 AppLocalizations.of(context).noBookReviews,
@@ -475,7 +410,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ),
             )
           else
-            ...book.reviews.map(
+            ...comments.map(
               (rev) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: HiveCard(
@@ -487,17 +422,28 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                           HexAvatar(initials: rev.authorInitials, size: 34),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(rev.authorName,
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall),
-                                Text(
-                                    '${rev.city} · ${localizedRelativeTime(l10n, rev.timeAgo)}',
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall),
-                              ],
+                            child: InkWell(
+                              onTap: () => context.push(
+                                AppRoutes.userInfoPath(rev.authorId),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(rev.authorName,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall),
+                                  Text(
+                                      [
+                                        if (rev.city.isNotEmpty) rev.city,
+                                        localizedRelativeTime(
+                                            l10n, rev.timeAgo),
+                                      ].join(' · '),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall),
+                                ],
+                              ),
                             ),
                           ),
                           StarRatingDisplay(
@@ -505,29 +451,49 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text(rev.comment,
-                          style: Theme.of(context).textTheme.bodyMedium),
+                      SpoilerText(text: rev.comment),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: rev.authorId == currentUserId
+                              ? null
+                              : () => context
+                                  .read<BookCatalogBloc>()
+                                  .add(BookReviewLikeToggled(rev)),
+                          icon: Icon(
+                            rev.isLiked
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 17,
+                            color: rev.isLiked
+                                ? AppColors.danger
+                                : context.accentText,
+                          ),
+                          label: Text(
+                            '${rev.likesCount}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-
-          const SizedBox(height: 8),
           Center(
             child: TextButton.icon(
-              onPressed: () => _openCommentSheet(context, book),
-              icon: const Icon(Icons.edit_note_rounded,
-                  color: AppColors.honeyDark),
-              label: const Text(
-                'Rate & comment',
+              onPressed: () => showReviewSheet(context, book),
+              icon: Icon(Icons.edit_note_rounded, color: context.accentText),
+              label: Text(
+                l10n.rateAndComment,
                 style: TextStyle(
-                  color: AppColors.honeyDark,
+                  color: context.accentText,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ),
+          SharedNotesSection(notes: _sharedNotes),
         ],
       ),
     );

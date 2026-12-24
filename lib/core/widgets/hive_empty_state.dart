@@ -1,17 +1,6 @@
 import 'package:flutter/material.dart';
 import 'bookhive_artwork.dart';
 import 'hive_button.dart';
-import '../../l10n/app_localizations.dart';
-
-enum HiveEmptyVariant {
-  noBooksSearch,
-  emptyMyStore,
-  noAvailableBooks,
-  noExchangeListings,
-  noExchangeProposals,
-  noSaleListings,
-  noFinishedBooks,
-}
 
 class HiveEmptyState extends StatelessWidget {
   final String title;
@@ -23,6 +12,10 @@ class HiveEmptyState extends StatelessWidget {
   final String? tertiaryLabel;
   final VoidCallback? onTertiaryTap;
 
+  /// Shown between the text and the buttons.
+  final Widget? details;
+  final bool isHappy;
+
   const HiveEmptyState({
     super.key,
     required this.title,
@@ -33,94 +26,12 @@ class HiveEmptyState extends StatelessWidget {
     this.onSecondaryTap,
     this.tertiaryLabel,
     this.onTertiaryTap,
+    this.details,
+    this.isHappy = false,
   });
-
-  factory HiveEmptyState.variant(
-    HiveEmptyVariant variant, {
-    Key? key,
-    VoidCallback? onPrimaryTap,
-    VoidCallback? onSecondaryTap,
-    VoidCallback? onTertiaryTap,
-  }) {
-    switch (variant) {
-      case HiveEmptyVariant.noBooksSearch:
-        return HiveEmptyState(
-          key: key,
-          title: 'No books just yet',
-          subtitle:
-              "Try another title or author. There's a new story waiting to find you.",
-          primaryLabel: onPrimaryTap != null ? 'Clear search' : null,
-          onPrimaryTap: onPrimaryTap,
-        );
-      case HiveEmptyVariant.emptyMyStore:
-        return HiveEmptyState(
-          key: key,
-          title: 'Your shelves are ready',
-          subtitle:
-              'List a book for sale or publish an exchange proposal to get started.',
-          primaryLabel: 'Add a Book for Sale',
-          onPrimaryTap: onPrimaryTap,
-          secondaryLabel: 'Add an Exchange Proposal',
-          onSecondaryTap: onSecondaryTap,
-          tertiaryLabel: 'Browse the Store',
-          onTertiaryTap: onTertiaryTap,
-        );
-      case HiveEmptyVariant.noAvailableBooks:
-        return HiveEmptyState(
-          key: key,
-          title: 'No available books',
-          subtitle:
-              'These shelves are taking a breather. Explore books from other readers.',
-          primaryLabel: onPrimaryTap != null ? 'Browse the Store' : null,
-          onPrimaryTap: onPrimaryTap,
-          secondaryLabel: onSecondaryTap != null ? 'View public profile' : null,
-          onSecondaryTap: onSecondaryTap,
-        );
-      case HiveEmptyVariant.noExchangeListings:
-        return HiveEmptyState(
-          key: key,
-          title: 'No books available for exchange',
-          subtitle:
-              'Publish an exchange proposal and discover a new story through another reader.',
-          primaryLabel: 'Add an Exchange Proposal',
-          onPrimaryTap: onPrimaryTap,
-        );
-      case HiveEmptyVariant.noExchangeProposals:
-        return HiveEmptyState(
-          key: key,
-          title: 'No exchange proposals yet',
-          subtitle:
-              'Publish an exchange listing so readers can offer books from their shelves.',
-          primaryLabel: 'Add an Exchange Proposal',
-          onPrimaryTap: onPrimaryTap,
-          secondaryLabel: 'Browse exchange books',
-          onSecondaryTap: onSecondaryTap,
-        );
-      case HiveEmptyVariant.noSaleListings:
-        return HiveEmptyState(
-          key: key,
-          title: 'No books listed for sale',
-          subtitle:
-              "Make room for your next read. Publish your first sale listing when you're ready.",
-          primaryLabel: 'Add a Book for Sale',
-          onPrimaryTap: onPrimaryTap,
-        );
-      case HiveEmptyVariant.noFinishedBooks:
-        return HiveEmptyState(
-          key: key,
-          title: 'No books found',
-          subtitle:
-              'Try a different title, or adjust your search to return to your shelves.',
-          primaryLabel: onPrimaryTap != null ? 'Clear search' : null,
-          onPrimaryTap: onPrimaryTap,
-        );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final isNoBooksSearch = title == 'No books just yet';
     final compactForKeyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Center(
       child: Padding(
@@ -132,20 +43,24 @@ class HiveEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!compactForKeyboard) ...[
-              const BookHiveBeeIllustration(size: 96),
+              BookHiveBeeIllustration(size: 96, isSad: !isHappy),
               const SizedBox(height: 18),
             ],
             Text(
-              isNoBooksSearch ? l10n.noBooksYetTitle : title,
+              title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              isNoBooksSearch ? l10n.noBooksYetSubtitle : subtitle,
+              subtitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (details != null) ...[
+              const SizedBox(height: 22),
+              details!,
+            ],
             if (primaryLabel != null && onPrimaryTap != null) ...[
               const SizedBox(height: 22),
               HiveButton(

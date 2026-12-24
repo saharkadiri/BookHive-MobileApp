@@ -40,6 +40,10 @@ class AppGenres {
     'Satire',
   ];
 
+  static const List<String> bookLanguages = ['English', 'French', 'Arabic'];
+
+  static const List<String> bookFormats = ['Paperback', 'Hardcover'];
+
   static const List<String> bookConditions = [
     'New',
     'Like new',

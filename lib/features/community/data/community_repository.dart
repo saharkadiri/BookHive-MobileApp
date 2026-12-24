@@ -26,8 +26,7 @@ class CommunityRepository {
   Future<List<PostModel>> _loadPosts({String? onlyId}) async {
     var query = _supabase.from('community_posts').select();
     if (onlyId != null) query = query.eq('id', onlyId);
-    final rows =
-        await query.order('created_at', ascending: false).limit(100);
+    final rows = await query.order('created_at', ascending: false).limit(100);
     if (rows.isEmpty) return const [];
 
     final postIds = [for (final row in rows) row['id'] as String];

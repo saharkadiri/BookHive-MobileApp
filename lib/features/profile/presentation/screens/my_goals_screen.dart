@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../../core/localization/date_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cover_art.dart';
+import '../../../../core/widgets/confirmation_dialog.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/snack_bar.dart';
-import '../../../auth/logic/auth_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../logic/goals_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -18,136 +20,33 @@ import '../../../../l10n/app_localizations.dart';
 class MyGoalsScreen extends StatelessWidget {
   const MyGoalsScreen({super.key});
 
-  static const _monthShortNamesEn = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
-  static const _monthShortNamesFr = [
-    'janv.',
-    'févr.',
-    'mars',
-    'avr.',
-    'mai',
-    'juin',
-    'juil.',
-    'août',
-    'sept.',
-    'oct.',
-    'nov.',
-    'déc.',
-  ];
-
-  List<String> _months(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'fr'
-          ? _monthShortNamesFr
-          : _monthShortNamesEn;
-
-  String _formatDate(DateTime date, List<String> months) =>
-      '${date.day} ${months[date.month - 1]} ${date.year}';
+  List<String> _months(BuildContext context) => [
+        for (var month = 1; month <= 12; month++)
+          DateFormat.MMM(Localizations.localeOf(context).languageCode)
+              .format(DateTime(2026, month)),
+      ];
 
   String _formatToday(DateTime now, List<String> months, String todayLabel) =>
       '$todayLabel, ${now.day} ${months[now.month - 1]}';
 
   int _daysInMonth(int year, int month) => DateTime(year, month + 1, 0).day;
 
-  Future<void> _showDeleteGoalSheet(
+  Future<void> _confirmDelete(
     BuildContext context,
     LibraryEntryModel entry,
   ) async {
-    final confirmed = await showModalBottomSheet<bool>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) {
-        final highlightBg =
-            ctx.isDark ? const Color(0xFF2B2415) : const Color(0xFFFAF1D1);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Delete goal?',
-                  style: Theme.of(ctx).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Remove this finishing goal? Your book and reading history will stay in My Library.',
-                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                        color: ctx.textSecondary,
-                      ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: highlightBg,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    '${entry.book.title} · Finishing goal',
-                    style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: HiveButton(
-                        label: 'Cancel',
-                        variant: HiveButtonVariant.outlined,
-                        height: 46,
-                        borderRadius: 12,
-                        onPressed: () => Navigator.of(ctx).pop(false),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: HiveButton(
-                        label: 'Delete Goal',
-                        variant: HiveButtonVariant.danger,
-                        height: 46,
-                        borderRadius: 12,
-                        onPressed: () => Navigator.of(ctx).pop(true),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await MyConfirmationDialog.show(
+      context,
+      title: l10n.deleteGoalQuestion,
+      message: l10n.deleteGoalWarning,
+      highlightText: l10n.finishingGoalOf(entry.book.title),
+      confirmLabel: l10n.deleteGoal,
     );
-
-    if (confirmed == true && context.mounted) {
-      await context.read<GoalsCubit>().removeBookDeadline(entry.book.id);
-      if (context.mounted) {
-        MySnackBar.showInfo(
-          context,
-          'Removed finishing goal for "${entry.book.title}".',
-        );
-      }
+    if (!confirmed || !context.mounted) return;
+    await context.read<GoalsCubit>().removeBookDeadline(entry.book.id);
+    if (context.mounted) {
+      MySnackBar.showInfo(context, l10n.goalDeleted(entry.book.title));
     }
   }
 
@@ -155,23 +54,21 @@ class MyGoalsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final months = _months(context);
-    final user = context.watch<AuthBloc>().state.user;
     final libState = context.watch<LibraryBloc>().state;
     final goalsState = context.watch<GoalsCubit>().state;
 
     final now = DateTime.now();
-    final yearlyTarget = goalsState.yearlyTarget > 0
-        ? goalsState.yearlyTarget
-        : (user?.yearlyGoalTarget ?? 0);
-    final monthlyTarget = goalsState.monthlyTarget > 0
-        ? goalsState.monthlyTarget
-        : (user?.monthlyGoalTarget ?? 0);
+    final yearlyTarget = goalsState.yearlyTarget;
+    final monthlyTarget = goalsState.monthlyTarget;
 
-    final finishedInYear = libState.finished.length;
-    final finishedInMonth = libState.finished.length;
+    final finishedInYear = libState.finishedIn(goalsState.selectedYear);
+    final finishedInMonth = libState.finishedIn(
+      goalsState.selectedYear,
+      goalsState.selectedMonth,
+    );
 
     final yearOptions = [now.year - 1, now.year, now.year + 1];
-    final currentReads = libState.reading;
+    final currentReads = libState.activeReading;
     final lastMonthDay =
         _daysInMonth(goalsState.selectedYear, goalsState.selectedMonth);
     final selectedMonthName = months[goalsState.selectedMonth - 1];
@@ -184,7 +81,7 @@ class MyGoalsScreen extends StatelessWidget {
           Text(
             l10n.goalsHeadline,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontFamily: 'Georgia',
+                  fontFamily: AppFonts.rounded,
                 ),
           ),
           const SizedBox(height: 4),
@@ -263,9 +160,7 @@ class MyGoalsScreen extends StatelessWidget {
                   _formatToday(
                     now,
                     months,
-                    Localizations.localeOf(context).languageCode == 'fr'
-                        ? 'Aujourd’hui'
-                        : 'Today',
+                    l10n.todayWord,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -315,12 +210,12 @@ class MyGoalsScreen extends StatelessWidget {
                   entry: entry,
                   deadline: deadline,
                   formattedDate:
-                      deadline == null ? null : _formatDate(deadline, months),
+                      deadline == null ? null : fullDate(context, deadline),
                   onEditTap: () =>
                       context.push(AppRoutes.editGoalPath(entry.book.id)),
                   onDeleteTap: deadline == null
                       ? null
-                      : () => _showDeleteGoalSheet(context, entry),
+                      : () => _confirmDelete(context, entry),
                 ),
               );
             }),
@@ -546,6 +441,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final book = entry.book;
     final today = DateTime.now();
     final todayStart = DateTime(today.year, today.month, today.day);
@@ -555,16 +451,16 @@ class _BookDeadlineGoalCard extends StatelessWidget {
     String? paceSummary;
     if (daysLeft != null) {
       if (daysLeft < 0) {
-        paceSummary = '${daysLeft.abs()} days overdue';
+        paceSummary = l10n.daysOverdue(daysLeft.abs());
       } else if (daysLeft == 0) {
-        paceSummary = 'Due today';
+        paceSummary = l10n.dueToday;
       } else if (entry.totalPages > 0) {
         final remainingPages =
             (entry.totalPages - entry.currentPage).clamp(1, entry.totalPages);
         final pagesPerDay = (remainingPages / daysLeft).ceil();
-        paceSummary = '$daysLeft days left · $pagesPerDay pages a day';
+        paceSummary = l10n.daysLeftPace(daysLeft, pagesPerDay);
       } else {
-        paceSummary = '$daysLeft days left';
+        paceSummary = l10n.daysLeft(daysLeft);
       }
     }
 
@@ -586,15 +482,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BookCoverArt(
-                  title: book.title,
-                  author: book.author,
-                  startColor: book.coverStartColor,
-                  endColor: book.coverEndColor,
-                  textColor: book.coverTextColor,
-                  width: 58,
-                  height: 82,
-                ),
+                BookCoverArt.book(book, width: 58, height: 82),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -610,14 +498,14 @@ class _BookDeadlineGoalCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'by ${book.author}',
+                        l10n.byAuthor(book.author),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         deadline == null
-                            ? '${entry.progressPercent}% read · No deadline yet'
-                            : 'Reading deadline',
+                            ? l10n.percentReadNoDeadline(entry.progressPercent)
+                            : l10n.readingDeadline,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -636,14 +524,14 @@ class _BookDeadlineGoalCard extends StatelessWidget {
                     }
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'edit',
-                      child: Text('Edit deadline'),
+                      child: Text(l10n.editDeadline),
                     ),
                     if (onDeleteTap != null)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete goal'),
+                        child: Text(l10n.deleteGoal),
                       ),
                   ],
                 ),
@@ -653,7 +541,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
           const SizedBox(height: 12),
           if (deadline == null)
             HiveButton(
-              label: 'Set finish-by date',
+              label: l10n.setFinishByDate,
               variant: HiveButtonVariant.outlined,
               height: 40,
               borderRadius: 10,
@@ -664,7 +552,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Finish by',
+                  l10n.finishBy,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(width: 10),
@@ -729,7 +617,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: HiveButton(
-                    label: 'Edit',
+                    label: l10n.editLabel,
                     variant: HiveButtonVariant.outlined,
                     height: 40,
                     borderRadius: 10,
@@ -739,7 +627,7 @@ class _BookDeadlineGoalCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: HiveButton(
-                    label: 'Delete',
+                    label: l10n.deleteLabel,
                     variant: HiveButtonVariant.outlined,
                     height: 40,
                     borderRadius: 10,

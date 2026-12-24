@@ -69,13 +69,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueReading => 'واصل القراءة';
 
   @override
-  String get startNextChapter => 'ابدأ فصلك القادم';
-
-  @override
-  String get startNextChapterSub =>
-      'اختر كتاباً من الخلية لتتبع التقدم والملاحظات.';
-
-  @override
   String get freshFromHive => 'جديد الخلية';
 
   @override
@@ -122,9 +115,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get forExchange => 'للتبادل';
-
-  @override
-  String get filtersLabel => 'تصفية';
 
   @override
   String get fromTheHive => 'من الخلية';
@@ -325,18 +315,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر عرض الإشعار. تحقق من أذونات الإشعارات.';
 
   @override
-  String get booksFinished => 'كتب منتهية';
-
-  @override
   String get currentlyReadingCount => 'تُقرأ حالياً';
 
   @override
   String get finishedBooks => 'كتب منتهية';
-
-  @override
-  String readingAndSaved(String count) {
-    return 'قيد القراءة · $count محفوظة';
-  }
 
   @override
   String get activeListings => 'إعلانات نشطة';
@@ -361,9 +343,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileUpdated => 'تم تحديث الملف الشخصي.';
 
   @override
-  String get profileUpdateFailed => 'تعذر تحديث الملف الشخصي.';
-
-  @override
   String get profileImageUploaded => 'تم رفع صورة الملف الشخصي.';
 
   @override
@@ -371,9 +350,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chooseImageFormat => 'اختر صورة بصيغة JPG أو PNG أو WebP.';
-
-  @override
-  String get likedYourPost => 'أُعجب بمنشورك.';
 
   @override
   String get earlierLabel => 'سابقاً';
@@ -486,184 +462,177 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spoilerReveal => 'حرق أحداث مخفي · اضغط للكشف';
 
   @override
-  String get addPostTitle => 'Add a post';
+  String get addPostTitle => 'إضافة منشور';
 
   @override
-  String get postSharingHive => 'Sharing with the hive';
+  String get postSharingHive => 'مشاركة مع الخلية';
 
   @override
-  String get postWhatsMind => 'What\'s on your mind?';
+  String get postWhatsMind => 'بماذا تفكر؟';
 
   @override
-  String get postBlurSpoiler => 'Blur as spoiler';
+  String get postBlurSpoiler => 'إخفاء كحرق للأحداث';
 
   @override
-  String get postSpoilerHelp =>
-      'Keep the hive spoiler-free — readers tap to reveal.';
+  String get postSpoilerHelp => 'حافظ على متعة القراءة — يضغط القراء للكشف.';
 
   @override
-  String get postSubmit => 'Post to the hive';
+  String get postSubmit => 'نشر في الخلية';
 
   @override
-  String get postSaveChanges => 'Save changes';
+  String get postSaveChanges => 'حفظ التغييرات';
 
   @override
-  String get goalsHeadline => 'A little closer, every chapter.';
+  String get goalsHeadline => 'أقرب قليلًا مع كل فصل.';
 
   @override
   String get goalsSubtitle =>
-      'Set your pace. Make room for your next great read.';
+      'حدد إيقاعك. وأفسح مكانًا لقراءتك الرائعة القادمة.';
 
   @override
-  String get goalsThisYear => 'This year';
+  String get goalsThisYear => 'هذا العام';
 
   @override
-  String get goalsThisMonth => 'This month';
+  String get goalsThisMonth => 'هذا الشهر';
 
   @override
-  String get goalsFinishBy => 'Finish a book by...';
+  String get goalsFinishBy => 'إنهاء كتاب قبل...';
 
   @override
-  String get goalsFinishLine => 'Give your current reads a little finish line.';
+  String get goalsFinishLine => 'حدد خط نهاية صغيرًا لقراءاتك الحالية.';
 
   @override
-  String get goalsNoCurrentBooks => 'No books currently reading';
+  String get goalsNoCurrentBooks => 'لا توجد كتب قيد القراءة';
 
   @override
   String get goalsMarkReading =>
-      'Mark a book as Currently Reading in Discover or My Library to give it a finish-by date.';
+      'ضع كتابًا في «قيد القراءة» من صفحة الاكتشاف أو مكتبتي لتحديد موعد إنهائه.';
 
   @override
-  String get goalsOpenLibrary => 'Open My Library';
+  String get goalsOpenLibrary => 'فتح مكتبتي';
 
   @override
-  String get goalsSavedNote => 'Saves your book targets and finish-by dates.';
+  String get goalsSavedNote => 'يتم حفظ أهدافك ومواعيد الإنهاء.';
 
   @override
-  String get goalsReadBooks => 'I want to read\nbooks';
+  String get goalsReadBooks => 'أريد أن أقرأ\nكتبًا';
 
   @override
   String goalsCompleted(int completed, int target) {
-    return '$completed of $target books read';
+    return 'قرأت $completed من $target كتب';
   }
 
   @override
   String goalsTarget(int target) {
-    return 'Target $target';
+    return 'الهدف $target';
   }
 
   @override
-  String get goalsSetYearly => 'Tap + to set a yearly reading goal';
+  String get goalsSetYearly => 'اضغط + لتحديد هدف سنوي';
 
   @override
-  String get goalsSetMonthly => 'Tap + to set a monthly reading goal';
+  String get goalsSetMonthly => 'اضغط + لتحديد هدف شهري';
 
   @override
   String goalsYearReached(int year) {
-    return 'Yearly goal reached for $year!';
+    return 'تحقق هدف عام $year!';
   }
 
   @override
   String goalsMonthReached(String month) {
-    return 'Monthly goal reached for $month!';
+    return 'تحقق هدف شهر $month!';
   }
 
   @override
   String goalsYearRemaining(int count, int year) {
-    return '$count more books by 31 Dec $year';
+    return 'بقي $count من الكتب قبل 31 ديسمبر $year';
   }
 
   @override
   String goalsMonthRemaining(int count, int day, String month, int year) {
-    return '$count more books by $day $month $year';
+    return 'بقي $count من الكتب قبل $day $month $year';
   }
 
   @override
-  String get communityEmptyTitle => 'No posts yet';
+  String get communityEmptyTitle => 'لا توجد منشورات بعد';
 
   @override
-  String get communityEmptySubtitle =>
-      'Be the first to share something with the hive.';
+  String get communityEmptySubtitle => 'كن أول من يشارك شيئًا مع الخلية.';
 
   @override
-  String get bookNotFound => 'Book not found.';
+  String get bookNotFound => 'لم يتم العثور على الكتاب.';
 
   @override
-  String get readingCurrentPage => 'Current page';
+  String get readingCurrentPage => 'الصفحة الحالية';
 
   @override
-  String get readingOutOf => 'out of';
+  String get readingOutOf => 'من أصل';
 
   @override
-  String get readingPages => 'pages';
+  String get readingPages => 'صفحات';
 
   @override
-  String get readingPageHint => 'Slide or enter the page you reached';
+  String get readingPageHint => 'مرر أو أدخل الصفحة التي وصلت إليها';
 
   @override
-  String get starsLabel => 'stars';
+  String get starsLabel => 'نجوم';
 
   @override
   String byAuthor(String author) {
-    return 'by $author';
+    return 'بقلم $author';
   }
 
   @override
-  String bookMetadata(int year, String genre, int pages) {
-    return '$year · $genre · $pages pages';
-  }
-
-  @override
-  String get bookRatings => 'Book ratings';
+  String get bookRatings => 'تقييمات الكتاب';
 
   @override
   String ratingCount(int count) {
-    return '$count ratings';
+    return '$count تقييمات';
   }
 
   @override
-  String get outOfFive => 'out of 5';
+  String get outOfFive => 'من 5';
 
   @override
-  String get rateBook => 'Rate this book';
+  String get rateBook => 'قيّم هذا الكتاب';
 
   @override
   String yourRatingSaved(int rating) {
-    return 'Your rating: $rating / 5 (saved instantly)';
+    return 'تقييمك: $rating / 5 (تم الحفظ فورًا)';
   }
 
   @override
-  String get tapStarToRate => 'Tap a star to rate this book';
+  String get tapStarToRate => 'اضغط على نجمة لتقييم هذا الكتاب';
 
   @override
   String sellersCount(int count) {
-    return 'Sellers ($count)';
+    return 'البائعون ($count)';
   }
 
   @override
   String availableFromPrice(int price) {
-    return 'Available from $price DA';
+    return 'متاح ابتداءً من $price دج';
   }
 
   @override
-  String get noActiveListings => 'No active listings yet';
+  String get noActiveListings => 'لا توجد إعلانات نشطة بعد';
 
   @override
   String get noOneSellingCopy =>
-      'Nobody is selling this copy yet. List yours in My Store!';
+      'لا أحد يبيع هذا الكتاب بعد. اعرض نسختك في متجري!';
 
   @override
   String get sellerDeliveryNote =>
-      'Delivery or pickup arranged with each seller.';
+      'يتم الاتفاق على التسليم أو الاستلام مع كل بائع.';
 
   @override
-  String get commentsAboutBook => 'Comments about the book';
+  String get commentsAboutBook => 'تعليقات حول الكتاب';
 
   @override
-  String get rateAndComment => 'Rate & comment';
+  String get rateAndComment => 'تقييم وتعليق';
 
   @override
-  String get reviewHint => 'Share your honest thoughts about this book...';
+  String get reviewHint => 'شارك رأيك الصادق حول هذا الكتاب...';
 
   @override
   String get statusReading => 'أقرأ حالياً';
@@ -737,10 +706,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportFakeListing => 'إعلان مزيف أو مضلل';
 
   @override
-  String get postHiddenReportNotice =>
-      'تم إخفاء المنشور. لم تُحفظ البلاغات بعد.';
-
-  @override
   String get bookCompleted => 'مكتمل';
 
   @override
@@ -752,23 +717,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String statusChanged(String status) {
-    return 'تم تغيير الحالة إلى «$status»';
-  }
-
-  @override
   String get postDeletedSuccess => 'تم حذف المنشور.';
 
   @override
-  String get finishedRecently => 'أُنهيت قراءته مؤخراً';
-
-  @override
   String get myStoreTagline => 'كتبك تمنح قراءها فصلاً جديداً.';
-
-  @override
-  String saleListingCount(int count) {
-    return '$count إعلانات للبيع';
-  }
 
   @override
   String get addBook => 'إضافة كتاب';
@@ -814,13 +766,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get yourListing => 'إعلانك';
-
-  @override
   String get listingActive => 'إعلان نشط';
 
   @override
-  String get listingReserved => 'مسحوب';
+  String get listingReserved => 'محجوز';
 
   @override
   String get listingSold => 'مباع';
@@ -891,9 +840,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get featureComingLater => 'ستتوفر هذه الميزة في تحديث قادم.';
-
-  @override
   String get listingVisibleToReaders => 'إعلانك ظاهر للقراء.';
 
   @override
@@ -926,12 +872,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get removeListingWarning =>
       'سيُزال إعلانك من متجر BookHive ولن يتمكن القراء من رؤيته.';
-
-  @override
-  String get couldNotSaveListing => 'تعذر حفظ تعديلات الإعلان.';
-
-  @override
-  String get couldNotRemoveListing => 'تعذر إزالة الإعلان.';
 
   @override
   String get justNow => 'الآن';
@@ -990,9 +930,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sortPrice => 'السعر';
 
   @override
-  String get storeOwnerBooksForSale => 'المتجر · كتب للبيع';
-
-  @override
   String get contactSeller => 'تواصل مع البائع';
 
   @override
@@ -1036,4 +973,1505 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updatedToday => 'تم التحديث اليوم';
+
+  @override
+  String get abandonBook => 'التخلي عن هذا الكتاب';
+
+  @override
+  String get aboutThisCopy => 'عن هذه النسخة';
+
+  @override
+  String get acceptSwap => 'قبول التبادل';
+
+  @override
+  String get acceptSwapHelp =>
+      'سيتم حجز النسختين، وسيرى كل منكما رقم هاتف الآخر.';
+
+  @override
+  String get acceptSwapQuestion => 'هل تقبل هذا التبادل؟';
+
+  @override
+  String activeProposals(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n عرض تبادل نشط',
+      few: '$n عروض تبادل نشطة',
+      two: 'عرضا تبادل نشطان',
+      one: 'عرض تبادل نشط واحد',
+      zero: 'لا توجد عروض تبادل نشطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addAnotherExchange => 'إضافة عرض تبادل آخر';
+
+  @override
+  String addBookTo(String shelf) {
+    return 'إضافة كتاب إلى $shelf';
+  }
+
+  @override
+  String get addCover => 'إضافة غلاف';
+
+  @override
+  String get addExchangeTitle => 'إضافة عرض تبادل';
+
+  @override
+  String get addListingHelp => 'الحقول التي تحمل علامة * إلزامية.';
+
+  @override
+  String get addNoteTitle => 'إضافة ملاحظة';
+
+  @override
+  String get addPicture => 'إضافة صورة';
+
+  @override
+  String get addSaleTitle => 'إضافة كتاب للبيع';
+
+  @override
+  String get addToCatalogue => 'إضافة إلى الفهرس';
+
+  @override
+  String addedToShelf(String shelf) {
+    return 'تم الحفظ في $shelf.';
+  }
+
+  @override
+  String alertBookCommented(String name, String book) {
+    return 'كتب *$name* أيضًا رأيًا عن *$book*.';
+  }
+
+  @override
+  String alertDeadline(String book, String date) {
+    return 'خططت لإنهاء *$book* قبل *$date*.';
+  }
+
+  @override
+  String alertExchangeAccepted(String name, String wanted, String offered) {
+    return 'قبل *$name* عرض التبادل الخاص بك بين *$wanted* و*$offered*.';
+  }
+
+  @override
+  String alertExchangeDeclined(String name, String wanted, String offered) {
+    return 'رفض *$name* عرض التبادل الخاص بك بين *$wanted* و*$offered*.';
+  }
+
+  @override
+  String alertExchangeProposal(String name, String offered, String wanted) {
+    return 'اقترح *$name* تبادلًا للحصول على *$wanted* مقابل *$offered*.';
+  }
+
+  @override
+  String alertListingSaved(int n, String book) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'حفظ $n قارئًا إعلانك *$book*.',
+      few: 'حفظ $n قراء إعلانك *$book*.',
+      two: 'حفظ قارئان إعلانك *$book*.',
+      one: 'حفظ قارئ واحد إعلانك *$book*.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alertPackageActive =>
+      'باقة BookHive الخاصة بك مفعّلة الآن. استمتع!';
+
+  @override
+  String alertPostCommented(String name) {
+    return 'علّق *$name* على منشورك.';
+  }
+
+  @override
+  String alertPostLiked(String name) {
+    return 'أُعجب *$name* بمنشورك.';
+  }
+
+  @override
+  String alertReminder(String book) {
+    return 'قصتك بانتظارك. حان وقت العودة إلى *$book*.';
+  }
+
+  @override
+  String alertReviewLiked(String name, String book) {
+    return 'أُعجب *$name* برأيك في *$book*.';
+  }
+
+  @override
+  String alertSellerReviewed(String name) {
+    return 'ترك *$name* تقييمًا لمتجرك.';
+  }
+
+  @override
+  String alertWishlist(String name, String book) {
+    return 'يبيع *$name* كتابًا تريد قراءته: *$book*.';
+  }
+
+  @override
+  String get allBooks => 'كل الكتب';
+
+  @override
+  String get alreadyInHive => 'لديك حساب في الخلية؟';
+
+  @override
+  String get andWord => 'و';
+
+  @override
+  String get anyLabel => 'الكل';
+
+  @override
+  String get arrangeHandover => 'اتفقا معًا على طريقة التسليم';
+
+  @override
+  String get authorLabel => 'المؤلف';
+
+  @override
+  String get averageReply => 'متوسط الرد';
+
+  @override
+  String awaitingReply(String name) {
+    return 'بانتظار رد $name';
+  }
+
+  @override
+  String get backToLogin => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get badgeForSale => 'للبيع';
+
+  @override
+  String get badgeMostLoved => 'الأكثر حبًا';
+
+  @override
+  String get bioHint => 'ماذا تحب أن تقرأ؟';
+
+  @override
+  String get blurSelectedText => 'إخفاء النص المحدد';
+
+  @override
+  String get bookAbandoned => 'متروك';
+
+  @override
+  String get bookCopied => 'تم نسخ تفاصيل الكتاب. الصقها حيث تشاء للمشاركة.';
+
+  @override
+  String get bookCoverHelp => 'أضف صورة واضحة للغلاف الأمامي.';
+
+  @override
+  String get bookCoverLabel => 'غلاف الكتاب';
+
+  @override
+  String get bookFinishedMessage => 'أحسنت! أصبح الكتاب على رف الكتب المنتهية.';
+
+  @override
+  String get bookForBook => 'كتاب مقابل كتاب. دون أي دفع.';
+
+  @override
+  String get bookForSaleTitle => 'كتاب للبيع';
+
+  @override
+  String get bookLanguageArabic => 'العربية';
+
+  @override
+  String get bookLanguageEnglish => 'الإنجليزية';
+
+  @override
+  String get bookLanguageFrench => 'الفرنسية';
+
+  @override
+  String get bookLanguageLabel => 'لغة الكتاب';
+
+  @override
+  String get bookPaused => 'متوقف مؤقتًا';
+
+  @override
+  String get bookRemoved => 'تمت إزالة الكتاب من مكتبتك.';
+
+  @override
+  String get bookReviewsTitle => 'آراء حول الكتب';
+
+  @override
+  String get bookStaysYours => 'يبقى كتابك لك حتى تتفقا معًا.';
+
+  @override
+  String get bookTitleLabel => 'عنوان الكتاب';
+
+  @override
+  String booksCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n كتابًا',
+      few: '$n كتب',
+      two: 'كتابان',
+      one: 'كتاب واحد',
+      zero: 'لا كتب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get booksForExchange => 'كتب للتبادل';
+
+  @override
+  String booksFrom(String name) {
+    return 'كتب $name';
+  }
+
+  @override
+  String get booksSold => 'كتب مباعة';
+
+  @override
+  String get booksThisYear => 'كتب هذا العام';
+
+  @override
+  String get browseExchangeBooks => 'تصفح كتب التبادل';
+
+  @override
+  String get cancelOrder => 'إلغاء هذا الطلب';
+
+  @override
+  String get changeCover => 'تغيير الغلاف';
+
+  @override
+  String get changeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get changePicture => 'تغيير الصورة';
+
+  @override
+  String get checkHighlightedFields => 'تحقق من الحقول المشار إليها.';
+
+  @override
+  String get checkPageNumbers => 'يجب أن تكون الصفحة الحالية بين 0 وآخر صفحة.';
+
+  @override
+  String get checkSpam => 'لم تصلك؟ تحقق من مجلد الرسائل غير المرغوبة.';
+
+  @override
+  String get chooseAnotherBook => 'اختيار كتاب آخر';
+
+  @override
+  String get chooseBook => 'اختيار كتاب';
+
+  @override
+  String get chooseBookToOffer => 'اختر كتابًا لعرضه';
+
+  @override
+  String get chooseDuration => 'اختر المدة';
+
+  @override
+  String get choosePackage => 'اختر باقتك';
+
+  @override
+  String get chooseStarsFirst => 'اختر عدد النجوم أولًا.';
+
+  @override
+  String get cityHint => 'الجزائر العاصمة';
+
+  @override
+  String get cityLabel => 'المدينة';
+
+  @override
+  String get clearSearch => 'مسح البحث';
+
+  @override
+  String get clearText => 'مسح النص';
+
+  @override
+  String commentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n تعليقًا',
+      few: '$n تعليقات',
+      two: 'تعليقان',
+      one: 'تعليق واحد',
+      zero: 'التعليقات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmPasswordHint => 'أعد كتابة كلمة المرور';
+
+  @override
+  String get confirmPasswordLabel => 'تأكيد كلمة المرور';
+
+  @override
+  String get confirmationMaybeDone =>
+      'ربما تم تأكيد بريدك بالفعل. جرّب تسجيل الدخول.';
+
+  @override
+  String get contactEyebrow => 'للتواصل';
+
+  @override
+  String get contactPhoneLabel => 'هاتف التواصل';
+
+  @override
+  String contactThemAt(String phone) {
+    return 'يمكنك التواصل على $phone';
+  }
+
+  @override
+  String get continueFree => 'المتابعة بالنسخة المجانية';
+
+  @override
+  String get continueToLogin => 'الذهاب إلى تسجيل الدخول';
+
+  @override
+  String get couldNotLoad => 'تعذر تحميل هذه الصفحة';
+
+  @override
+  String get couldNotOpenPhotos => 'تعذر فتح صورك. تحقق من أذونات التطبيق.';
+
+  @override
+  String get createFirstPost => 'اكتب أول منشور لك';
+
+  @override
+  String get createPasswordHint => 'أنشئ كلمة مرور';
+
+  @override
+  String daysLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بقي $n يومًا',
+      few: 'بقيت $n أيام',
+      two: 'بقي يومان',
+      one: 'بقي يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysLeftPace(int n, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بقي $n يومًا',
+      few: 'بقيت $n أيام',
+      two: 'بقي يومان',
+      one: 'بقي يوم واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages صفحة يوميًا',
+      few: '$pages صفحات يوميًا',
+      two: 'صفحتان يوميًا',
+      one: 'صفحة واحدة يوميًا',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String daysOverdue(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'متأخر بـ $n يومًا',
+      few: 'متأخر بـ $n أيام',
+      two: 'متأخر بيومين',
+      one: 'متأخر بيوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysShort(int n) {
+    return '$n ي';
+  }
+
+  @override
+  String get declineSwap => 'رفض';
+
+  @override
+  String get declineSwapHelp => 'سيتم إعلام القارئ برفضك.';
+
+  @override
+  String get declineSwapQuestion => 'هل ترفض هذا التبادل؟';
+
+  @override
+  String get deleteGoal => 'حذف الهدف';
+
+  @override
+  String get deleteGoalQuestion => 'حذف الهدف؟';
+
+  @override
+  String get deleteGoalWarning =>
+      'إزالة هدف الإنهاء هذا؟ سيبقى كتابك وسجل قراءتك في مكتبتي.';
+
+  @override
+  String get deleteNote => 'حذف الملاحظة';
+
+  @override
+  String get deleteNoteQuestion => 'حذف الملاحظة؟';
+
+  @override
+  String get deleteNoteWarning =>
+      'ستُزال الملاحظة من يوميات قراءتك. لن يتغير كتابك ولا منشوراتك.';
+
+  @override
+  String get didNotGetEmail => 'لم تصلك الرسالة؟';
+
+  @override
+  String get doneLabel => 'تم';
+
+  @override
+  String get dueToday => 'الموعد اليوم';
+
+  @override
+  String get durationHelp =>
+      'تدفع مرة واحدة عن كامل المدة. السعر الشهري للمقارنة فقط.';
+
+  @override
+  String get durationMonthly => 'شهري';
+
+  @override
+  String durationMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n شهرًا',
+      few: '$n أشهر',
+      two: 'شهران',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get durationYearly => 'سنوي';
+
+  @override
+  String get editDeadline => 'تعديل الموعد';
+
+  @override
+  String get editGoalTitle => 'تعديل الهدف';
+
+  @override
+  String get editLabel => 'تعديل';
+
+  @override
+  String get editList => 'تعديل القائمة';
+
+  @override
+  String get editNoteTitle => 'تعديل الملاحظة';
+
+  @override
+  String get emailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get emailResent => 'أعدنا إرسال الرسالة.';
+
+  @override
+  String get emailSentSubtitle => 'تفقد بريدك الوارد. الرابط في الطريق إليك.';
+
+  @override
+  String get emailSentTitle => 'تم إرسال الرسالة!';
+
+  @override
+  String get emptyShelfTitle => 'هذا الرف فارغ';
+
+  @override
+  String emptyStoreCounts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'لا إعلانات · $n عرضًا نشطًا',
+      few: 'لا إعلانات · $n عروض نشطة',
+      two: 'لا إعلانات · عرضان نشطان',
+      one: 'لا إعلانات · عرض نشط واحد',
+      zero: 'لا توجد إعلانات أو عروض نشطة بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get enterPasswordHint => 'أدخل كلمة المرور';
+
+  @override
+  String get enterValidEmail => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get enterValidNumber => 'أدخل رقمًا صحيحًا.';
+
+  @override
+  String get enterValidPhone => 'أدخل رقم هاتف صحيحًا.';
+
+  @override
+  String get enterValidPrice => 'أدخل سعرًا أكبر من 0.';
+
+  @override
+  String get enterYourName => 'أدخل اسمك.';
+
+  @override
+  String get exchangeAcceptedStatus => 'مقبول';
+
+  @override
+  String get exchangeBooksTab => 'كتب التبادل';
+
+  @override
+  String get exchangeDeclinedStatus => 'مرفوض';
+
+  @override
+  String get exchangeDetailsTitle => 'تفاصيل التبادل';
+
+  @override
+  String get exchangeIsLive => 'إعلان التبادل الخاص بك منشور الآن';
+
+  @override
+  String get exchangeListingTitle => 'إعلان تبادل';
+
+  @override
+  String get exchangeMessageHint => 'هل يهمك هذا الكتاب؟ أظن أنه سيعجبك!';
+
+  @override
+  String get exchangePending => 'بانتظار الرد';
+
+  @override
+  String get exchangeProposalTitle => 'عرض تبادل';
+
+  @override
+  String get exchangeProposalsTitle => 'عروض التبادل';
+
+  @override
+  String get exchangeWishHint => 'أبحث عن فانتازيا أو واقعية سحرية';
+
+  @override
+  String get exchangeWishLabel => 'ماذا تريد في المقابل؟';
+
+  @override
+  String get exchangeWithdrawnStatus => 'مسحوب';
+
+  @override
+  String get exportNotes => 'نسخ كل الملاحظات';
+
+  @override
+  String get extendPackage => 'تمديد المدة';
+
+  @override
+  String get favoriteGenresLabel => 'الأنواع المفضلة';
+
+  @override
+  String get filterAuthorHint => 'أي مؤلف';
+
+  @override
+  String get finishBookHelp =>
+      'كيف كان؟ تقييمك ورأيك يساعدان القراء الآخرين. يمكنك أيضًا تخطي هذا.';
+
+  @override
+  String get finishBookTitle => 'لقد أنهيته!';
+
+  @override
+  String get finishBy => 'إنهاء قبل';
+
+  @override
+  String get finishedEyebrow => 'قصص أنهيتها';
+
+  @override
+  String get finishingConfirmation => 'جارٍ إكمال التأكيد...';
+
+  @override
+  String finishingGoalOf(String book) {
+    return '$book · هدف الإنهاء';
+  }
+
+  @override
+  String get followOfferInStore => 'يمكنك متابعة عرضك في متجري.';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordHelp =>
+      'أدخل بريد حسابك. سنرسل لك رابطًا لاختيار كلمة مرور جديدة.';
+
+  @override
+  String get forgotPasswordSubtitle => 'لنُعدك إلى خليتك.';
+
+  @override
+  String get formatHardcover => 'غلاف مقوى';
+
+  @override
+  String get formatLabel => 'نوع الغلاف';
+
+  @override
+  String get formatPaperback => 'غلاف ورقي';
+
+  @override
+  String get fullNameHint => 'اسمك';
+
+  @override
+  String get generalNote => 'ملاحظة عامة';
+
+  @override
+  String get goToMyStore => 'الذهاب إلى متجري';
+
+  @override
+  String goalDateSaved(String date) {
+    return 'تم تحديد موعد الإنهاء في $date.';
+  }
+
+  @override
+  String goalDeleted(String book) {
+    return 'تمت إزالة هدف الإنهاء لـ $book.';
+  }
+
+  @override
+  String goalMonthProgress(int done, int target) {
+    return 'هذا الشهر: $done / $target';
+  }
+
+  @override
+  String goodAfternoon(String name) {
+    return 'طاب مساؤك، $name';
+  }
+
+  @override
+  String goodEvening(String name) {
+    return 'مساء الخير، $name';
+  }
+
+  @override
+  String get handoverHint => 'لقاء مباشر أو عبر البريد';
+
+  @override
+  String get handoverLabel => 'طريقة التسليم المفضلة';
+
+  @override
+  String get homeNoBooks => 'لا توجد كتب في هذه الفئة بعد.';
+
+  @override
+  String get homeSearchHint => 'ابحث عن قصتك القادمة...';
+
+  @override
+  String hoursShort(int n) {
+    return '$n س';
+  }
+
+  @override
+  String get keepBrowsing => 'متابعة التصفح';
+
+  @override
+  String lastRead(String when) {
+    return 'آخر قراءة: $when';
+  }
+
+  @override
+  String lastUpdate(String when) {
+    return 'آخر تحديث: $when';
+  }
+
+  @override
+  String get leaveReview => 'اترك تقييمًا';
+
+  @override
+  String get legalNotice => 'بانضمامك فإنك توافق على';
+
+  @override
+  String libraryCounts(int reading, int saved) {
+    return '$reading قيد القراءة · $saved محفوظة';
+  }
+
+  @override
+  String get listedByReader => 'معروض من قارئ في BookHive';
+
+  @override
+  String get listingDescriptionHint =>
+      'رواية دافئة ومرحة. صفحات نظيفة وأثر استعمال بسيط على الزوايا.';
+
+  @override
+  String get listingHiddenFromStore => 'هذا الإعلان غير ظاهر للقراء في المتجر.';
+
+  @override
+  String get listingPublished => 'إعلانك منشور الآن.';
+
+  @override
+  String get listingRemoved => 'تمت إزالة الإعلان.';
+
+  @override
+  String get listingSaved => 'تم حفظ الإعلان.';
+
+  @override
+  String get listingSavedChanges => 'تم تحديث الإعلان.';
+
+  @override
+  String get listingUnsaved => 'تمت الإزالة من إعلاناتك المحفوظة.';
+
+  @override
+  String get makePrivate => 'جعلها خاصة';
+
+  @override
+  String get markAsFinished => 'وضع علامة منتهٍ';
+
+  @override
+  String memberSince(String year) {
+    return 'عضو منذ $year';
+  }
+
+  @override
+  String messageTo(String name) {
+    return 'رسالة إلى $name';
+  }
+
+  @override
+  String get myStoreEmptyTagline => 'متجرك الصغير جاهز متى شئت.';
+
+  @override
+  String get myStoreTitle => 'متجري';
+
+  @override
+  String get newBookDescriptionHint => 'عمّ يتحدث هذا الكتاب؟';
+
+  @override
+  String get newBookTitle => 'إضافة كتاب جديد';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get newPasswordSubtitle => 'اختر كلمة مرور جديدة لحسابك.';
+
+  @override
+  String get newPasswordTitle => 'بداية جديدة.';
+
+  @override
+  String get newToBookHive => 'جديد في BookHive؟';
+
+  @override
+  String get nextChapterStarts => 'الفصل القادم من كتابك يبدأ هنا.';
+
+  @override
+  String get nextPage => 'الصفحة التالية';
+
+  @override
+  String noActiveListingsOf(String username) {
+    return 'لا توجد إعلانات نشطة لدى @$username حاليًا.';
+  }
+
+  @override
+  String get noAvailableBooks => 'لا توجد كتب متاحة';
+
+  @override
+  String get noBookToOffer => 'لم تختر كتابًا لعرضه بعد';
+
+  @override
+  String get noCommentsYet => 'لا توجد تعليقات بعد. ابدأ النقاش.';
+
+  @override
+  String get noEmailApp => 'لم يتم العثور على تطبيق بريد في هذا الجهاز.';
+
+  @override
+  String get noExchangeBooksSubtitle =>
+      'ضع كتابًا أنهيته بين يدي قارئ آخر، واكتشف قصة جديدة.';
+
+  @override
+  String get noExchangeBooksTitle => 'لا توجد كتب متاحة للتبادل';
+
+  @override
+  String get noFinishedFound => 'لم يتم العثور على كتب منتهية';
+
+  @override
+  String get noFinishedYet => 'ستُحفظ هنا الكتب التي تنهيها.';
+
+  @override
+  String get noNotesForBook =>
+      'لا توجد ملاحظات بعد. احفظ فكرة أو اقتباسًا أو سؤالًا.';
+
+  @override
+  String get noNotesFound => 'لا توجد ملاحظة تطابق بحثك.';
+
+  @override
+  String get noNotesTitle => 'لا توجد ملاحظات هنا';
+
+  @override
+  String get noNotesYet => 'افتح كتابًا من مكتبتي لكتابة أول ملاحظة.';
+
+  @override
+  String get noNotificationsHelp =>
+      'ستظهر هنا الإعجابات والتعليقات وعروض التبادل وتذكيرات القراءة.';
+
+  @override
+  String get noPhoneNumber => 'لا يوجد رقم هاتف';
+
+  @override
+  String noPhoneShared(String name) {
+    return 'لم يُضف $name رقم هاتف بعد.';
+  }
+
+  @override
+  String get noProposalsSubtitle =>
+      'انشر إعلان تبادل ليعرض عليك القراء كتبًا من رفوفهم.';
+
+  @override
+  String get noProposalsTitle => 'لا توجد عروض تبادل بعد';
+
+  @override
+  String get noReadersSubtitle =>
+      'جرّب اسمًا آخر. قد يكون صديق القراءة القادم على بُعد حرف واحد.';
+
+  @override
+  String get noReadersTitle => 'لا يوجد قراء بعد';
+
+  @override
+  String get noSavedYet => 'احفظ الكتب التي تريد قراءتها وستنتظرك هنا.';
+
+  @override
+  String get noShelfResults => 'جرّب عنوانًا أو مؤلفًا آخر.';
+
+  @override
+  String get noStoreResults =>
+      'لا شيء مطابق حاليًا. جرّب عوامل تصفية أخرى أو عُد قريبًا.';
+
+  @override
+  String get notInLibraryHelp => 'أضفه إلى رف من صفحة تفاصيله لمتابعة تقدمك.';
+
+  @override
+  String get notInLibraryTitle => 'هذا الكتاب ليس في مكتبتك';
+
+  @override
+  String get noteDeleted => 'تم حذف الملاحظة.';
+
+  @override
+  String noteFrom(String name) {
+    return 'رسالة من $name';
+  }
+
+  @override
+  String get noteHint => 'اكتب ما يدور في ذهنك...';
+
+  @override
+  String get noteIsEmpty => 'اكتب شيئًا أولًا.';
+
+  @override
+  String get noteOptions => 'خيارات الملاحظة';
+
+  @override
+  String get notePrivateAgain => 'لا يرى هذه الملاحظة الآن سواك.';
+
+  @override
+  String get noteSaved => 'تم حفظ الملاحظة.';
+
+  @override
+  String get noteShared => 'يمكن للقراء الآن رؤية هذه الملاحظة في صفحة الكتاب.';
+
+  @override
+  String get noteUpdated => 'تم تحديث الملاحظة.';
+
+  @override
+  String get notesCopied => 'تم نسخ الملاحظات. الصقها حيث تشاء.';
+
+  @override
+  String notesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ملاحظة',
+      few: '$n ملاحظات',
+      two: 'ملاحظتان',
+      one: 'ملاحظة واحدة',
+      zero: 'لا ملاحظات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offerAnotherBook => 'عرض كتاب آخر';
+
+  @override
+  String offerNotFinal(String name) {
+    return 'إرسال العرض لا يُتم التبادل. يمكن لـ $name القبول أو الرفض أولًا.';
+  }
+
+  @override
+  String get offerOnItsWay => 'عرضك في الطريق';
+
+  @override
+  String offerOnItsWayHelp(String name, String offered, String wanted) {
+    return 'سيراجع $name كتاب $offered مقابل $wanted. سيصلك إشعار عند الرد.';
+  }
+
+  @override
+  String get offerWithdrawn => 'تم سحب العرض.';
+
+  @override
+  String get offersFromReaders => 'عروض من قراء آخرين';
+
+  @override
+  String get openEmailApp => 'فتح تطبيق البريد';
+
+  @override
+  String get openLibraryFailed =>
+      'تعذر الوصول إلى Open Library. حاول مجددًا أو اكتب التفاصيل بنفسك.';
+
+  @override
+  String get openLibraryNothing =>
+      'لا نتائج في Open Library. يمكنك كتابة التفاصيل بنفسك.';
+
+  @override
+  String get openLibraryResults => 'من Open Library';
+
+  @override
+  String get openToSwap => 'متاح للتبادل';
+
+  @override
+  String get orderCancelled => 'تم إلغاء الطلب.';
+
+  @override
+  String get orderPackage => 'طلب هذه الباقة';
+
+  @override
+  String get orderPendingHelp =>
+      'طلبك بانتظار الدفع. يفعّل فريق BookHive الباقة عند استلام المبلغ.';
+
+  @override
+  String get orderSent => 'تم استلام الطلب. تبدأ الباقة بعد تأكيد الدفع.';
+
+  @override
+  String outgoingProposals(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n عرضًا مرسلًا',
+      few: '$n عروض مرسلة',
+      two: 'عرضان مرسلان',
+      one: 'عرض مرسل واحد',
+      zero: 'لا عروض بانتظار الرد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownedBy(String name) {
+    return 'يملكه $name';
+  }
+
+  @override
+  String packageActiveUntil(String date) {
+    return 'مفعّلة حتى $date';
+  }
+
+  @override
+  String get packageAdvertising => 'الإعلانات';
+
+  @override
+  String get packageAdvertisingDetails =>
+      'باقة إعلانية منفصلة. لا تشمل مزايا Premium.';
+
+  @override
+  String get packageAdvertisingTagline =>
+      'اعرض إعلاناتك في المساحة الممولة من المتجر.';
+
+  @override
+  String get packageBasic => 'Premium Basic';
+
+  @override
+  String get packageBasicTagline => 'تصفح دون إعلانات.';
+
+  @override
+  String get packagePending => 'الطلب بانتظار الدفع';
+
+  @override
+  String get packagePlus => 'Premium Plus';
+
+  @override
+  String get packagePlusDetails =>
+      'تظهر الكتب التي تبيعها في أعلى الكتب الحديثة ونتائج البحث، مع ظهور أكبر في المتجر.';
+
+  @override
+  String get packagePlusTagline => 'تصفح دون إعلانات + ظهور أكبر لمبيعاتك.';
+
+  @override
+  String get packagesSettings => 'الباقات';
+
+  @override
+  String get packagesSettingsHelp => 'Premium والإعلانات';
+
+  @override
+  String get packagesSubtitle =>
+      'اختر واحدة من باقاتنا الثلاث، أو تابع القراءة مجانًا.';
+
+  @override
+  String get packagesTitle => 'فصل أحلى يبدأ هنا.';
+
+  @override
+  String get packagesWelcome => 'أهلًا بك في الخلية.';
+
+  @override
+  String pageCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n صفحة',
+      few: '$n صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pageCountLabel => 'عدد الصفحات';
+
+  @override
+  String pageLabel(int n) {
+    return 'صفحة $n';
+  }
+
+  @override
+  String pageProgress(int page, int total, int percent) {
+    return 'صفحة $page من $total · $percent%';
+  }
+
+  @override
+  String get pageShort => 'صفحة';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور. أنت مسجل الدخول.';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get passwordRule => 'استخدم 8 أحرف على الأقل، منها رقم.';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get pauseBook => 'إيقاف مؤقت';
+
+  @override
+  String get paymentHelp =>
+      'اطلب من هنا ثم رتّب الدفع مع فريق BookHive. لا يُخصم أي مبلغ داخل التطبيق.';
+
+  @override
+  String percentOff(int n) {
+    return 'خصم $n%';
+  }
+
+  @override
+  String percentReadNoDeadline(int n) {
+    return 'قُرئ $n% · لا موعد بعد';
+  }
+
+  @override
+  String personalNotesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ملاحظة شخصية',
+      few: '$n ملاحظات شخصية',
+      two: 'ملاحظتان شخصيتان',
+      one: 'ملاحظة شخصية واحدة',
+      zero: 'ملاحظات شخصية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneOptionalLabel => 'رقم الهاتف (اختياري)';
+
+  @override
+  String get phoneSharedAfterSwap => 'يظهر فقط للقارئ الذي تقبل تبادله.';
+
+  @override
+  String get phoneShownToBuyers =>
+      'يستخدمه القراء للتواصل معك بشأن هذا الكتاب.';
+
+  @override
+  String get photoTooLarge =>
+      'هذه الصورة كبيرة جدًا. اختر صورة أقل من 10 ميغابايت.';
+
+  @override
+  String get pickFromCatalogue => 'الاختيار من الفهرس';
+
+  @override
+  String get pickerNothingInCatalogue => 'غير موجود في فهرس BookHive بعد.';
+
+  @override
+  String get postNotFound => 'المنشور غير موجود';
+
+  @override
+  String get postNotFoundHelp => 'ربما حذفه صاحبه.';
+
+  @override
+  String get postPublished => 'منشورك أصبح في الخلية.';
+
+  @override
+  String get postTitle => 'منشور';
+
+  @override
+  String get postUpdated => 'تم تحديث المنشور.';
+
+  @override
+  String prelovedFrom(String username) {
+    return 'كتب محبوبة من @$username';
+  }
+
+  @override
+  String get previousPage => 'الصفحة السابقة';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price دج/شهر';
+  }
+
+  @override
+  String priceTotal(String price) {
+    return 'المجموع $price دج';
+  }
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privateLabel => 'خاصة';
+
+  @override
+  String get privateNote => 'ملاحظة خاصة';
+
+  @override
+  String progressSaved(int page, int total) {
+    return 'تم حفظ التقدم: صفحة $page من $total.';
+  }
+
+  @override
+  String get proposalNotFound => 'هذا العرض لم يعد متاحًا.';
+
+  @override
+  String get proposalPublishedTitle => 'تم نشر العرض';
+
+  @override
+  String get proposalSentTitle => 'تم إرسال العرض';
+
+  @override
+  String get proposeExchange => 'اقتراح تبادل';
+
+  @override
+  String get proposeExchangeSubtitle => 'اختر ما ستعرضه وألقِ التحية.';
+
+  @override
+  String get proposeExchangeTitle => 'اقتراح تبادل';
+
+  @override
+  String get proposedExchange => 'اقترح تبادلًا';
+
+  @override
+  String get publishExchange => 'نشر عرض التبادل';
+
+  @override
+  String get publishSale => 'نشر الإعلان';
+
+  @override
+  String get readAgain => 'القراءة مجددًا';
+
+  @override
+  String get readerNotFound => 'القارئ غير موجود';
+
+  @override
+  String readerOfferedFor(String name, String offered, String wanted) {
+    return 'عرض $name كتاب $offered مقابل $wanted';
+  }
+
+  @override
+  String get readerRatings => 'تقييمات القراء';
+
+  @override
+  String get readersCanPropose =>
+      'يمكن للقراء الآن اقتراح تبادل. سنخبرك عند وصول عرض.';
+
+  @override
+  String get readingDeadline => 'موعد إنهاء القراءة';
+
+  @override
+  String get readingEyebrow => 'بين الصفحات';
+
+  @override
+  String receivedTab(int n) {
+    return 'واردة · $n';
+  }
+
+  @override
+  String get receivedYourOffer => 'تلقى عرضك';
+
+  @override
+  String get removeBookQuestion => 'إزالة هذا الكتاب؟';
+
+  @override
+  String get removeBookWarning =>
+      'سيُحذف تقدمك وتقييمك وملاحظاتك عن هذا الكتاب من مكتبتك.';
+
+  @override
+  String get removeFromLibrary => 'إزالة من مكتبتي';
+
+  @override
+  String get removeLabel => 'إزالة';
+
+  @override
+  String get removePicture => 'إزالة الصورة';
+
+  @override
+  String get reportSent => 'تم إرسال البلاغ. أُخفي هذا المنشور من صفحتك.';
+
+  @override
+  String get resendLink => 'إعادة إرسال الرابط';
+
+  @override
+  String get responseRate => 'معدل الرد';
+
+  @override
+  String get resumeBook => 'استئناف القراءة';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get reviewPosted => 'تم نشر رأيك.';
+
+  @override
+  String get reviewProposal => 'مراجعة العرض';
+
+  @override
+  String reviewReader(String name) {
+    return 'تقييم $name';
+  }
+
+  @override
+  String get reviewReaderHelp => 'شارك تجربتك بعد الشراء أو التبادل.';
+
+  @override
+  String get reviewReaderHint =>
+      'هل كان الكتاب كما وُصف؟ هل كان التواصل سهلًا؟';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get saveListing => 'حفظ هذا الإعلان';
+
+  @override
+  String get saveNewPassword => 'حفظ كلمة المرور الجديدة';
+
+  @override
+  String get saveNote => 'حفظ الملاحظة';
+
+  @override
+  String get savedListingsTab => 'المحفوظة';
+
+  @override
+  String get searchFinishedHint => 'ابحث في الكتب المنتهية';
+
+  @override
+  String get searchNotesHint => 'ابحث في ملاحظاتك';
+
+  @override
+  String get searchOpenLibrary => 'البحث في Open Library';
+
+  @override
+  String get searchReadingHint => 'ابحث في قراءاتك الحالية';
+
+  @override
+  String get searchSavedHint => 'ابحث في الكتب المحفوظة';
+
+  @override
+  String get selectTextToBlur => 'حدد أولًا الكلمات التي تريد إخفاءها.';
+
+  @override
+  String get selectedLabel => 'محدد';
+
+  @override
+  String sellerRatingLabel(String rating) {
+    return 'تقييم البائع $rating';
+  }
+
+  @override
+  String get sendLabel => 'إرسال';
+
+  @override
+  String get sendProposal => 'إرسال عرض التبادل';
+
+  @override
+  String get sendVerificationLink => 'إرسال الرابط';
+
+  @override
+  String get sending => 'جارٍ الإرسال...';
+
+  @override
+  String sentTab(int n) {
+    return 'مرسلة · $n';
+  }
+
+  @override
+  String get setFinishByDate => 'تحديد موعد الإنهاء';
+
+  @override
+  String get shareLabel => 'مشاركة';
+
+  @override
+  String get shareOnBookPage => 'مشاركة في صفحة الكتاب';
+
+  @override
+  String get shareToCommunity => 'نشر في المجتمع';
+
+  @override
+  String get sharedLabel => 'مشتركة';
+
+  @override
+  String get sharedNotesTitle => 'ملاحظات القراء';
+
+  @override
+  String shelvesTakingBreather(String name) {
+    return 'رفوف $name في استراحة. زر ملفه الشخصي أو استكشف كتب قراء آخرين.';
+  }
+
+  @override
+  String get sortPage => 'الصفحة';
+
+  @override
+  String get sponsoredLabel => 'إعلان ممول';
+
+  @override
+  String get startReading => 'بدء القراءة';
+
+  @override
+  String startedOn(String date) {
+    return 'بدأ في $date';
+  }
+
+  @override
+  String get statusLabel => 'الحالة';
+
+  @override
+  String get storeFiltersButton => 'تصفية: النوع والحالة والسعر';
+
+  @override
+  String storeOf(String name) {
+    return 'متجر $name';
+  }
+
+  @override
+  String get storeOwnerKind => 'قارئ وبائع';
+
+  @override
+  String get swapAccepted => 'تم قبول التبادل';
+
+  @override
+  String get swapDeclined => 'تم رفض التبادل';
+
+  @override
+  String get termsOfService => 'شروط الاستخدام';
+
+  @override
+  String get toSellEyebrow => 'جاهزة لبيت جديد';
+
+  @override
+  String toSellTabCount(int n) {
+    return 'للبيع · $n';
+  }
+
+  @override
+  String get toSellTitle => 'للبيع';
+
+  @override
+  String get todayWord => 'اليوم';
+
+  @override
+  String get typeBookDetails => 'كتابة التفاصيل بنفسي';
+
+  @override
+  String get underOneHour => '<1 س';
+
+  @override
+  String get unreadLabel => 'غير مقروء';
+
+  @override
+  String get unsaveListing => 'إزالة من المحفوظة';
+
+  @override
+  String get usernameLabel => 'اسم المستخدم';
+
+  @override
+  String get usernameRule =>
+      'استخدم من 3 إلى 30 حرفًا أو رقمًا أو نقطة أو شرطة سفلية.';
+
+  @override
+  String get verificationSentTo => 'أُرسل الرابط إلى';
+
+  @override
+  String get viewExchangeProposals => 'عرض عروض التبادل';
+
+  @override
+  String get viewProposal => 'عرض التفاصيل';
+
+  @override
+  String get viewPublicProfile => 'عرض الملف العام';
+
+  @override
+  String viewStoreOf(String name) {
+    return 'عرض متجر $name >';
+  }
+
+  @override
+  String get viewStoreShort => 'عرض المتجر';
+
+  @override
+  String get viewYourOffer => 'عرض اقتراحك';
+
+  @override
+  String get wantEyebrow => 'مغامراتك القادمة';
+
+  @override
+  String get withdrawOffer => 'سحب عرضي';
+
+  @override
+  String get writeComment => 'اكتب تعليقًا...';
+
+  @override
+  String get writeSomethingFirst => 'اكتب شيئًا أو أضف صورة أولًا.';
+
+  @override
+  String get youGiveYourCopy => 'تعطي · نسختك';
+
+  @override
+  String get youLabel => 'أنت';
+
+  @override
+  String youOfferedFor(String offered, String wanted) {
+    return 'عرضت $offered مقابل $wanted';
+  }
+
+  @override
+  String youReceiveFrom(String name) {
+    return 'تستلم · من $name';
+  }
+
+  @override
+  String youWouldReceive(String book) {
+    return 'ستحصل على $book';
+  }
+
+  @override
+  String get yourNote => 'رسالتك';
+
+  @override
+  String get yourPostsEmpty => 'ستظهر منشوراتك هنا عندما تشارك مع الخلية.';
+
+  @override
+  String get yourPostsSubtitle => 'كل ما شاركته مع الخلية';
+
+  @override
+  String get yourPostsTitle => 'منشوراتك';
+
+  @override
+  String get termsBody =>
+      '‏BookHive مكان للقراء لمتابعة كتبهم ومشاركة أفكارهم وتبادل الكتب فيما بينهم. باستخدامك للتطبيق فإنك توافق على هذه الشروط.\n\nحسابك. قدّم معلومات صحيحة واحتفظ بكلمة المرور لنفسك. أنت مسؤول عما يتم عبر حسابك.\n\nما تشاركه. تحتفظ بحقوقك في منشوراتك وآرائك وملاحظاتك وصورك، وتسمح لـ BookHive بعرضها على القراء الآخرين داخل التطبيق. لا تشارك أي شيء غير قانوني أو مسيء أو مضلل أو مملوك لغيرك.\n\nالبيع والشراء والتبادل. يساعد BookHive القراء على التواصل، لكنه ليس طرفًا في البيع أو التبادل، ولا يستلم ثمن الكتب ولا يوصلها. صف كتبك بصدق، واتفق على السعر والتسليم والدفع مباشرة مع القارئ الآخر.\n\nالباقات. تُطلب باقات Premium والإعلانات من التطبيق وتبدأ بعد أن يؤكد فريق BookHive الدفع. تنتهي في التاريخ المعروض ولا تتجدد تلقائيًا.\n\nالبلاغات. يمكن للقراء الإبلاغ عن المنشورات. ويمكن لفريق BookHive إزالة المحتوى أو إغلاق الحسابات المخالفة لهذه الشروط.\n\nالتعديلات. إذا تغيرت هذه الشروط فستظهر النسخة الجديدة في هذه الصفحة.';
+
+  @override
+  String get privacyBody =>
+      'توضح هذه الصفحة ما يحتفظ به BookHive عنك ومن يمكنه رؤيته.\n\nما نحتفظ به. اسمك واسم المستخدم وبريدك الإلكتروني، وما تختار إضافته من هاتف ومدينة وصورة ونبذة وأنواع مفضلة. وكذلك رفوفك وتقدمك في القراءة وملاحظاتك وأهدافك وتقييماتك ومنشوراتك وإعلاناتك وعروض التبادل وطلبات الباقات.\n\nما يراه القراء الآخرون. اسمك واسم المستخدم وصورتك ونبذتك ومدينتك وأنواعك المفضلة والكتب التي أنهيتها وآراؤك ومنشوراتك وملاحظاتك المشتركة وإعلاناتك.\n\nما يبقى خاصًا. بريدك وملاحظاتك الخاصة وأهدافك وصفحات تقدمك والكتب والإعلانات المحفوظة لا يراها سواك.\n\nرقم هاتفك. يظهر للقراء المسجلين على الكتب التي تعرضها للبيع، وللقارئ الذي تقبل تبادله.\n\nالخدمات المستخدمة. تُخزّن البيانات لدى Supabase. وتُرسل الإشعارات عبر Firebase Cloud Messaging. وعند البحث عن كتاب جديد يُرسل العنوان الذي تكتبه إلى Open Library.\n\nعلى جهازك. يحتفظ التطبيق بنسخة من مكتبتك وأهدافك ليعمل دون اتصال.\n\nخياراتك. يمكنك تعديل ملفك وحذف ملاحظاتك ومنشوراتك وإعلاناتك ورفوفك من التطبيق. لحذف حسابك بالكامل تواصل مع فريق BookHive.';
 }

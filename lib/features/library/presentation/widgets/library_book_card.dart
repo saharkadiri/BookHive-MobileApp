@@ -1,42 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/localization/date_localization.dart';
+import '../../../../core/localization/reading_status_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hive_card.dart';
+import '../../../../core/widgets/star_rating_bar.dart';
+import '../../../../l10n/app_localizations.dart';
+
+void openLibraryEntry(BuildContext context, LibraryEntryModel entry) =>
+    context.push(
+      entry.status == ReadingStatus.wantToRead
+          ? AppRoutes.bookDetailsPath(entry.book.id)
+          : AppRoutes.readingCompanionPath(entry.book.id),
+    );
 
 class LibraryBookCard extends StatelessWidget {
   final LibraryEntryModel entry;
-  final VoidCallback onTap;
 
-  const LibraryBookCard({
-    super.key,
-    required this.entry,
-    required this.onTap,
-  });
+  /// Shows a remove button instead of the arrow.
+  final VoidCallback? onRemove;
+
+  const LibraryBookCard({super.key, required this.entry, this.onRemove});
 
   @override
   Widget build(BuildContext context) {
     final book = entry.book;
     final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
 
     return HiveCard(
-      onTap: onTap,
+      onTap: () => openLibraryEntry(context, entry),
       padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BookCoverArt(
-            title: book.title,
-            author: book.author,
-            startColor: book.coverStartColor,
-            endColor: book.coverEndColor,
-            textColor: book.coverTextColor,
-            width: 64,
-            height: 94,
-            borderRadius: 8,
-          ),
+          BookCoverArt.book(book, width: 64, height: 94, borderRadius: 8),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -46,78 +48,85 @@ class LibraryBookCard extends StatelessWidget {
                   book.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: text.titleMedium,
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  'by ${book.author}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                Text(l10n.byAuthor(book.author), style: text.bodySmall),
                 const SizedBox(height: 8),
-                if (entry.status == ReadingStatus.reading) ...[
-                  Text(
-                    'Page ${entry.currentPage} of ${entry.totalPages} · ${entry.progressPercent}%',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: entry.progress,
-                      minHeight: 6,
-                      backgroundColor: context.borderColor,
-                      color: AppColors.honey,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${entry.chapterLabel ?? 'In progress'} · ${entry.notes.length} ${entry.notes.length == 1 ? 'note' : 'notes'}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ] else if (entry.status == ReadingStatus.finished) ...[
-                  Text(
-                    entry.finishedDateLabel == null
-                        ? l10n.finishedRecently
-                        : l10n.bookFinishedDate(entry.finishedDateLabel!),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: context.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      if (entry.personalRating != null) ...[
-                        const Icon(Icons.star_rounded,
-                            size: 14, color: AppColors.star),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${entry.personalRating}/5 · ',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+                ...switch (entry.status) {
+                  ReadingStatus.reading => [
                       Text(
-                        '${entry.notes.length} ${entry.notes.length == 1 ? 'note' : 'notes'}',
-                        style: Theme.of(context).textTheme.bodySmall,
+                        l10n.pageProgress(
+                          entry.currentPage,
+                          entry.totalPages,
+                          entry.progressPercent,
+                        ),
+                        style: text.titleSmall,
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: LinearProgressIndicator(
+                          value: entry.progress,
+                          minHeight: 6,
+                          backgroundColor: context.borderColor,
+                          color: AppColors.honey,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        [
+                          if (entry.pace != ReadingPace.active)
+                            localizedPace(l10n, entry.pace)
+                          else if (entry.updatedAt != null)
+                            l10n.lastRead(
+                                relativeDate(context, entry.updatedAt)),
+                          l10n.notesCount(entry.notes.length),
+                        ].join(' · '),
+                        style: text.bodySmall,
                       ),
                     ],
-                  ),
-                ] else ...[
-                  Text(
-                    l10n.statusWantToRead,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${book.averageRating.toStringAsFixed(1)} ★ · ${book.pages} pages',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+                  ReadingStatus.finished => [
+                      Text(
+                        entry.completedAt == null
+                            ? l10n.bookCompleted
+                            : l10n.bookFinishedDate(
+                                shortDate(context, entry.completedAt!),
+                              ),
+                        style: text.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      if (entry.personalRating != null)
+                        StarRatingDisplay(
+                          rating: entry.personalRating!.toDouble(),
+                          iconSize: 14,
+                        ),
+                      if (entry.notes.isNotEmpty)
+                        Text(
+                          l10n.notesCount(entry.notes.length),
+                          style: text.bodySmall,
+                        ),
+                    ],
+                  ReadingStatus.wantToRead => [
+                      Text(l10n.statusWantToRead, style: text.titleSmall),
+                      const SizedBox(height: 4),
+                      if (book.pages > 0)
+                        Text(l10n.pageCount(book.pages), style: text.bodySmall),
+                    ],
+                },
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded,
-              size: 20, color: context.textSecondary),
+          if (onRemove != null)
+            IconButton(
+              tooltip: l10n.removeLabel,
+              onPressed: onRemove,
+              icon: const Icon(Icons.delete_outline_rounded,
+                  color: AppColors.danger),
+            )
+          else
+            Icon(Icons.chevron_right_rounded,
+                size: 20, color: context.textSecondary),
         ],
       ),
     );

@@ -19,8 +19,6 @@
   "goodMorning": "Bonjour, {name}",
   "homeGreeting": "Bon retour dans la ruche.",
   "continueReading": "CONTINUER LA LECTURE",
-  "startNextChapter": "Commencez votre prochain chapitre",
-  "startNextChapterSub": "Choisissez un livre pour suivre votre progression et vos notes.",
   "freshFromHive": "Nouveautés de la ruche",
   "discoverTitle": "Découvrir",
   "discoverSubtitle": "Trouvez des livres et des lecteurs",
@@ -37,7 +35,6 @@
   "allListings": "Toutes les annonces",
   "forSale": "À vendre",
   "forExchange": "À échanger",
-  "filtersLabel": "Filtres",
   "fromTheHive": "De la ruche",
   "storeOwners": "Propriétaires de boutiques",
   "communityTitle": "La ruche",
@@ -103,11 +100,8 @@
   "testNotificationTitle": "Test BookHive",
   "testNotificationBody": "Les notifications fonctionnent sur cet appareil.",
   "notificationTestFailed": "Impossible d’afficher la notification. Vérifiez les autorisations.",
-  "booksFinished": "livres terminés",
   "currentlyReadingCount": "en cours de lecture",
   "finishedBooks": "livres terminés",
-  "readingAndSaved": "en lecture · {count} enregistrés",
-  "@readingAndSaved": {"placeholders": {"count": {"type": "String"}}},
   "activeListings": "annonces actives",
   "noSellerReviews": "Aucun avis vendeur pour le moment",
   "communityPostsEmpty": "Vos publications apparaîtront ici lorsque vous partagerez avec la ruche.",
@@ -115,11 +109,9 @@
   "bioLabel": "Biographie",
   "phoneNumberLabel": "Numéro de téléphone",
   "profileUpdated": "Profil mis à jour.",
-  "profileUpdateFailed": "Échec de la mise à jour du profil.",
   "profileImageUploaded": "Photo de profil envoyée.",
   "profileImageUploadFailed": "Échec de l’envoi de la photo de profil.",
   "chooseImageFormat": "Choisissez une image JPG, PNG ou WebP.",
-  "likedYourPost": "a aimé votre publication.",
   "earlierLabel": "PLUS TÔT",
   "tagBookOptional": "Associer un livre (facultatif)",
   "noBookTagged": "Aucun livre associé",
@@ -175,19 +167,70 @@
   "goalsSavedNote": "Vos objectifs de lecture et dates d’échéance sont enregistrés.",
   "goalsReadBooks": "Je veux lire\ndes livres",
   "goalsCompleted": "{completed} livres lus sur {target}",
-  "@goalsCompleted": {"placeholders": {"completed": {"type": "int"}, "target": {"type": "int"}}},
+  "@goalsCompleted": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "goalsTarget": "Objectif : {target}",
-  "@goalsTarget": {"placeholders": {"target": {"type": "int"}}},
+  "@goalsTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "goalsSetYearly": "Touchez + pour définir un objectif annuel",
   "goalsSetMonthly": "Touchez + pour définir un objectif mensuel",
   "goalsYearReached": "Objectif annuel atteint pour {year} !",
-  "@goalsYearReached": {"placeholders": {"year": {"type": "int"}}},
+  "@goalsYearReached": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "goalsMonthReached": "Objectif mensuel atteint pour {month} !",
-  "@goalsMonthReached": {"placeholders": {"month": {"type": "String"}}},
+  "@goalsMonthReached": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "goalsYearRemaining": "Encore {count} livres avant le 31 déc. {year}",
-  "@goalsYearRemaining": {"placeholders": {"count": {"type": "int"}, "year": {"type": "int"}}},
+  "@goalsYearRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "goalsMonthRemaining": "Encore {count} livres avant le {day} {month} {year}",
-  "@goalsMonthRemaining": {"placeholders": {"count": {"type": "int"}, "day": {"type": "int"}, "month": {"type": "String"}, "year": {"type": "int"}}},
+  "@goalsMonthRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "communityEmptyTitle": "Aucune publication pour le moment",
   "communityEmptySubtitle": "Soyez le premier à partager quelque chose avec la ruche.",
   "bookNotFound": "Livre introuvable.",
@@ -197,21 +240,49 @@
   "readingPageHint": "Faites glisser ou saisissez la page atteinte",
   "starsLabel": "étoiles",
   "byAuthor": "par {author}",
-  "@byAuthor": {"placeholders": {"author": {"type": "String"}}},
-  "bookMetadata": "{year} · {genre} · {pages} pages",
-  "@bookMetadata": {"placeholders": {"year": {"type": "int"}, "genre": {"type": "String"}, "pages": {"type": "int"}}},
+  "@byAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
   "bookRatings": "Notes du livre",
   "ratingCount": "{count} notes",
-  "@ratingCount": {"placeholders": {"count": {"type": "int"}}},
+  "@ratingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "outOfFive": "sur 5",
   "rateBook": "Noter ce livre",
   "yourRatingSaved": "Votre note : {rating} / 5 (enregistrée) ",
-  "@yourRatingSaved": {"placeholders": {"rating": {"type": "int"}}},
+  "@yourRatingSaved": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
   "tapStarToRate": "Touchez une étoile pour noter ce livre",
   "sellersCount": "Vendeurs ({count})",
-  "@sellersCount": {"placeholders": {"count": {"type": "int"}}},
+  "@sellersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "availableFromPrice": "Disponible à partir de {price} DA",
-  "@availableFromPrice": {"placeholders": {"price": {"type": "int"}}},
+  "@availableFromPrice": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
   "noActiveListings": "Aucune annonce active pour le moment",
   "noOneSellingCopy": "Personne ne vend encore cet exemplaire. Proposez le vôtre dans Ma boutique !",
   "sellerDeliveryNote": "La livraison ou le retrait est à convenir avec chaque vendeur.",
@@ -220,130 +291,637 @@
   "reviewHint": "Partagez votre avis sincère sur ce livre…",
   "statusReading": "En cours de lecture",
   "statusFinished": "Lu",
-  "statusWantToRead": "À lire"
-  ,"shelfCurrentlyReading": "En cours de lecture"
-  ,"shelfFinishedReading": "Livres terminés"
-  ,"shelfWantToRead": "À lire"
-  ,"copyLink": "Copier le lien"
-  ,"editPost": "Modifier la publication"
-  ,"deletePost": "Supprimer la publication"
-  ,"hidePost": "Masquer la publication"
-  ,"reportPost": "Signaler la publication"
-  ,"postLinkCopied": "Lien de la publication copié"
-  ,"postHidden": "Publication masquée de votre fil"
-  ,"undo": "Annuler"
-  ,"deletePostQuestion": "Supprimer la publication ?"
-  ,"deletePostWarning": "Votre publication sera définitivement supprimée de la ruche. Cette action est irréversible."
-  ,"deletePostConfirm": "Supprimer la publication"
-  ,"couldNotDeletePost": "Impossible de supprimer la publication."
-  ,"reportPostQuestion": "Pourquoi signalez-vous cette publication ? Elle sera également masquée de votre fil."
-  ,"reportUnmarkedSpoiler": "Spoiler non signalé"
-  ,"reportSpam": "Spam ou autopromotion"
-  ,"reportHarassment": "Harcèlement ou commentaire irrespectueux"
-  ,"reportFakeListing": "Annonce fausse ou trompeuse"
-  ,"postHiddenReportNotice": "Publication masquée. Les signalements ne sont pas encore enregistrés."
-  ,"bookCompleted": "Terminé"
-  ,"bookInProgress": "En cours"
-  ,"bookFinishedDate": "Terminé · {date}"
-  ,"@bookFinishedDate": {"placeholders": {"date": {"type": "String"}}}
-  ,"statusChanged": "Statut modifié : « {status} »"
-  ,"@statusChanged": {"placeholders": {"status": {"type": "String"}}}
-  ,"postDeletedSuccess": "Publication supprimée."
-  ,"finishedRecently": "Terminé récemment"
-  ,"myStoreTagline": "Vos livres, leur prochain chapitre."
-  ,"saleListingCount": "{count} annonces de vente"
-  ,"@saleListingCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"addBook": "Ajouter un livre"
-  ,"exchangeBook": "Échanger un livre"
-  ,"storeAllTab": "Tout"
-  ,"salesBooksTab": "À vendre"
-  ,"booksForSale": "Livres à vendre"
-  ,"reviewsAboutMe": "Avis sur ma boutique"
-  ,"sellerReviewCount": "{count} avis"
-  ,"@sellerReviewCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"noWrittenReviews": "Aucun avis écrit pour le moment"
-  ,"inviteReaderReview": "Après un achat ou un échange, invitez le lecteur à partager son expérience."
-  ,"storeAwningEyebrow": "LIVRES DE SECONDE MAIN"
-  ,"storeListingsCount": "{count} annonces"
-  ,"@storeListingsCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"storeReviewsCount": "{count} avis"
-  ,"@storeReviewsCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"yourListing": "Votre annonce"
-  ,"listingActive": "Annonce active"
-  ,"listingReserved": "Retirée"
-  ,"listingSold": "Vendu"
-  ,"conditionNew": "Neuf"
-  ,"conditionLikeNew": "Comme neuf"
-  ,"conditionGood": "Bon état"
-  ,"conditionFair": "État correct"
-  ,"listingSaleCondition": "À vendre · {condition}"
-  ,"@listingSaleCondition": {"placeholders": {"condition": {"type": "String"}}}
-  ,"listingExchangeCondition": "À échanger · {condition}"
-  ,"@listingExchangeCondition": {"placeholders": {"condition": {"type": "String"}}}
-  ,"listingPriceCondition": "{type} · {price}"
-  ,"@listingPriceCondition": {"placeholders": {"type": {"type": "String"}, "price": {"type": "String"}}}
-  ,"listingStatusCondition": "{condition} · {status}"
-  ,"@listingStatusCondition": {"placeholders": {"condition": {"type": "String"}, "status": {"type": "String"}}}
-  ,"listingFromSeller": "Proposé par {seller}"
-  ,"@listingFromSeller": {"placeholders": {"seller": {"type": "String"}}}
-  ,"myStoreEmptyTitle": "Vos étagères vous attendent"
-  ,"myStoreEmptySubtitle": "Mettez un livre en vente ou publiez une proposition d’échange pour commencer."
-  ,"addSaleListing": "Ajouter un livre à vendre"
-  ,"addExchangeProposal": "Proposer un échange"
-  ,"browseStore": "Parcourir la boutique"
-  ,"noSaleBooksTitle": "Aucun livre en vente"
-  ,"noSaleBooksSubtitle": "Faites de la place pour votre prochaine lecture. Publiez votre première annonce quand vous le souhaitez."
-  ,"shopName": "Boutique de {name}"
-  ,"@shopName": {"placeholders": {"name": {"type": "String"}}}
-  ,"featureComingLater": "Cette fonctionnalité sera disponible dans une prochaine mise à jour."
-  ,"listingVisibleToReaders": "Votre annonce est visible par les lecteurs."
-  ,"listingInformation": "Informations sur l’annonce"
-  ,"sellingPriceDA": "Prix de vente (DA)"
-  ,"exchangeNote": "Proposition d’échange"
-  ,"requiredField": "Champ obligatoire"
-  ,"descriptionLabel": "Description"
-  ,"conditionLabel": "État"
-  ,"saveListingChanges": "Enregistrer les modifications"
-  ,"removeListing": "Retirer l’annonce"
-  ,"removeListingQuestion": "Retirer l’annonce ?"
-  ,"removeListingWarning": "Cette annonce sera retirée de la boutique BookHive et ne sera plus visible par les lecteurs."
-  ,"couldNotSaveListing": "Impossible d’enregistrer les modifications de l’annonce."
-  ,"couldNotRemoveListing": "Impossible de retirer l’annonce."
-  ,"justNow": "À l’instant"
-  ,"minutesAgo": "Il y a {count} min"
-  ,"@minutesAgo": {"placeholders": {"count": {"type": "int"}}}
-  ,"hoursAgo": "Il y a {count} h"
-  ,"@hoursAgo": {"placeholders": {"count": {"type": "int"}}}
-  ,"daysAgo": "Il y a {count} j"
-  ,"@daysAgo": {"placeholders": {"count": {"type": "int"}}}
-  ,"updatedJustNow": "Mis à jour à l’instant"
-  ,"editedJustNow": "Modifié à l’instant"
-  ,"sortBy": "Trier par"
-  ,"sortPrefix": "Tri : {sort}"
-  ,"@sortPrefix": {"placeholders": {"sort": {"type": "String"}}}
-  ,"sortRecent": "Récent"
-  ,"sortTitle": "Titre"
-  ,"sortRating": "Note"
-  ,"sortAll": "Tout"
-  ,"sortDate": "Date"
-  ,"sortName": "Nom"
-  ,"sortRate": "Note"
-  ,"sortPrice": "Prix"
-  ,"storeOwnerBooksForSale": "Boutique · Livres à vendre"
-  ,"contactSeller": "Contacter le vendeur"
-  ,"buyBook": "Acheter le livre"
-  ,"removeNotification": "Supprimer la notification"
-  ,"overviewTab": "Vue d’ensemble"
-  ,"readingTabCount": "En cours · {count}"
-  ,"@readingTabCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"finishedTabCount": "Terminés · {count}"
-  ,"@finishedTabCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"wantTabCount": "À lire · {count}"
-  ,"@wantTabCount": {"placeholders": {"count": {"type": "int"}}}
-  ,"arrangeExchange": "Organiser l’échange du livre"
-  ,"contactOutsideApp": "Le contact se fait directement en dehors de BookHive. Convenez d’un retrait ou d’une livraison."
-  ,"copyPhoneNumber": "Copier le numéro de téléphone"
-  ,"phoneCopied": "Numéro copié : {phone}"
-  ,"@phoneCopied": {"placeholders": {"phone": {"type": "String"}}}
-  ,"updatedToday": "Mis à jour aujourd’hui"
+  "statusWantToRead": "À lire",
+  "shelfCurrentlyReading": "En cours de lecture",
+  "shelfFinishedReading": "Livres terminés",
+  "shelfWantToRead": "À lire",
+  "copyLink": "Copier le lien",
+  "editPost": "Modifier la publication",
+  "deletePost": "Supprimer la publication",
+  "hidePost": "Masquer la publication",
+  "reportPost": "Signaler la publication",
+  "postLinkCopied": "Lien de la publication copié",
+  "postHidden": "Publication masquée de votre fil",
+  "undo": "Annuler",
+  "deletePostQuestion": "Supprimer la publication ?",
+  "deletePostWarning": "Votre publication sera définitivement supprimée de la ruche. Cette action est irréversible.",
+  "deletePostConfirm": "Supprimer la publication",
+  "couldNotDeletePost": "Impossible de supprimer la publication.",
+  "reportPostQuestion": "Pourquoi signalez-vous cette publication ? Elle sera également masquée de votre fil.",
+  "reportUnmarkedSpoiler": "Spoiler non signalé",
+  "reportSpam": "Spam ou autopromotion",
+  "reportHarassment": "Harcèlement ou commentaire irrespectueux",
+  "reportFakeListing": "Annonce fausse ou trompeuse",
+  "bookCompleted": "Terminé",
+  "bookInProgress": "En cours",
+  "bookFinishedDate": "Terminé · {date}",
+  "@bookFinishedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "postDeletedSuccess": "Publication supprimée.",
+  "myStoreTagline": "Vos livres, leur prochain chapitre.",
+  "addBook": "Ajouter un livre",
+  "exchangeBook": "Échanger un livre",
+  "storeAllTab": "Tout",
+  "salesBooksTab": "À vendre",
+  "booksForSale": "Livres à vendre",
+  "reviewsAboutMe": "Avis sur ma boutique",
+  "sellerReviewCount": "{count} avis",
+  "@sellerReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noWrittenReviews": "Aucun avis écrit pour le moment",
+  "inviteReaderReview": "Après un achat ou un échange, invitez le lecteur à partager son expérience.",
+  "storeAwningEyebrow": "LIVRES DE SECONDE MAIN",
+  "storeListingsCount": "{count} annonces",
+  "@storeListingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeReviewsCount": "{count} avis",
+  "@storeReviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingActive": "Annonce active",
+  "listingReserved": "Réservé",
+  "listingSold": "Vendu",
+  "conditionNew": "Neuf",
+  "conditionLikeNew": "Comme neuf",
+  "conditionGood": "Bon état",
+  "conditionFair": "État correct",
+  "listingSaleCondition": "À vendre · {condition}",
+  "@listingSaleCondition": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "listingExchangeCondition": "À échanger · {condition}",
+  "@listingExchangeCondition": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "listingPriceCondition": "{type} · {price}",
+  "@listingPriceCondition": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "listingStatusCondition": "{condition} · {status}",
+  "@listingStatusCondition": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "listingFromSeller": "Proposé par {seller}",
+  "@listingFromSeller": {
+    "placeholders": {
+      "seller": {
+        "type": "String"
+      }
+    }
+  },
+  "myStoreEmptyTitle": "Vos étagères vous attendent",
+  "myStoreEmptySubtitle": "Mettez un livre en vente ou publiez une proposition d’échange pour commencer.",
+  "addSaleListing": "Ajouter un livre à vendre",
+  "addExchangeProposal": "Proposer un échange",
+  "browseStore": "Parcourir la boutique",
+  "noSaleBooksTitle": "Aucun livre en vente",
+  "noSaleBooksSubtitle": "Faites de la place pour votre prochaine lecture. Publiez votre première annonce quand vous le souhaitez.",
+  "shopName": "Boutique de {name}",
+  "@shopName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listingVisibleToReaders": "Votre annonce est visible par les lecteurs.",
+  "listingInformation": "Informations sur l’annonce",
+  "sellingPriceDA": "Prix de vente (DA)",
+  "exchangeNote": "Proposition d’échange",
+  "requiredField": "Champ obligatoire",
+  "descriptionLabel": "Description",
+  "conditionLabel": "État",
+  "saveListingChanges": "Enregistrer les modifications",
+  "removeListing": "Retirer l’annonce",
+  "removeListingQuestion": "Retirer l’annonce ?",
+  "removeListingWarning": "Cette annonce sera retirée de la boutique BookHive et ne sera plus visible par les lecteurs.",
+  "justNow": "À l’instant",
+  "minutesAgo": "Il y a {count} min",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "Il y a {count} h",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "Il y a {count} j",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedJustNow": "Mis à jour à l’instant",
+  "editedJustNow": "Modifié à l’instant",
+  "sortBy": "Trier par",
+  "sortPrefix": "Tri : {sort}",
+  "@sortPrefix": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "sortRecent": "Récent",
+  "sortTitle": "Titre",
+  "sortRating": "Note",
+  "sortAll": "Tout",
+  "sortDate": "Date",
+  "sortName": "Nom",
+  "sortRate": "Note",
+  "sortPrice": "Prix",
+  "contactSeller": "Contacter le vendeur",
+  "buyBook": "Acheter le livre",
+  "removeNotification": "Supprimer la notification",
+  "overviewTab": "Vue d’ensemble",
+  "readingTabCount": "En cours · {count}",
+  "@readingTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishedTabCount": "Terminés · {count}",
+  "@finishedTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wantTabCount": "À lire · {count}",
+  "@wantTabCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "arrangeExchange": "Organiser l’échange du livre",
+  "contactOutsideApp": "Le contact se fait directement en dehors de BookHive. Convenez d’un retrait ou d’une livraison.",
+  "copyPhoneNumber": "Copier le numéro de téléphone",
+  "phoneCopied": "Numéro copié : {phone}",
+  "@phoneCopied": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedToday": "Mis à jour aujourd’hui",
+  "abandonBook": "Abandonner ce livre",
+  "aboutThisCopy": "À propos de cet exemplaire",
+  "acceptSwap": "Accepter l’échange",
+  "acceptSwapHelp": "Les deux exemplaires seront réservés et chacun verra le numéro de l’autre.",
+  "acceptSwapQuestion": "Accepter cet échange ?",
+  "activeProposals": "{n, plural, =0{Aucune proposition d’échange active} =1{1 proposition d’échange active} other{{n} propositions d’échange actives}}",
+  "addAnotherExchange": "Ajouter une autre proposition d’échange",
+  "addBookTo": "Ajouter un livre à {shelf}",
+  "addCover": "Ajouter une couverture",
+  "addExchangeTitle": "Ajouter une proposition d’échange",
+  "addListingHelp": "Les champs marqués d’un * sont obligatoires.",
+  "addNoteTitle": "Ajouter une note",
+  "addPicture": "Ajouter une image",
+  "addSaleTitle": "Mettre un livre en vente",
+  "addToCatalogue": "Ajouter au catalogue",
+  "addedToShelf": "Enregistré dans {shelf}.",
+  "alertBookCommented": "*{name}* a aussi donné son avis sur *{book}*.",
+  "alertDeadline": "Vous vouliez finir *{book}* avant le *{date}*.",
+  "alertExchangeAccepted": "*{name}* a accepté votre offre d’échange pour *{wanted}* et *{offered}*.",
+  "alertExchangeDeclined": "*{name}* a refusé votre offre d’échange pour *{wanted}* et *{offered}*.",
+  "alertExchangeProposal": "*{name}* propose un échange pour *{wanted}* contre *{offered}*.",
+  "alertListingSaved": "{n, plural, =1{Votre annonce *{book}* a été enregistrée par 1 lecteur.} other{Votre annonce *{book}* a été enregistrée par {n} lecteurs.}}",
+  "alertPackageActive": "Votre formule BookHive est maintenant active. Profitez-en !",
+  "alertPostCommented": "*{name}* a commenté votre publication.",
+  "alertPostLiked": "*{name}* a aimé votre publication.",
+  "alertReminder": "Votre histoire vous attend. Et si vous repreniez *{book}* ?",
+  "alertReviewLiked": "*{name}* a aimé votre avis sur *{book}*.",
+  "alertSellerReviewed": "*{name}* a laissé un avis sur votre boutique.",
+  "alertWishlist": "*{name}* vend un livre que vous voulez lire : *{book}*.",
+  "allBooks": "Tous les livres",
+  "alreadyInHive": "Déjà dans la ruche ?",
+  "andWord": "et",
+  "anyLabel": "Tous",
+  "arrangeHandover": "Convenez ensemble de la remise",
+  "authorLabel": "Auteur",
+  "averageReply": "Réponse moy.",
+  "awaitingReply": "En attente de la réponse de {name}",
+  "backToLogin": "Retour à la connexion",
+  "badgeForSale": "À vendre",
+  "badgeMostLoved": "Le plus aimé",
+  "bioHint": "Qu’aimez-vous lire ?",
+  "blurSelectedText": "Flouter le texte choisi",
+  "bookAbandoned": "Abandonné",
+  "bookCopied": "Infos du livre copiées. Collez-les où vous voulez.",
+  "bookCoverHelp": "Ajoutez une photo nette de la couverture.",
+  "bookCoverLabel": "Couverture du livre",
+  "bookFinishedMessage": "Bravo ! Le livre est dans vos lectures terminées.",
+  "bookForBook": "Un livre contre un livre. Aucun paiement.",
+  "bookForSaleTitle": "Livre à vendre",
+  "bookLanguageArabic": "Arabe",
+  "bookLanguageEnglish": "Anglais",
+  "bookLanguageFrench": "Français",
+  "bookLanguageLabel": "Langue du livre",
+  "bookPaused": "En pause",
+  "bookRemoved": "Livre retiré de votre bibliothèque.",
+  "bookReviewsTitle": "Avis sur des livres",
+  "bookStaysYours": "Votre livre reste à vous tant que vous n’êtes pas d’accord tous les deux.",
+  "bookTitleLabel": "Titre du livre",
+  "booksCount": "{n, plural, =1{1 livre} other{{n} livres}}",
+  "booksForExchange": "Livres à échanger",
+  "booksFrom": "Les livres de {name}",
+  "booksSold": "Livres vendus",
+  "booksThisYear": "livres cette année",
+  "browseExchangeBooks": "Voir les livres à échanger",
+  "cancelOrder": "Annuler cette commande",
+  "changeCover": "Changer la couverture",
+  "changeEmail": "Changer d’adresse e-mail",
+  "changePicture": "Changer l’image",
+  "checkHighlightedFields": "Vérifiez les champs signalés.",
+  "checkPageNumbers": "La page actuelle doit être entre 0 et la dernière page.",
+  "checkSpam": "Rien reçu ? Regardez dans vos spams.",
+  "chooseAnotherBook": "Choisir un autre livre",
+  "chooseBook": "Choisir un livre",
+  "chooseBookToOffer": "Choisissez un livre à proposer",
+  "chooseDuration": "Choisissez la durée",
+  "choosePackage": "Choisissez votre formule",
+  "chooseStarsFirst": "Choisissez d’abord une note.",
+  "cityHint": "Alger",
+  "cityLabel": "Ville",
+  "clearSearch": "Effacer la recherche",
+  "clearText": "Effacer le texte",
+  "commentsCount": "{n, plural, =0{Commentaires} =1{1 commentaire} other{{n} commentaires}}",
+  "confirmPasswordHint": "Répétez votre mot de passe",
+  "confirmPasswordLabel": "Confirmer le mot de passe",
+  "confirmationMaybeDone": "Votre e-mail est peut-être déjà confirmé. Essayez de vous connecter.",
+  "contactEyebrow": "CONTACT",
+  "contactPhoneLabel": "Téléphone de contact",
+  "contactThemAt": "Vous pouvez le contacter au {phone}",
+  "continueFree": "Continuer avec la version gratuite",
+  "continueToLogin": "Aller à la connexion",
+  "couldNotLoad": "Impossible de charger cette page",
+  "couldNotOpenPhotos": "Impossible d’ouvrir vos photos. Vérifiez les autorisations.",
+  "createFirstPost": "Écrire ma première publication",
+  "createPasswordHint": "Créez un mot de passe",
+  "daysLeft": "{n, plural, =1{1 jour restant} other{{n} jours restants}}",
+  "daysLeftPace": "{n, plural, =1{1 jour restant} other{{n} jours restants}} · {pages, plural, =1{1 page par jour} other{{pages} pages par jour}}",
+  "daysOverdue": "{n, plural, =1{1 jour de retard} other{{n} jours de retard}}",
+  "daysShort": "{n} j",
+  "declineSwap": "Refuser",
+  "declineSwapHelp": "Le lecteur sera informé de votre refus.",
+  "declineSwapQuestion": "Refuser cet échange ?",
+  "deleteGoal": "Supprimer l’objectif",
+  "deleteGoalQuestion": "Supprimer l’objectif ?",
+  "deleteGoalWarning": "Retirer cette date de fin ? Votre livre et votre historique restent dans Ma bibliothèque.",
+  "deleteNote": "Supprimer la note",
+  "deleteNoteQuestion": "Supprimer la note ?",
+  "deleteNoteWarning": "La note sera retirée de votre journal. Votre livre et vos publications ne changent pas.",
+  "didNotGetEmail": "Vous n’avez rien reçu ?",
+  "doneLabel": "Terminé",
+  "dueToday": "C’est pour aujourd’hui",
+  "durationHelp": "Vous payez une fois pour toute la période. Le prix par mois sert à comparer.",
+  "durationMonthly": "Mensuel",
+  "durationMonths": "{n} mois",
+  "durationYearly": "Annuel",
+  "editDeadline": "Modifier la date",
+  "editGoalTitle": "Modifier l’objectif",
+  "editLabel": "Modifier",
+  "editList": "Modifier la liste",
+  "editNoteTitle": "Modifier la note",
+  "emailLabel": "E-mail",
+  "emailResent": "Nous avons renvoyé l’e-mail.",
+  "emailSentSubtitle": "Regardez votre boîte de réception. Le lien arrive.",
+  "emailSentTitle": "E-mail envoyé !",
+  "emptyShelfTitle": "Cette étagère est vide",
+  "emptyStoreCounts": "{n, plural, =0{Aucune annonce ni proposition active} =1{Aucune annonce · 1 proposition active} other{Aucune annonce · {n} propositions actives}}",
+  "enterPasswordHint": "Entrez votre mot de passe",
+  "enterValidEmail": "Entrez une adresse e-mail valide.",
+  "enterValidNumber": "Entrez un nombre valide.",
+  "enterValidPhone": "Entrez un numéro de téléphone valide.",
+  "enterValidPrice": "Entrez un prix supérieur à 0.",
+  "enterYourName": "Entrez votre nom.",
+  "exchangeAcceptedStatus": "Acceptée",
+  "exchangeBooksTab": "À échanger",
+  "exchangeDeclinedStatus": "Refusée",
+  "exchangeDetailsTitle": "Détails de l’échange",
+  "exchangeIsLive": "Votre annonce d’échange est en ligne",
+  "exchangeListingTitle": "Annonce d’échange",
+  "exchangeMessageHint": "Ce livre vous intéresse ? Je pense qu’il va vous plaire !",
+  "exchangePending": "En attente",
+  "exchangeProposalTitle": "Proposition d’échange",
+  "exchangeProposalsTitle": "Propositions d’échange",
+  "exchangeWishHint": "Je cherche de la fantasy ou du réalisme magique",
+  "exchangeWishLabel": "Que voulez-vous en retour ?",
+  "exchangeWithdrawnStatus": "Retirée",
+  "exportNotes": "Copier toutes les notes",
+  "extendPackage": "Prolonger",
+  "favoriteGenresLabel": "Genres préférés",
+  "filterAuthorHint": "Tous les auteurs",
+  "finishBookHelp": "C’était comment ? Votre note et votre avis aident les autres lecteurs. Vous pouvez aussi passer.",
+  "finishBookTitle": "Vous l’avez fini !",
+  "finishBy": "Finir avant le",
+  "finishedEyebrow": "VOS HISTOIRES TERMINÉES",
+  "finishingConfirmation": "Confirmation en cours...",
+  "finishingGoalOf": "{book} · Date de fin",
+  "followOfferInStore": "Suivez votre offre dans Ma boutique.",
+  "forgotPassword": "Mot de passe oublié ?",
+  "forgotPasswordHelp": "Entrez l’e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+  "forgotPasswordSubtitle": "Retrouvons le chemin de votre ruche.",
+  "formatHardcover": "Relié",
+  "formatLabel": "Format",
+  "formatPaperback": "Broché",
+  "fullNameHint": "Votre nom",
+  "generalNote": "Note générale",
+  "goToMyStore": "Aller à ma boutique",
+  "goalDateSaved": "Date de fin fixée au {date}.",
+  "goalDeleted": "Date de fin retirée pour {book}.",
+  "goalMonthProgress": "Ce mois-ci : {done} / {target}",
+  "goodAfternoon": "Bon après-midi, {name}",
+  "goodEvening": "Bonsoir, {name}",
+  "handoverHint": "En main propre ou par la poste",
+  "handoverLabel": "Remise souhaitée",
+  "homeNoBooks": "Il n’y a pas encore de livres dans cette catégorie.",
+  "homeSearchHint": "Trouvez votre prochaine histoire...",
+  "hoursShort": "{n} h",
+  "keepBrowsing": "Continuer à parcourir",
+  "lastRead": "Dernière lecture : {when}",
+  "lastUpdate": "Mis à jour : {when}",
+  "leaveReview": "Laisser un avis",
+  "legalNotice": "En vous inscrivant, vous acceptez les",
+  "libraryCounts": "{reading} en cours · {saved} à lire",
+  "listedByReader": "Proposé par un lecteur BookHive",
+  "listingDescriptionHint": "Une romance drôle et tendre. Pages propres, coins un peu usés.",
+  "listingHiddenFromStore": "Cette annonce n’est pas visible dans la boutique.",
+  "listingPublished": "Votre annonce est en ligne.",
+  "listingRemoved": "Annonce retirée.",
+  "listingSaved": "Annonce enregistrée.",
+  "listingSavedChanges": "Annonce mise à jour.",
+  "listingUnsaved": "Retirée de vos annonces enregistrées.",
+  "makePrivate": "Rendre privée",
+  "markAsFinished": "Marquer comme terminé",
+  "memberSince": "Membre depuis {year}",
+  "messageTo": "Message à {name}",
+  "myStoreEmptyTagline": "Votre petite boutique n’attend que vous.",
+  "myStoreTitle": "Ma boutique",
+  "newBookDescriptionHint": "De quoi parle ce livre ?",
+  "newBookTitle": "Ajouter un nouveau livre",
+  "newPasswordLabel": "Nouveau mot de passe",
+  "newPasswordSubtitle": "Choisissez un nouveau mot de passe pour votre compte.",
+  "newPasswordTitle": "Un nouveau départ.",
+  "newToBookHive": "Nouveau sur BookHive ?",
+  "nextChapterStarts": "Le prochain chapitre de votre livre commence ici.",
+  "nextPage": "Page suivante",
+  "noActiveListingsOf": "@{username} n’a aucune annonce active pour le moment.",
+  "noAvailableBooks": "Aucun livre disponible",
+  "noBookToOffer": "Vous n’avez pas encore choisi de livre à proposer",
+  "noCommentsYet": "Aucun commentaire. Lancez la discussion.",
+  "noEmailApp": "Aucune application e-mail trouvée sur cet appareil.",
+  "noExchangeBooksSubtitle": "Confiez un livre terminé à un autre lecteur et découvrez une nouvelle histoire.",
+  "noExchangeBooksTitle": "Aucun livre à échanger",
+  "noFinishedFound": "Aucun livre terminé trouvé",
+  "noFinishedYet": "Les livres que vous terminez seront gardés ici.",
+  "noNotesForBook": "Aucune note. Gardez une pensée, une citation ou une question.",
+  "noNotesFound": "Aucune note ne correspond à votre recherche.",
+  "noNotesTitle": "Aucune note ici",
+  "noNotesYet": "Ouvrez un livre de Ma bibliothèque pour écrire votre première note.",
+  "noNotificationsHelp": "Les mentions J’aime, commentaires, offres d’échange et rappels de lecture arriveront ici.",
+  "noPhoneNumber": "Aucun numéro de téléphone",
+  "noPhoneShared": "{name} n’a pas encore ajouté de numéro.",
+  "noProposalsSubtitle": "Publiez une annonce d’échange pour que les lecteurs vous proposent un livre.",
+  "noProposalsTitle": "Aucune proposition d’échange",
+  "noReadersSubtitle": "Essayez un autre nom. Votre prochain ami lecteur n’est peut-être qu’à une lettre près.",
+  "noReadersTitle": "Aucun lecteur pour l’instant",
+  "noSavedYet": "Enregistrez les livres à lire, ils vous attendront ici.",
+  "noShelfResults": "Essayez un autre titre ou auteur.",
+  "noStoreResults": "Rien ne correspond pour l’instant. Changez les filtres ou revenez bientôt.",
+  "notInLibraryHelp": "Ajoutez-le à une étagère depuis sa page pour suivre votre lecture.",
+  "notInLibraryTitle": "Ce livre n’est pas dans votre bibliothèque",
+  "noteDeleted": "Note supprimée.",
+  "noteFrom": "Un mot de {name}",
+  "noteHint": "Écrivez ce que vous pensez...",
+  "noteIsEmpty": "Écrivez d’abord quelque chose.",
+  "noteOptions": "Options de la note",
+  "notePrivateAgain": "Vous seul voyez cette note maintenant.",
+  "noteSaved": "Note enregistrée.",
+  "noteShared": "Les lecteurs voient maintenant cette note sur la page du livre.",
+  "noteUpdated": "Note mise à jour.",
+  "notesCopied": "Notes copiées. Collez-les où vous voulez.",
+  "notesCount": "{n, plural, =0{Aucune note} =1{1 note} other{{n} notes}}",
+  "offerAnotherBook": "Proposer un autre livre",
+  "offerNotFinal": "L’envoi d’une offre ne conclut pas l’échange. {name} doit d’abord accepter ou refuser.",
+  "offerOnItsWay": "Votre offre est en route",
+  "offerOnItsWayHelp": "{name} va étudier {offered} en échange de {wanted}. Vous recevrez une notification à sa réponse.",
+  "offerWithdrawn": "Offre retirée.",
+  "offersFromReaders": "Les offres des autres lecteurs",
+  "openEmailApp": "Ouvrir l’application e-mail",
+  "openLibraryFailed": "Open Library est injoignable. Réessayez ou saisissez les informations.",
+  "openLibraryNothing": "Aucun résultat sur Open Library. Vous pouvez saisir les informations.",
+  "openLibraryResults": "Depuis Open Library",
+  "openToSwap": "Ouvert à un échange",
+  "orderCancelled": "Commande annulée.",
+  "orderPackage": "Commander cette formule",
+  "orderPendingHelp": "Votre commande attend le paiement. L’équipe BookHive active la formule dès sa réception.",
+  "orderSent": "Commande reçue. La formule démarre après confirmation du paiement.",
+  "outgoingProposals": "{n, plural, =0{Aucune offre en attente} =1{1 proposition envoyée} other{{n} propositions envoyées}}",
+  "ownedBy": "Appartient à {name}",
+  "packageActiveUntil": "Active jusqu’au {date}",
+  "packageAdvertising": "Publicité",
+  "packageAdvertisingDetails": "Une formule publicitaire séparée. Elle n’inclut pas les avantages Premium.",
+  "packageAdvertisingTagline": "Vos annonces dans l’espace sponsorisé de la boutique.",
+  "packageBasic": "Premium Basic",
+  "packageBasicTagline": "Navigation sans publicité.",
+  "packagePending": "Commande en attente de paiement",
+  "packagePlus": "Premium Plus",
+  "packagePlusDetails": "Vos livres en vente apparaissent en haut des nouveautés et des recherches, et sont plus visibles dans la boutique.",
+  "packagePlusTagline": "Sans publicité + plus de visibilité pour vos ventes.",
+  "packagesSettings": "Formules",
+  "packagesSettingsHelp": "Premium et publicité",
+  "packagesSubtitle": "Choisissez l’une de nos trois formules, ou continuez gratuitement.",
+  "packagesTitle": "Un chapitre plus doux commence ici.",
+  "packagesWelcome": "C’EST FAIT. BIENVENUE DANS LA RUCHE.",
+  "pageCount": "{n, plural, =1{1 page} other{{n} pages}}",
+  "pageCountLabel": "Nombre de pages",
+  "pageLabel": "Page {n}",
+  "pageProgress": "Page {page} sur {total} · {percent} %",
+  "pageShort": "Page",
+  "passwordChanged": "Mot de passe changé. Vous êtes connecté.",
+  "passwordLabel": "Mot de passe",
+  "passwordRule": "Utilisez au moins 8 caractères, dont un chiffre.",
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas.",
+  "pauseBook": "Mettre en pause",
+  "paymentHelp": "Commandez ici, puis réglez avec l’équipe BookHive. Rien n’est débité dans l’application.",
+  "percentOff": "-{n} %",
+  "percentReadNoDeadline": "{n} % lu · Pas de date de fin",
+  "personalNotesCount": "{n, plural, =0{Notes personnelles} =1{1 note personnelle} other{{n} notes personnelles}}",
+  "phoneOptionalLabel": "Téléphone (facultatif)",
+  "phoneSharedAfterSwap": "Visible uniquement par le lecteur dont vous acceptez l’échange.",
+  "phoneShownToBuyers": "Les lecteurs l’utilisent pour vous contacter au sujet de ce livre.",
+  "photoTooLarge": "Cette photo est trop lourde. Choisissez-en une de moins de 10 Mo.",
+  "pickFromCatalogue": "Choisir dans le catalogue",
+  "pickerNothingInCatalogue": "Pas encore dans le catalogue BookHive.",
+  "postNotFound": "Publication introuvable",
+  "postNotFoundHelp": "Son auteur l’a peut-être supprimée.",
+  "postPublished": "Votre publication est dans la ruche.",
+  "postTitle": "Publication",
+  "postUpdated": "Publication mise à jour.",
+  "prelovedFrom": "Les livres déjà aimés de @{username}",
+  "previousPage": "Page précédente",
+  "pricePerMonth": "{price} DZD/mois",
+  "priceTotal": "{price} DZD au total",
+  "privacyPolicy": "Politique de confidentialité",
+  "privateLabel": "Privée",
+  "privateNote": "Note privée",
+  "progressSaved": "Progression enregistrée : page {page} sur {total}.",
+  "proposalNotFound": "Cette proposition n’est plus disponible.",
+  "proposalPublishedTitle": "Proposition publiée",
+  "proposalSentTitle": "Proposition envoyée",
+  "proposeExchange": "Proposer un échange",
+  "proposeExchangeSubtitle": "Choisissez ce que vous proposez et dites bonjour.",
+  "proposeExchangeTitle": "Proposer un échange",
+  "proposedExchange": "A proposé un échange",
+  "publishExchange": "Publier la proposition",
+  "publishSale": "Publier l’annonce",
+  "readAgain": "Relire",
+  "readerNotFound": "Lecteur introuvable",
+  "readerOfferedFor": "{name} propose {offered} contre {wanted}",
+  "readerRatings": "Notes des lecteurs",
+  "readersCanPropose": "Les lecteurs peuvent maintenant proposer un échange. Nous vous préviendrons à chaque offre.",
+  "readingDeadline": "Date de fin de lecture",
+  "readingEyebrow": "ENTRE LES PAGES",
+  "receivedTab": "Reçues · {n}",
+  "receivedYourOffer": "A reçu votre offre",
+  "removeBookQuestion": "Retirer ce livre ?",
+  "removeBookWarning": "Votre progression, votre note et vos notes sur ce livre seront supprimées de votre bibliothèque.",
+  "removeFromLibrary": "Retirer de ma bibliothèque",
+  "removeLabel": "Retirer",
+  "removePicture": "Retirer l’image",
+  "reportSent": "Signalement envoyé. Cette publication est masquée.",
+  "resendLink": "Renvoyer le lien",
+  "responseRate": "Taux de réponse",
+  "resumeBook": "Reprendre la lecture",
+  "retry": "Réessayer",
+  "reviewPosted": "Avis publié.",
+  "reviewProposal": "Voir la proposition",
+  "reviewReader": "Donner un avis sur {name}",
+  "reviewReaderHelp": "Partagez votre expérience après un achat ou un échange.",
+  "reviewReaderHint": "Le livre était-il conforme ? Le lecteur était-il joignable ?",
+  "saveChanges": "Enregistrer",
+  "saveListing": "Enregistrer cette annonce",
+  "saveNewPassword": "Enregistrer le mot de passe",
+  "saveNote": "Enregistrer la note",
+  "savedListingsTab": "Enregistrées",
+  "searchFinishedHint": "Chercher dans les livres terminés",
+  "searchNotesHint": "Chercher dans vos notes",
+  "searchOpenLibrary": "Chercher sur Open Library",
+  "searchReadingHint": "Chercher dans vos lectures en cours",
+  "searchSavedHint": "Chercher dans les livres à lire",
+  "selectTextToBlur": "Sélectionnez d’abord les mots à flouter.",
+  "selectedLabel": "Sélectionné",
+  "sellerRatingLabel": "Note vendeur {rating}",
+  "sendLabel": "Envoyer",
+  "sendProposal": "Envoyer la proposition",
+  "sendVerificationLink": "Envoyer le lien",
+  "sending": "Envoi...",
+  "sentTab": "Envoyées · {n}",
+  "setFinishByDate": "Fixer une date de fin",
+  "shareLabel": "Partager",
+  "shareOnBookPage": "Partager sur la page du livre",
+  "shareToCommunity": "Publier dans la communauté",
+  "sharedLabel": "Partagée",
+  "sharedNotesTitle": "Notes de lecteurs",
+  "shelvesTakingBreather": "Les étagères de {name} font une pause. Visitez son profil ou explorez d’autres livres.",
+  "sortPage": "Page",
+  "sponsoredLabel": "Sponsorisé",
+  "startReading": "Commencer la lecture",
+  "startedOn": "Commencé le {date}",
+  "statusLabel": "Statut",
+  "storeFiltersButton": "Filtres : genre, état et prix",
+  "storeOf": "La boutique de {name}",
+  "storeOwnerKind": "Lecteur et vendeur",
+  "swapAccepted": "Échange accepté",
+  "swapDeclined": "Échange refusé",
+  "termsOfService": "Conditions d’utilisation",
+  "toSellEyebrow": "PRÊTS POUR UN NOUVEAU FOYER",
+  "toSellTabCount": "À vendre · {n}",
+  "toSellTitle": "À vendre",
+  "todayWord": "Aujourd’hui",
+  "typeBookDetails": "Saisir les informations",
+  "underOneHour": "<1 h",
+  "unreadLabel": "Non lu",
+  "unsaveListing": "Retirer des enregistrées",
+  "usernameLabel": "Nom d’utilisateur",
+  "usernameRule": "Utilisez 3 à 30 lettres, chiffres, points ou tirets bas.",
+  "verificationSentTo": "Lien envoyé à",
+  "viewExchangeProposals": "Voir les propositions d’échange",
+  "viewProposal": "Voir la proposition",
+  "viewPublicProfile": "Voir le profil public",
+  "viewStoreOf": "Voir la boutique de {name} >",
+  "viewStoreShort": "Voir la boutique",
+  "viewYourOffer": "Voir votre offre",
+  "wantEyebrow": "VOS PROCHAINES AVENTURES",
+  "withdrawOffer": "Retirer mon offre",
+  "writeComment": "Écrire un commentaire...",
+  "writeSomethingFirst": "Écrivez un texte ou ajoutez une image.",
+  "youGiveYourCopy": "Vous donnez · Votre exemplaire",
+  "youLabel": "Vous",
+  "youOfferedFor": "Vous proposez {offered} contre {wanted}",
+  "youReceiveFrom": "Vous recevez · De {name}",
+  "youWouldReceive": "Vous recevriez {book}",
+  "yourNote": "Votre message",
+  "yourPostsEmpty": "Vos publications apparaîtront ici quand vous partagerez avec la ruche.",
+  "yourPostsSubtitle": "Tout ce que vous avez partagé avec la ruche",
+  "yourPostsTitle": "Vos publications",
+  "termsBody": "BookHive permet aux lecteurs de suivre leurs lectures, de partager leurs idées et de faire circuler leurs livres. En utilisant l’application, vous acceptez ces conditions.\n\nVotre compte. Donnez des informations exactes et gardez votre mot de passe pour vous. Vous êtes responsable de l’utilisation de votre compte.\n\nCe que vous partagez. Vous gardez vos droits sur vos publications, avis, notes et photos. Vous autorisez BookHive à les montrer aux autres lecteurs dans l’application. Ne partagez rien d’illégal, d’insultant, de trompeur ou qui appartient à quelqu’un d’autre.\n\nAchat, vente et échange. BookHive met les lecteurs en relation. L’application ne participe ni à la vente ni à l’échange, n’encaisse aucun paiement pour les livres et ne les livre pas. Décrivez vos livres honnêtement et convenez du prix, de la remise et du paiement directement avec l’autre lecteur.\n\nFormules. Les formules Premium et Publicité se commandent dans l’application et démarrent quand l’équipe BookHive a confirmé votre paiement. Elles se terminent à la date affichée et ne se renouvellent pas toutes seules.\n\nSignalements. Les lecteurs peuvent signaler des publications. L’équipe BookHive peut retirer un contenu ou fermer un compte qui ne respecte pas ces conditions.\n\nModifications. Si ces conditions changent, la nouvelle version est affichée sur cette page.",
+  "privacyBody": "Cette page explique ce que BookHive garde à votre sujet et qui peut le voir.\n\nCe que nous gardons. Votre nom, votre nom d’utilisateur, votre e-mail, ainsi que le téléphone, la ville, la photo, la bio et les genres préférés que vous ajoutez. Aussi vos étagères, votre progression, vos notes, objectifs, évaluations, publications, annonces, offres d’échange et commandes.\n\nCe que voient les autres lecteurs. Votre nom, nom d’utilisateur, photo, bio, ville, genres préférés, livres terminés, avis, publications, notes partagées et annonces.\n\nCe qui reste privé. Votre e-mail, vos notes privées, objectifs, pages lues, livres à lire et annonces enregistrées ne sont visibles que par vous.\n\nVotre téléphone. Il est montré aux lecteurs connectés sur les livres que vous vendez, et au lecteur dont vous acceptez l’échange.\n\nServices utilisés. Les données sont stockées chez Supabase. Les notifications passent par Firebase Cloud Messaging. Quand vous cherchez un nouveau livre, le titre saisi est envoyé à Open Library.\n\nSur votre appareil. L’application garde une copie de votre bibliothèque et de vos objectifs pour s’ouvrir hors ligne.\n\nVos choix. Vous pouvez modifier votre profil et supprimer vos notes, publications, annonces et étagères dans l’application. Pour supprimer tout votre compte, contactez l’équipe BookHive."
 }

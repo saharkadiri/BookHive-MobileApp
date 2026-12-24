@@ -14,6 +14,7 @@ class StoreListingCard extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onActionTap;
   final bool isOwnListing;
+  final bool isSponsored;
 
   const StoreListingCard({
     super.key,
@@ -21,6 +22,7 @@ class StoreListingCard extends StatelessWidget {
     required this.actionLabel,
     required this.onActionTap,
     this.isOwnListing = false,
+    this.isSponsored = false,
   });
 
   @override
@@ -38,12 +40,8 @@ class StoreListingCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BookCoverArt(
-                title: listing.title,
-                author: listing.author,
-                startColor: listing.coverStartColor,
-                endColor: listing.coverEndColor,
-                textColor: listing.coverTextColor,
+              BookCoverArt.listing(
+                listing,
                 width: 68,
                 height: 98,
                 borderRadius: 9,
@@ -65,7 +63,7 @@ class StoreListingCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        badgeLabel,
+                        isSponsored ? l10n.sponsoredLabel : badgeLabel,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -89,12 +87,12 @@ class StoreListingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      listing.formattedPrice,
+                      localizedListingPrice(l10n, listing),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             color: listing.isForSale
                                 ? context.textPrimary
-                                : AppColors.honeyDark,
+                                : context.accentText,
                           ),
                     ),
                     const SizedBox(height: 2),
@@ -165,7 +163,10 @@ class SellerRowCard extends StatelessWidget {
                           ),
                     ),
                     Text(
-                      '${listing.sellerCity} · ${listing.condition}',
+                      [
+                        if (listing.sellerCity.isNotEmpty) listing.sellerCity,
+                        localizedListingCondition(l10n, listing.condition),
+                      ].join(' · '),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -180,18 +181,19 @@ class SellerRowCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded,
-                          size: 13, color: AppColors.star),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${listing.sellerRating} (${listing.sellerReviewCount})',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+                  if (listing.sellerReviewCount > 0)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star_rounded,
+                            size: 13, color: AppColors.star),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${listing.sellerRating} (${listing.sellerReviewCount})',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ],

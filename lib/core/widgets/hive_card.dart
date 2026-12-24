@@ -47,6 +47,7 @@ class HiveSectionHeader extends StatelessWidget {
   final String? eyebrow;
   final String? actionLabel;
   final VoidCallback? onActionTap;
+  final String? fontFamily;
 
   const HiveSectionHeader({
     super.key,
@@ -54,6 +55,7 @@ class HiveSectionHeader extends StatelessWidget {
     this.eyebrow,
     this.actionLabel,
     this.onActionTap,
+    this.fontFamily,
   });
 
   @override
@@ -68,23 +70,35 @@ class HiveSectionHeader extends StatelessWidget {
               if (eyebrow != null) ...[
                 Text(
                   eyebrow!.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelSmall,
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(color: context.accentText),
                 ),
                 const SizedBox(height: 2),
               ],
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                title,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontFamily: fontFamily),
+              ),
             ],
           ),
         ),
         if (actionLabel != null && onActionTap != null)
-          GestureDetector(
+          InkWell(
             onTap: onActionTap,
-            child: Text(
-              actionLabel!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: context.textSecondary,
-                  ),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Text(
+                actionLabel!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: context.textSecondary,
+                    ),
+              ),
             ),
           ),
       ],
@@ -131,7 +145,11 @@ class HiveStatsCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(item.$2, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    item.$2,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),

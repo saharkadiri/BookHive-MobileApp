@@ -68,9 +68,9 @@ class NotificationModel extends Equatable {
     return NotificationModel(
       id: row['id'] as String,
       type: type,
-      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '')
-              ?.toLocal() ??
-          DateTime.now(),
+      createdAt:
+          DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal() ??
+              DateTime.now(),
       actorName: row['actor_name'] as String? ?? '',
       primaryBold: row['primary_bold'] as String?,
       secondaryBold: row['secondary_bold'] as String?,

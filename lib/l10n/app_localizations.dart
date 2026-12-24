@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -214,18 +211,6 @@ abstract class AppLocalizations {
   /// **'CONTINUE READING'**
   String get continueReading;
 
-  /// No description provided for @startNextChapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Start your next chapter'**
-  String get startNextChapter;
-
-  /// No description provided for @startNextChapterSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a book from the hive to track progress & notes.'**
-  String get startNextChapterSub;
-
   /// No description provided for @freshFromHive.
   ///
   /// In en, this message translates to:
@@ -321,12 +306,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For exchange'**
   String get forExchange;
-
-  /// No description provided for @filtersLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get filtersLabel;
 
   /// No description provided for @fromTheHive.
   ///
@@ -718,12 +697,6 @@ abstract class AppLocalizations {
   /// **'Could not show the test notification. Check notification permissions.'**
   String get notificationTestFailed;
 
-  /// No description provided for @booksFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'books finished'**
-  String get booksFinished;
-
   /// No description provided for @currentlyReadingCount.
   ///
   /// In en, this message translates to:
@@ -735,12 +708,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'finished books'**
   String get finishedBooks;
-
-  /// No description provided for @readingAndSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'reading · {count} saved'**
-  String readingAndSaved(String count);
 
   /// No description provided for @activeListings.
   ///
@@ -784,12 +751,6 @@ abstract class AppLocalizations {
   /// **'Profile updated.'**
   String get profileUpdated;
 
-  /// No description provided for @profileUpdateFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile update failed.'**
-  String get profileUpdateFailed;
-
   /// No description provided for @profileImageUploaded.
   ///
   /// In en, this message translates to:
@@ -807,12 +768,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a JPG, PNG, or WebP image.'**
   String get chooseImageFormat;
-
-  /// No description provided for @likedYourPost.
-  ///
-  /// In en, this message translates to:
-  /// **'liked your post.'**
-  String get likedYourPost;
 
   /// No description provided for @earlierLabel.
   ///
@@ -1240,12 +1195,6 @@ abstract class AppLocalizations {
   /// **'by {author}'**
   String byAuthor(String author);
 
-  /// No description provided for @bookMetadata.
-  ///
-  /// In en, this message translates to:
-  /// **'{year} · {genre} · {pages} pages'**
-  String bookMetadata(int year, String genre, int pages);
-
   /// No description provided for @bookRatings.
   ///
   /// In en, this message translates to:
@@ -1468,12 +1417,6 @@ abstract class AppLocalizations {
   /// **'Fake or misleading listing'**
   String get reportFakeListing;
 
-  /// No description provided for @postHiddenReportNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Post hidden from your feed. Reports are not stored yet.'**
-  String get postHiddenReportNotice;
-
   /// No description provided for @bookCompleted.
   ///
   /// In en, this message translates to:
@@ -1492,35 +1435,17 @@ abstract class AppLocalizations {
   /// **'Finished · {date}'**
   String bookFinishedDate(String date);
 
-  /// No description provided for @statusChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Status changed to \"{status}\"'**
-  String statusChanged(String status);
-
   /// No description provided for @postDeletedSuccess.
   ///
   /// In en, this message translates to:
   /// **'Post deleted.'**
   String get postDeletedSuccess;
 
-  /// No description provided for @finishedRecently.
-  ///
-  /// In en, this message translates to:
-  /// **'Finished recently'**
-  String get finishedRecently;
-
   /// No description provided for @myStoreTagline.
   ///
   /// In en, this message translates to:
   /// **'Your books. Their next chapter.'**
   String get myStoreTagline;
-
-  /// No description provided for @saleListingCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} sale listings'**
-  String saleListingCount(int count);
 
   /// No description provided for @addBook.
   ///
@@ -1594,12 +1519,6 @@ abstract class AppLocalizations {
   /// **'{count} reviews'**
   String storeReviewsCount(int count);
 
-  /// No description provided for @yourListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Your listing'**
-  String get yourListing;
-
   /// No description provided for @listingActive.
   ///
   /// In en, this message translates to:
@@ -1609,7 +1528,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingReserved.
   ///
   /// In en, this message translates to:
-  /// **'Withdrawn'**
+  /// **'Reserved'**
   String get listingReserved;
 
   /// No description provided for @listingSold.
@@ -1720,12 +1639,6 @@ abstract class AppLocalizations {
   /// **'{name}\'s Bookshop'**
   String shopName(String name);
 
-  /// No description provided for @featureComingLater.
-  ///
-  /// In en, this message translates to:
-  /// **'This feature is coming in a future update.'**
-  String get featureComingLater;
-
   /// No description provided for @listingVisibleToReaders.
   ///
   /// In en, this message translates to:
@@ -1791,18 +1704,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This removes your listing from the BookHive Store. Readers will no longer see it.'**
   String get removeListingWarning;
-
-  /// No description provided for @couldNotSaveListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save listing changes.'**
-  String get couldNotSaveListing;
-
-  /// No description provided for @couldNotRemoveListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not remove listing.'**
-  String get couldNotRemoveListing;
 
   /// No description provided for @justNow.
   ///
@@ -1900,12 +1801,6 @@ abstract class AppLocalizations {
   /// **'Price'**
   String get sortPrice;
 
-  /// No description provided for @storeOwnerBooksForSale.
-  ///
-  /// In en, this message translates to:
-  /// **'Store owner · Books for sale'**
-  String get storeOwnerBooksForSale;
-
   /// No description provided for @contactSeller.
   ///
   /// In en, this message translates to:
@@ -1977,6 +1872,2430 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated today'**
   String get updatedToday;
+
+  /// No description provided for @abandonBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandon this book'**
+  String get abandonBook;
+
+  /// No description provided for @aboutThisCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'About this copy'**
+  String get aboutThisCopy;
+
+  /// No description provided for @acceptSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept exchange'**
+  String get acceptSwap;
+
+  /// No description provided for @acceptSwapHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Both listed copies will be reserved, and you will each see the other\'s phone number.'**
+  String get acceptSwapHelp;
+
+  /// No description provided for @acceptSwapQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this exchange?'**
+  String get acceptSwapQuestion;
+
+  /// No description provided for @activeProposals.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No active exchange proposals} =1{1 active exchange proposal} other{{n} active exchange proposals}}'**
+  String activeProposals(int n);
+
+  /// No description provided for @addAnotherExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another exchange proposal'**
+  String get addAnotherExchange;
+
+  /// No description provided for @addBookTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a book to {shelf}'**
+  String addBookTo(String shelf);
+
+  /// No description provided for @addCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cover'**
+  String get addCover;
+
+  /// No description provided for @addExchangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an exchange proposal'**
+  String get addExchangeTitle;
+
+  /// No description provided for @addListingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields marked with * are required.'**
+  String get addListingHelp;
+
+  /// No description provided for @addNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get addNoteTitle;
+
+  /// No description provided for @addPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a picture'**
+  String get addPicture;
+
+  /// No description provided for @addSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a book for sale'**
+  String get addSaleTitle;
+
+  /// No description provided for @addToCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the catalogue'**
+  String get addToCatalogue;
+
+  /// No description provided for @addedToShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {shelf}.'**
+  String addedToShelf(String shelf);
+
+  /// No description provided for @alertBookCommented.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* also reviewed *{book}*.'**
+  String alertBookCommented(String name, String book);
+
+  /// No description provided for @alertDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'You planned to finish *{book}* by *{date}*.'**
+  String alertDeadline(String book, String date);
+
+  /// No description provided for @alertExchangeAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* accepted your exchange offer for *{wanted}* and *{offered}*.'**
+  String alertExchangeAccepted(String name, String wanted, String offered);
+
+  /// No description provided for @alertExchangeDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* declined your exchange offer for *{wanted}* and *{offered}*.'**
+  String alertExchangeDeclined(String name, String wanted, String offered);
+
+  /// No description provided for @alertExchangeProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* proposed an exchange for *{wanted}*, offering *{offered}*.'**
+  String alertExchangeProposal(String name, String offered, String wanted);
+
+  /// No description provided for @alertListingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Your listing *{book}* was saved by 1 reader.} other{Your listing *{book}* was saved by {n} readers.}}'**
+  String alertListingSaved(int n, String book);
+
+  /// No description provided for @alertPackageActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your BookHive package is now active. Enjoy!'**
+  String get alertPackageActive;
+
+  /// No description provided for @alertPostCommented.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* commented on your post.'**
+  String alertPostCommented(String name);
+
+  /// No description provided for @alertPostLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* liked your post.'**
+  String alertPostLiked(String name);
+
+  /// No description provided for @alertReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story is waiting. Time to pick up *{book}* again.'**
+  String alertReminder(String book);
+
+  /// No description provided for @alertReviewLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* liked your review of *{book}*.'**
+  String alertReviewLiked(String name, String book);
+
+  /// No description provided for @alertSellerReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* left a review on your shop.'**
+  String alertSellerReviewed(String name);
+
+  /// No description provided for @alertWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'*{name}* is selling a book you want: *{book}*.'**
+  String alertWishlist(String name, String book);
+
+  /// No description provided for @allBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'All books'**
+  String get allBooks;
+
+  /// No description provided for @alreadyInHive.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the hive?'**
+  String get alreadyInHive;
+
+  /// No description provided for @andWord.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get andWord;
+
+  /// No description provided for @anyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get anyLabel;
+
+  /// No description provided for @arrangeHandover.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree on the handover together'**
+  String get arrangeHandover;
+
+  /// No description provided for @authorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get authorLabel;
+
+  /// No description provided for @averageReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. reply'**
+  String get averageReply;
+
+  /// No description provided for @awaitingReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting {name}\'s reply'**
+  String awaitingReply(String name);
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to login'**
+  String get backToLogin;
+
+  /// No description provided for @badgeForSale.
+  ///
+  /// In en, this message translates to:
+  /// **'For sale'**
+  String get badgeForSale;
+
+  /// No description provided for @badgeMostLoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Most loved'**
+  String get badgeMostLoved;
+
+  /// No description provided for @bioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you love to read?'**
+  String get bioHint;
+
+  /// No description provided for @blurSelectedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Blur selected text'**
+  String get blurSelectedText;
+
+  /// No description provided for @bookAbandoned.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandoned'**
+  String get bookAbandoned;
+
+  /// No description provided for @bookCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Book details copied. Paste them anywhere to share.'**
+  String get bookCopied;
+
+  /// No description provided for @bookCoverHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a clear photo of the front cover.'**
+  String get bookCoverHelp;
+
+  /// No description provided for @bookCoverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Book cover'**
+  String get bookCoverLabel;
+
+  /// No description provided for @bookFinishedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done! The book is on your finished shelf.'**
+  String get bookFinishedMessage;
+
+  /// No description provided for @bookForBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book for book. No payment needed.'**
+  String get bookForBook;
+
+  /// No description provided for @bookForSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book for sale'**
+  String get bookForSaleTitle;
+
+  /// No description provided for @bookLanguageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get bookLanguageArabic;
+
+  /// No description provided for @bookLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get bookLanguageEnglish;
+
+  /// No description provided for @bookLanguageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get bookLanguageFrench;
+
+  /// No description provided for @bookLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Book language'**
+  String get bookLanguageLabel;
+
+  /// No description provided for @bookPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get bookPaused;
+
+  /// No description provided for @bookRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Book removed from your library.'**
+  String get bookRemoved;
+
+  /// No description provided for @bookReviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book reviews'**
+  String get bookReviewsTitle;
+
+  /// No description provided for @bookStaysYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book stays yours until you both agree.'**
+  String get bookStaysYours;
+
+  /// No description provided for @bookTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Book title'**
+  String get bookTitleLabel;
+
+  /// No description provided for @booksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 book} other{{n} books}}'**
+  String booksCount(int n);
+
+  /// No description provided for @booksForExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Books for exchange'**
+  String get booksForExchange;
+
+  /// No description provided for @booksFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Books from {name}'**
+  String booksFrom(String name);
+
+  /// No description provided for @booksSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Books sold'**
+  String get booksSold;
+
+  /// No description provided for @booksThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'books this year'**
+  String get booksThisYear;
+
+  /// No description provided for @browseExchangeBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse exchange books'**
+  String get browseExchangeBooks;
+
+  /// No description provided for @cancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order'**
+  String get cancelOrder;
+
+  /// No description provided for @changeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get changeCover;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email address'**
+  String get changeEmail;
+
+  /// No description provided for @changePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get changePicture;
+
+  /// No description provided for @checkHighlightedFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the highlighted fields.'**
+  String get checkHighlightedFields;
+
+  /// No description provided for @checkPageNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'The current page must be between 0 and the last page.'**
+  String get checkPageNumbers;
+
+  /// No description provided for @checkSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Not there? Check your spam folder.'**
+  String get checkSpam;
+
+  /// No description provided for @chooseAnotherBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another book'**
+  String get chooseAnotherBook;
+
+  /// No description provided for @chooseBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a book'**
+  String get chooseBook;
+
+  /// No description provided for @chooseBookToOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a book to offer'**
+  String get chooseBookToOffer;
+
+  /// No description provided for @chooseDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your duration'**
+  String get chooseDuration;
+
+  /// No description provided for @choosePackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your package'**
+  String get choosePackage;
+
+  /// No description provided for @chooseStarsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a star rating first.'**
+  String get chooseStarsFirst;
+
+  /// No description provided for @cityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Algiers'**
+  String get cityHint;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get cityLabel;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear text'**
+  String get clearText;
+
+  /// No description provided for @commentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Comments} =1{1 comment} other{{n} comments}}'**
+  String commentsCount(int n);
+
+  /// No description provided for @confirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat your password'**
+  String get confirmPasswordHint;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @confirmationMaybeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email may already be confirmed. Try logging in.'**
+  String get confirmationMaybeDone;
+
+  /// No description provided for @contactEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTACT'**
+  String get contactEyebrow;
+
+  /// No description provided for @contactPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone'**
+  String get contactPhoneLabel;
+
+  /// No description provided for @contactThemAt.
+  ///
+  /// In en, this message translates to:
+  /// **'You can contact them at {phone}'**
+  String contactThemAt(String phone);
+
+  /// No description provided for @continueFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with the free version'**
+  String get continueFree;
+
+  /// No description provided for @continueToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to login'**
+  String get continueToLogin;
+
+  /// No description provided for @couldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this page'**
+  String get couldNotLoad;
+
+  /// No description provided for @couldNotOpenPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your photos. Check the app permissions.'**
+  String get couldNotOpenPhotos;
+
+  /// No description provided for @createFirstPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first post'**
+  String get createFirstPost;
+
+  /// No description provided for @createPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password'**
+  String get createPasswordHint;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day left} other{{n} days left}}'**
+  String daysLeft(int n);
+
+  /// No description provided for @daysLeftPace.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day left} other{{n} days left}} · {pages, plural, =1{1 page a day} other{{pages} pages a day}}'**
+  String daysLeftPace(int n, int pages);
+
+  /// No description provided for @daysOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day overdue} other{{n} days overdue}}'**
+  String daysOverdue(int n);
+
+  /// No description provided for @daysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} d'**
+  String daysShort(int n);
+
+  /// No description provided for @declineSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get declineSwap;
+
+  /// No description provided for @declineSwapHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The reader will be told that you declined.'**
+  String get declineSwapHelp;
+
+  /// No description provided for @declineSwapQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this exchange?'**
+  String get declineSwapQuestion;
+
+  /// No description provided for @deleteGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete goal'**
+  String get deleteGoal;
+
+  /// No description provided for @deleteGoalQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete goal?'**
+  String get deleteGoalQuestion;
+
+  /// No description provided for @deleteGoalWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this finishing goal? Your book and reading history will stay in My Library.'**
+  String get deleteGoalWarning;
+
+  /// No description provided for @deleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get deleteNote;
+
+  /// No description provided for @deleteNoteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note?'**
+  String get deleteNoteQuestion;
+
+  /// No description provided for @deleteNoteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the note from your reading journal. Your book and any shared posts stay unchanged.'**
+  String get deleteNoteWarning;
+
+  /// No description provided for @didNotGetEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t get the email?'**
+  String get didNotGetEmail;
+
+  /// No description provided for @doneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneLabel;
+
+  /// No description provided for @dueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get dueToday;
+
+  /// No description provided for @durationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay once for the full period. The monthly price is shown for comparison.'**
+  String get durationHelp;
+
+  /// No description provided for @durationMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get durationMonthly;
+
+  /// No description provided for @durationMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} months'**
+  String durationMonths(int n);
+
+  /// No description provided for @durationYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get durationYearly;
+
+  /// No description provided for @editDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit deadline'**
+  String get editDeadline;
+
+  /// No description provided for @editGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Goal'**
+  String get editGoalTitle;
+
+  /// No description provided for @editLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editLabel;
+
+  /// No description provided for @editList.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit list'**
+  String get editList;
+
+  /// No description provided for @editNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Note'**
+  String get editNoteTitle;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailResent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent the email again.'**
+  String get emailResent;
+
+  /// No description provided for @emailSentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox. The link is on its way.'**
+  String get emailSentSubtitle;
+
+  /// No description provided for @emailSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent!'**
+  String get emailSentTitle;
+
+  /// No description provided for @emptyShelfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This shelf is empty'**
+  String get emptyShelfTitle;
+
+  /// No description provided for @emptyStoreCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No active listings or proposals yet} =1{No active listings · 1 active proposal} other{No active listings · {n} active proposals}}'**
+  String emptyStoreCounts(int n);
+
+  /// No description provided for @enterPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get enterPasswordHint;
+
+  /// No description provided for @enterValidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get enterValidEmail;
+
+  /// No description provided for @enterValidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number.'**
+  String get enterValidNumber;
+
+  /// No description provided for @enterValidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number.'**
+  String get enterValidPhone;
+
+  /// No description provided for @enterValidPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price above 0.'**
+  String get enterValidPrice;
+
+  /// No description provided for @enterYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get enterYourName;
+
+  /// No description provided for @exchangeAcceptedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get exchangeAcceptedStatus;
+
+  /// No description provided for @exchangeBooksTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Books'**
+  String get exchangeBooksTab;
+
+  /// No description provided for @exchangeDeclinedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get exchangeDeclinedStatus;
+
+  /// No description provided for @exchangeDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange details'**
+  String get exchangeDetailsTitle;
+
+  /// No description provided for @exchangeIsLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your exchange listing is live'**
+  String get exchangeIsLive;
+
+  /// No description provided for @exchangeListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange listing'**
+  String get exchangeListingTitle;
+
+  /// No description provided for @exchangeMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you be interested in this book? I think you might love it!'**
+  String get exchangeMessageHint;
+
+  /// No description provided for @exchangePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting reply'**
+  String get exchangePending;
+
+  /// No description provided for @exchangeProposalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange proposal'**
+  String get exchangeProposalTitle;
+
+  /// No description provided for @exchangeProposalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange proposals'**
+  String get exchangeProposalsTitle;
+
+  /// No description provided for @exchangeWishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for fantasy or magical realism'**
+  String get exchangeWishHint;
+
+  /// No description provided for @exchangeWishLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like in return?'**
+  String get exchangeWishLabel;
+
+  /// No description provided for @exchangeWithdrawnStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get exchangeWithdrawnStatus;
+
+  /// No description provided for @exportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all notes'**
+  String get exportNotes;
+
+  /// No description provided for @extendPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Order more time'**
+  String get extendPackage;
+
+  /// No description provided for @favoriteGenresLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite genres'**
+  String get favoriteGenresLabel;
+
+  /// No description provided for @filterAuthorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any author'**
+  String get filterAuthorHint;
+
+  /// No description provided for @finishBookHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How was it? Your rating and thoughts help other readers. You can also skip this.'**
+  String get finishBookHelp;
+
+  /// No description provided for @finishBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished it!'**
+  String get finishBookTitle;
+
+  /// No description provided for @finishBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish by'**
+  String get finishBy;
+
+  /// No description provided for @finishedEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'STORIES YOU LOVED'**
+  String get finishedEyebrow;
+
+  /// No description provided for @finishingConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing your confirmation...'**
+  String get finishingConfirmation;
+
+  /// No description provided for @finishingGoalOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{book} · Finishing goal'**
+  String finishingGoalOf(String book);
+
+  /// No description provided for @followOfferInStore.
+  ///
+  /// In en, this message translates to:
+  /// **'You can follow your offer in My Store.'**
+  String get followOfferInStore;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email you used to join. We\'ll send you a link to choose a new password.'**
+  String get forgotPasswordHelp;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s get you back to your hive.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @formatHardcover.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardcover'**
+  String get formatHardcover;
+
+  /// No description provided for @formatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get formatLabel;
+
+  /// No description provided for @formatPaperback.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperback'**
+  String get formatPaperback;
+
+  /// No description provided for @fullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get fullNameHint;
+
+  /// No description provided for @generalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'General note'**
+  String get generalNote;
+
+  /// No description provided for @goToMyStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to My Store'**
+  String get goToMyStore;
+
+  /// No description provided for @goalDateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish-by date set to {date}.'**
+  String goalDateSaved(String date);
+
+  /// No description provided for @goalDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing goal removed for {book}.'**
+  String goalDeleted(String book);
+
+  /// No description provided for @goalMonthProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'This month: {done} / {target}'**
+  String goalMonthProgress(int done, int target);
+
+  /// No description provided for @goodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String goodAfternoon(String name);
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String goodEvening(String name);
+
+  /// No description provided for @handoverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet in person or by post'**
+  String get handoverHint;
+
+  /// No description provided for @handoverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover preference'**
+  String get handoverLabel;
+
+  /// No description provided for @homeNoBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no books in this category yet.'**
+  String get homeNoBooks;
+
+  /// No description provided for @homeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your next story...'**
+  String get homeSearchHint;
+
+  /// No description provided for @hoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} hr'**
+  String hoursShort(int n);
+
+  /// No description provided for @keepBrowsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep browsing'**
+  String get keepBrowsing;
+
+  /// No description provided for @lastRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Last read {when}'**
+  String lastRead(String when);
+
+  /// No description provided for @lastUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {when}'**
+  String lastUpdate(String when);
+
+  /// No description provided for @leaveReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a review'**
+  String get leaveReview;
+
+  /// No description provided for @legalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'By joining, you accept the'**
+  String get legalNotice;
+
+  /// No description provided for @libraryCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{reading} reading · {saved} saved'**
+  String libraryCounts(int reading, int saved);
+
+  /// No description provided for @listedByReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed by a BookHive reader'**
+  String get listedByReader;
+
+  /// No description provided for @listingDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A warm, funny romance. Clean pages, light wear on the corners.'**
+  String get listingDescriptionHint;
+
+  /// No description provided for @listingHiddenFromStore.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing is not shown to readers in the store.'**
+  String get listingHiddenFromStore;
+
+  /// No description provided for @listingPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing is live.'**
+  String get listingPublished;
+
+  /// No description provided for @listingRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing removed.'**
+  String get listingRemoved;
+
+  /// No description provided for @listingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing saved.'**
+  String get listingSaved;
+
+  /// No description provided for @listingSavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing updated.'**
+  String get listingSavedChanges;
+
+  /// No description provided for @listingUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your saved listings.'**
+  String get listingUnsaved;
+
+  /// No description provided for @makePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make private'**
+  String get makePrivate;
+
+  /// No description provided for @markAsFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as finished'**
+  String get markAsFinished;
+
+  /// No description provided for @memberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Member since {year}'**
+  String memberSince(String year);
+
+  /// No description provided for @messageTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Message to {name}'**
+  String messageTo(String name);
+
+  /// No description provided for @myStoreEmptyTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your little shop is ready when you are.'**
+  String get myStoreEmptyTagline;
+
+  /// No description provided for @myStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Store'**
+  String get myStoreTitle;
+
+  /// No description provided for @newBookDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this book about?'**
+  String get newBookDescriptionHint;
+
+  /// No description provided for @newBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new book'**
+  String get newBookTitle;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @newPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password for your account.'**
+  String get newPasswordSubtitle;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A fresh start.'**
+  String get newPasswordTitle;
+
+  /// No description provided for @newToBookHive.
+  ///
+  /// In en, this message translates to:
+  /// **'New to BookHive?'**
+  String get newToBookHive;
+
+  /// No description provided for @nextChapterStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book\'s next chapter starts here.'**
+  String get nextChapterStarts;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @noActiveListingsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'@{username} has no active listings right now.'**
+  String noActiveListingsOf(String username);
+
+  /// No description provided for @noAvailableBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'No available books'**
+  String get noAvailableBooks;
+
+  /// No description provided for @noBookToOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not chosen a book to offer yet'**
+  String get noBookToOffer;
+
+  /// No description provided for @noCommentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet. Start the conversation.'**
+  String get noCommentsYet;
+
+  /// No description provided for @noEmailApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app was found on this device.'**
+  String get noEmailApp;
+
+  /// No description provided for @noExchangeBooksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Put a book you\'ve finished into another reader\'s hands, and discover a story that\'s new to you.'**
+  String get noExchangeBooksSubtitle;
+
+  /// No description provided for @noExchangeBooksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No books available for exchange'**
+  String get noExchangeBooksTitle;
+
+  /// No description provided for @noFinishedFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished books found'**
+  String get noFinishedFound;
+
+  /// No description provided for @noFinishedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Books you finish will be kept here.'**
+  String get noFinishedYet;
+
+  /// No description provided for @noNotesForBook.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Keep a thought, a quote or a question.'**
+  String get noNotesForBook;
+
+  /// No description provided for @noNotesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No note matches your search.'**
+  String get noNotesFound;
+
+  /// No description provided for @noNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes here'**
+  String get noNotesTitle;
+
+  /// No description provided for @noNotesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a book in My Library to write your first note.'**
+  String get noNotesYet;
+
+  /// No description provided for @noNotificationsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes, comments, exchange offers and reading reminders will show up here.'**
+  String get noNotificationsHelp;
+
+  /// No description provided for @noPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number provided'**
+  String get noPhoneNumber;
+
+  /// No description provided for @noPhoneShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not added a phone number yet.'**
+  String noPhoneShared(String name);
+
+  /// No description provided for @noProposalsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish an exchange listing so readers can offer you a book from their shelves.'**
+  String get noProposalsSubtitle;
+
+  /// No description provided for @noProposalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No exchange proposals yet'**
+  String get noProposalsTitle;
+
+  /// No description provided for @noReadersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or username. Your next reading friend could be a different spelling away.'**
+  String get noReadersSubtitle;
+
+  /// No description provided for @noReadersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No readers just yet'**
+  String get noReadersTitle;
+
+  /// No description provided for @noSavedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save books you want to read and they will wait here.'**
+  String get noSavedYet;
+
+  /// No description provided for @noShelfResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another title or author.'**
+  String get noShelfResults;
+
+  /// No description provided for @noStoreResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches right now. Try other filters or come back soon.'**
+  String get noStoreResults;
+
+  /// No description provided for @notInLibraryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it to a shelf from its details page to follow your progress.'**
+  String get notInLibraryHelp;
+
+  /// No description provided for @notInLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This book is not in your library'**
+  String get notInLibraryTitle;
+
+  /// No description provided for @noteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted.'**
+  String get noteDeleted;
+
+  /// No description provided for @noteFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'A note from {name}'**
+  String noteFrom(String name);
+
+  /// No description provided for @noteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you are thinking...'**
+  String get noteHint;
+
+  /// No description provided for @noteIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something first.'**
+  String get noteIsEmpty;
+
+  /// No description provided for @noteOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Note options'**
+  String get noteOptions;
+
+  /// No description provided for @notePrivateAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this note now.'**
+  String get notePrivateAgain;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved.'**
+  String get noteSaved;
+
+  /// No description provided for @noteShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers can now see this note on the book\'s page.'**
+  String get noteShared;
+
+  /// No description provided for @noteUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Note updated.'**
+  String get noteUpdated;
+
+  /// No description provided for @notesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes copied. Paste them anywhere.'**
+  String get notesCopied;
+
+  /// No description provided for @notesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No notes} =1{1 note} other{{n} notes}}'**
+  String notesCount(int n);
+
+  /// No description provided for @offerAnotherBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer another book'**
+  String get offerAnotherBook;
+
+  /// No description provided for @offerNotFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending an offer doesn\'t complete the exchange. {name} can accept or decline first.'**
+  String offerNotFinal(String name);
+
+  /// No description provided for @offerOnItsWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your offer is on its way'**
+  String get offerOnItsWay;
+
+  /// No description provided for @offerOnItsWayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will review {offered} in exchange for {wanted}. You\'ll get a notification when they reply.'**
+  String offerOnItsWayHelp(String name, String offered, String wanted);
+
+  /// No description provided for @offerWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer withdrawn.'**
+  String get offerWithdrawn;
+
+  /// No description provided for @offersFromReaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers from other readers'**
+  String get offersFromReaders;
+
+  /// No description provided for @openEmailApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open email app'**
+  String get openEmailApp;
+
+  /// No description provided for @openLibraryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Library could not be reached. Try again, or type the details yourself.'**
+  String get openLibraryFailed;
+
+  /// No description provided for @openLibraryNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Library has no match. You can type the details yourself.'**
+  String get openLibraryNothing;
+
+  /// No description provided for @openLibraryResults.
+  ///
+  /// In en, this message translates to:
+  /// **'From Open Library'**
+  String get openLibraryResults;
+
+  /// No description provided for @openToSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to a book swap'**
+  String get openToSwap;
+
+  /// No description provided for @orderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled.'**
+  String get orderCancelled;
+
+  /// No description provided for @orderPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Order this package'**
+  String get orderPackage;
+
+  /// No description provided for @orderPendingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is waiting for payment. The BookHive team activates the package once the payment is received.'**
+  String get orderPendingHelp;
+
+  /// No description provided for @orderSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Order received. The package starts once your payment is confirmed.'**
+  String get orderSent;
+
+  /// No description provided for @outgoingProposals.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No offers waiting for a reply} =1{1 outgoing proposal} other{{n} outgoing proposals}}'**
+  String outgoingProposals(int n);
+
+  /// No description provided for @ownedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned by {name}'**
+  String ownedBy(String name);
+
+  /// No description provided for @packageActiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String packageActiveUntil(String date);
+
+  /// No description provided for @packageAdvertising.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertising'**
+  String get packageAdvertising;
+
+  /// No description provided for @packageAdvertisingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'A separate advertising package. It does not include the Premium benefits.'**
+  String get packageAdvertisingDetails;
+
+  /// No description provided for @packageAdvertisingTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your listings in the sponsored spot of the store.'**
+  String get packageAdvertisingTagline;
+
+  /// No description provided for @packageBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Basic'**
+  String get packageBasic;
+
+  /// No description provided for @packageBasicTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-free browsing.'**
+  String get packageBasicTagline;
+
+  /// No description provided for @packagePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Order waiting for payment'**
+  String get packagePending;
+
+  /// No description provided for @packagePlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Plus'**
+  String get packagePlus;
+
+  /// No description provided for @packagePlusDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'The books you sell appear near the top of recent books and search results, and get more visibility in the store.'**
+  String get packagePlusDetails;
+
+  /// No description provided for @packagePlusTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-free browsing + selling visibility.'**
+  String get packagePlusTagline;
+
+  /// No description provided for @packagesSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages'**
+  String get packagesSettings;
+
+  /// No description provided for @packagesSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium and advertising'**
+  String get packagesSettingsHelp;
+
+  /// No description provided for @packagesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of our three packages, or keep reading for free.'**
+  String get packagesSubtitle;
+
+  /// No description provided for @packagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A sweeter chapter starts here.'**
+  String get packagesTitle;
+
+  /// No description provided for @packagesWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'YOU\'RE IN. WELCOME TO THE HIVE.'**
+  String get packagesWelcome;
+
+  /// No description provided for @pageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 page} other{{n} pages}}'**
+  String pageCount(int n);
+
+  /// No description provided for @pageCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of pages'**
+  String get pageCountLabel;
+
+  /// No description provided for @pageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n}'**
+  String pageLabel(int n);
+
+  /// No description provided for @pageProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total} · {percent}%'**
+  String pageProgress(int page, int total, int percent);
+
+  /// No description provided for @pageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get pageShort;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. You are logged in.'**
+  String get passwordChanged;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters, with a number.'**
+  String get passwordRule;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @pauseBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause this book'**
+  String get pauseBook;
+
+  /// No description provided for @paymentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Order here, then arrange the payment with the BookHive team. Nothing is charged in the app.'**
+  String get paymentHelp;
+
+  /// No description provided for @percentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}% off'**
+  String percentOff(int n);
+
+  /// No description provided for @percentReadNoDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}% read · No deadline yet'**
+  String percentReadNoDeadline(int n);
+
+  /// No description provided for @personalNotesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Personal notes} =1{1 personal note} other{{n} personal notes}}'**
+  String personalNotesCount(int n);
+
+  /// No description provided for @phoneOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number (optional)'**
+  String get phoneOptionalLabel;
+
+  /// No description provided for @phoneSharedAfterSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown only to a reader whose exchange you accept.'**
+  String get phoneSharedAfterSwap;
+
+  /// No description provided for @phoneShownToBuyers.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers use it to contact you about this book.'**
+  String get phoneShownToBuyers;
+
+  /// No description provided for @photoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is too large. Choose one under 10 MB.'**
+  String get photoTooLarge;
+
+  /// No description provided for @pickFromCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from the catalogue'**
+  String get pickFromCatalogue;
+
+  /// No description provided for @pickerNothingInCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the BookHive catalogue yet.'**
+  String get pickerNothingInCatalogue;
+
+  /// No description provided for @postNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Post not found'**
+  String get postNotFound;
+
+  /// No description provided for @postNotFoundHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been deleted by its author.'**
+  String get postNotFoundHelp;
+
+  /// No description provided for @postPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post is in the hive.'**
+  String get postPublished;
+
+  /// No description provided for @postTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postTitle;
+
+  /// No description provided for @postUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Post updated.'**
+  String get postUpdated;
+
+  /// No description provided for @prelovedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-loved books from @{username}'**
+  String prelovedFrom(String username);
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @pricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} DZD/month'**
+  String pricePerMonth(String price);
+
+  /// No description provided for @priceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} DZD total'**
+  String priceTotal(String price);
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get privateLabel;
+
+  /// No description provided for @privateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Private note'**
+  String get privateNote;
+
+  /// No description provided for @progressSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress saved: page {page} of {total}.'**
+  String progressSaved(int page, int total);
+
+  /// No description provided for @proposalNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This proposal is no longer available.'**
+  String get proposalNotFound;
+
+  /// No description provided for @proposalPublishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal published'**
+  String get proposalPublishedTitle;
+
+  /// No description provided for @proposalSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal sent'**
+  String get proposalSentTitle;
+
+  /// No description provided for @proposeExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose an Exchange'**
+  String get proposeExchange;
+
+  /// No description provided for @proposeExchangeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you\'ll offer and say hello.'**
+  String get proposeExchangeSubtitle;
+
+  /// No description provided for @proposeExchangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose an exchange'**
+  String get proposeExchangeTitle;
+
+  /// No description provided for @proposedExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed an exchange'**
+  String get proposedExchange;
+
+  /// No description provided for @publishExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish exchange proposal'**
+  String get publishExchange;
+
+  /// No description provided for @publishSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish listing'**
+  String get publishSale;
+
+  /// No description provided for @readAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get readAgain;
+
+  /// No description provided for @readerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader not found'**
+  String get readerNotFound;
+
+  /// No description provided for @readerOfferedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} offered {offered} for {wanted}'**
+  String readerOfferedFor(String name, String offered, String wanted);
+
+  /// No description provided for @readerRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader ratings'**
+  String get readerRatings;
+
+  /// No description provided for @readersCanPropose.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers can now propose a book swap. We\'ll let you know when an offer arrives.'**
+  String get readersCanPropose;
+
+  /// No description provided for @readingDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading deadline'**
+  String get readingDeadline;
+
+  /// No description provided for @readingEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'BETWEEN THE PAGES'**
+  String get readingEyebrow;
+
+  /// No description provided for @receivedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Received · {n}'**
+  String receivedTab(int n);
+
+  /// No description provided for @receivedYourOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Received your offer'**
+  String get receivedYourOffer;
+
+  /// No description provided for @removeBookQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this book?'**
+  String get removeBookQuestion;
+
+  /// No description provided for @removeBookWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress, rating and notes for this book will be deleted from your library.'**
+  String get removeBookWarning;
+
+  /// No description provided for @removeFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my library'**
+  String get removeFromLibrary;
+
+  /// No description provided for @removeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeLabel;
+
+  /// No description provided for @removePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get removePicture;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. This post is hidden from your feed.'**
+  String get reportSent;
+
+  /// No description provided for @resendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend link'**
+  String get resendLink;
+
+  /// No description provided for @responseRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Response rate'**
+  String get responseRate;
+
+  /// No description provided for @resumeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume reading'**
+  String get resumeBook;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @reviewPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Review posted.'**
+  String get reviewPosted;
+
+  /// No description provided for @reviewProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Review proposal'**
+  String get reviewProposal;
+
+  /// No description provided for @reviewReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Review {name}'**
+  String reviewReader(String name);
+
+  /// No description provided for @reviewReaderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your experience after a purchase or an exchange.'**
+  String get reviewReaderHelp;
+
+  /// No description provided for @reviewReaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Was the book as described? Was the reader easy to reach?'**
+  String get reviewReaderHint;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @saveListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this listing'**
+  String get saveListing;
+
+  /// No description provided for @saveNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get saveNewPassword;
+
+  /// No description provided for @saveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Note'**
+  String get saveNote;
+
+  /// No description provided for @savedListingsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedListingsTab;
+
+  /// No description provided for @searchFinishedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search finished books'**
+  String get searchFinishedHint;
+
+  /// No description provided for @searchNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your notes'**
+  String get searchNotesHint;
+
+  /// No description provided for @searchOpenLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Open Library'**
+  String get searchOpenLibrary;
+
+  /// No description provided for @searchReadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search current reads'**
+  String get searchReadingHint;
+
+  /// No description provided for @searchSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved books'**
+  String get searchSavedHint;
+
+  /// No description provided for @selectTextToBlur.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the words to blur first.'**
+  String get selectTextToBlur;
+
+  /// No description provided for @selectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selectedLabel;
+
+  /// No description provided for @sellerRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} seller rating'**
+  String sellerRatingLabel(String rating);
+
+  /// No description provided for @sendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendLabel;
+
+  /// No description provided for @sendProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Send exchange proposal'**
+  String get sendProposal;
+
+  /// No description provided for @sendVerificationLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send verification link'**
+  String get sendVerificationLink;
+
+  /// No description provided for @sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get sending;
+
+  /// No description provided for @sentTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent · {n}'**
+  String sentTab(int n);
+
+  /// No description provided for @setFinishByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set finish-by date'**
+  String get setFinishByDate;
+
+  /// No description provided for @shareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareLabel;
+
+  /// No description provided for @shareOnBookPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share on the book\'s page'**
+  String get shareOnBookPage;
+
+  /// No description provided for @shareToCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Post to the community'**
+  String get shareToCommunity;
+
+  /// No description provided for @sharedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get sharedLabel;
+
+  /// No description provided for @sharedNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from readers'**
+  String get sharedNotesTitle;
+
+  /// No description provided for @shelvesTakingBreather.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s shelves are taking a breather. Visit their profile or explore other readers\' books.'**
+  String shelvesTakingBreather(String name);
+
+  /// No description provided for @sortPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get sortPage;
+
+  /// No description provided for @sponsoredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsored'**
+  String get sponsoredLabel;
+
+  /// No description provided for @startReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get startReading;
+
+  /// No description provided for @startedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {date}'**
+  String startedOn(String date);
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @storeFiltersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters: genre, condition & price'**
+  String get storeFiltersButton;
+
+  /// No description provided for @storeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s Store'**
+  String storeOf(String name);
+
+  /// No description provided for @storeOwnerKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader and seller'**
+  String get storeOwnerKind;
+
+  /// No description provided for @swapAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange accepted'**
+  String get swapAccepted;
+
+  /// No description provided for @swapDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange declined'**
+  String get swapDeclined;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsOfService;
+
+  /// No description provided for @toSellEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'READY FOR A NEW HOME'**
+  String get toSellEyebrow;
+
+  /// No description provided for @toSellTabCount.
+  ///
+  /// In en, this message translates to:
+  /// **'To sell · {n}'**
+  String toSellTabCount(int n);
+
+  /// No description provided for @toSellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To Sell'**
+  String get toSellTitle;
+
+  /// No description provided for @todayWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayWord;
+
+  /// No description provided for @typeBookDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the details myself'**
+  String get typeBookDetails;
+
+  /// No description provided for @underOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'<1 hr'**
+  String get underOneHour;
+
+  /// No description provided for @unreadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get unreadLabel;
+
+  /// No description provided for @unsaveListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get unsaveListing;
+
+  /// No description provided for @usernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get usernameLabel;
+
+  /// No description provided for @usernameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 30 letters, numbers, dots or underscores.'**
+  String get usernameRule;
+
+  /// No description provided for @verificationSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Link sent to'**
+  String get verificationSentTo;
+
+  /// No description provided for @viewExchangeProposals.
+  ///
+  /// In en, this message translates to:
+  /// **'View exchange proposals'**
+  String get viewExchangeProposals;
+
+  /// No description provided for @viewProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'View proposal'**
+  String get viewProposal;
+
+  /// No description provided for @viewPublicProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View public profile'**
+  String get viewPublicProfile;
+
+  /// No description provided for @viewStoreOf.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}\'s Store >'**
+  String viewStoreOf(String name);
+
+  /// No description provided for @viewStoreShort.
+  ///
+  /// In en, this message translates to:
+  /// **'View store'**
+  String get viewStoreShort;
+
+  /// No description provided for @viewYourOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'View your offer'**
+  String get viewYourOffer;
+
+  /// No description provided for @wantEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR NEXT ADVENTURES'**
+  String get wantEyebrow;
+
+  /// No description provided for @withdrawOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw my offer'**
+  String get withdrawOffer;
+
+  /// No description provided for @writeComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment...'**
+  String get writeComment;
+
+  /// No description provided for @writeSomethingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something or add a picture first.'**
+  String get writeSomethingFirst;
+
+  /// No description provided for @youGiveYourCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'You give · Your copy'**
+  String get youGiveYourCopy;
+
+  /// No description provided for @youLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youLabel;
+
+  /// No description provided for @youOfferedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'You offered {offered} for {wanted}'**
+  String youOfferedFor(String offered, String wanted);
+
+  /// No description provided for @youReceiveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You receive · From {name}'**
+  String youReceiveFrom(String name);
+
+  /// No description provided for @youWouldReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'d receive {book}'**
+  String youWouldReceive(String book);
+
+  /// No description provided for @yourNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note'**
+  String get yourNote;
+
+  /// No description provided for @yourPostsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your posts will appear here once you share with the hive.'**
+  String get yourPostsEmpty;
+
+  /// No description provided for @yourPostsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you shared with the hive'**
+  String get yourPostsSubtitle;
+
+  /// No description provided for @yourPostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your posts'**
+  String get yourPostsTitle;
+
+  /// No description provided for @termsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'BookHive is a place for readers to track their books, share thoughts and pass books on to each other. By using the app you agree to these terms.\n\nYour account. Give correct information and keep your password to yourself. You are responsible for what is done with your account.\n\nWhat you share. You keep the rights to your posts, reviews, notes and photos. You allow BookHive to show them to other readers in the app. Do not share anything that is illegal, insulting, misleading, or that belongs to someone else.\n\nBuying, selling and exchanging. BookHive lets readers find each other. It is not part of the sale or the exchange, takes no payment for books and does not deliver them. Describe your books honestly, and agree on price, handover and payment directly with the other reader.\n\nPackages. Premium and advertising packages are ordered in the app and start once the BookHive team has confirmed your payment. They end on the date shown in the app and do not renew by themselves.\n\nReports. Readers can report posts. The BookHive team can remove content or close accounts that break these terms.\n\nChanges. If these terms change, the new version is shown on this page.'**
+  String get termsBody;
+
+  /// No description provided for @privacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This page explains what BookHive keeps about you and who can see it.\n\nWhat we keep. Your name, username, email, and the phone number, city, photo, bio and favorite genres you choose to add. Also your shelves, reading progress, notes, goals, ratings, posts, listings, exchange offers and package orders.\n\nWhat other readers see. Your name, username, photo, bio, city, favorite genres, finished books, reviews, posts, shared notes and listings.\n\nWhat stays private. Your email, private notes, goals, page progress, saved books and saved listings are visible only to you.\n\nYour phone number. It is shown to signed-in readers on books you list for sale, and to a reader whose exchange you accept.\n\nServices we use. Data is stored with Supabase. Notifications are sent with Firebase Cloud Messaging. When you look for a new book, the title you type is sent to Open Library.\n\nOn your device. The app keeps a copy of your library and goals so that it opens offline.\n\nYour choices. You can change your profile and delete your notes, posts, listings and shelves in the app. To delete your whole account, contact the BookHive team.'**
+  String get privacyBody;
 }
 
 class _AppLocalizationsDelegate

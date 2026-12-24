@@ -124,6 +124,7 @@ class StoreState extends Equatable {
     final visible = listings.where((l) {
       if (l.status != ListingStatus.available) return false;
       final typeOk = activeFilter == 'All listings' ||
+          (activeFilter == 'Saved' && l.isSaved) ||
           (activeFilter == 'For sale' && l.isForSale) ||
           (activeFilter == 'For exchange' && l.isForExchange);
 
@@ -171,9 +172,6 @@ class StoreState extends Equatable {
           l.status == ListingStatus.available &&
           l.sellerId != viewerId)
       .toList();
-
-  List<StoreListingModel> get savedListings =>
-      listings.where((l) => l.isSaved).toList();
 
   List<StoreListingModel> listingsForUser(String userId) {
     final unique = <String, StoreListingModel>{};
@@ -223,8 +221,10 @@ class StoreState extends Equatable {
       activeFilter: activeFilter ?? this.activeFilter,
       filterGenre: filterGenre ?? this.filterGenre,
       filterCondition: filterCondition ?? this.filterCondition,
-      minPriceDa: clearPriceBounds ? minPriceDa : (minPriceDa ?? this.minPriceDa),
-      maxPriceDa: clearPriceBounds ? maxPriceDa : (maxPriceDa ?? this.maxPriceDa),
+      minPriceDa:
+          clearPriceBounds ? minPriceDa : (minPriceDa ?? this.minPriceDa),
+      maxPriceDa:
+          clearPriceBounds ? maxPriceDa : (maxPriceDa ?? this.maxPriceDa),
       errorMessage: errorMessage,
       lastResult: lastResult,
     );

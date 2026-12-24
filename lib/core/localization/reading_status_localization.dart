@@ -14,3 +14,9 @@ String localizedReadingShelf(AppLocalizations l10n, ReadingStatus status) =>
       ReadingStatus.finished => l10n.shelfFinishedReading,
       ReadingStatus.wantToRead => l10n.shelfWantToRead,
     };
+
+String localizedPace(AppLocalizations l10n, ReadingPace pace) => switch (pace) {
+      ReadingPace.active => l10n.bookInProgress,
+      ReadingPace.paused => l10n.bookPaused,
+      ReadingPace.abandoned => l10n.bookAbandoned,
+    };

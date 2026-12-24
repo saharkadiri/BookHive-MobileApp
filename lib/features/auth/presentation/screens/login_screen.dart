@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -60,55 +61,50 @@ class _LoginScreenState extends State<LoginScreen> {
           isLoading: state.status.isLoading,
           submitLabel: l10n.logIn,
           onSubmit: _submit,
-          onBack: () => context.pop(),
-          footerPrompt: 'New to BookHive?',
+          onBack: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.welcome),
+          footerPrompt: l10n.newToBookHive,
           footerActionLabel: l10n.createAccount,
           onFooterActionTap: () => context.pushReplacement(AppRoutes.signUp),
           safetyCaption: l10n.safePlaceFooter,
           fields: [
             HiveTextField(
-              label: 'Email',
+              label: l10n.emailLabel,
               hint: 'you@example.com',
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
               suffixIcon: Icons.mail_outline_rounded,
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'Please enter your email or username';
-                }
-                return null;
-              },
+              validator: (v) => isValidEmail(v) ? null : l10n.enterValidEmail,
             ),
             const SizedBox(height: 16),
             HiveTextField(
-              label: 'Password',
-              hint: 'Enter your password',
+              label: l10n.passwordLabel,
+              hint: l10n.enterPasswordHint,
               controller: _passwordCtrl,
               isPassword: true,
-              validator: (v) {
-                if (v == null || v.length < 4) {
-                  return 'Password must be at least 4 characters';
-                }
-                return null;
-              },
+              validator: (v) =>
+                  (v == null || v.isEmpty) ? l10n.enterPasswordHint : null,
             ),
           ],
           belowFields: Align(
-            alignment: Alignment.centerRight,
-            child: GestureDetector(
-              onTap: () {
-                MySnackBar.showInfo(
-                  context,
-                  'Password recovery is scheduled post-MVP.',
-                );
-              },
-              child: Text(
-                'Forgot password?',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                    ),
+            alignment: AlignmentDirectional.centerEnd,
+            child: InkWell(
+              onTap: () => context.push(
+                Uri(
+                  path: AppRoutes.forgotPassword,
+                  queryParameters: {'email': _emailCtrl.text.trim()},
+                ).toString(),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  l10n.forgotPassword,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                      ),
+                ),
               ),
             ),
           ),

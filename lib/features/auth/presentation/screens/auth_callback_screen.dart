@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../logic/auth_bloc.dart';
 
 class AuthCallbackScreen extends StatefulWidget {
@@ -32,6 +33,11 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
     _authSubscription =
         supabase.Supabase.instance.client.auth.onAuthStateChange.listen(
       (data) {
+        // app.dart opens the new-password page for a recovery link.
+        if (data.event == supabase.AuthChangeEvent.passwordRecovery) {
+          _timeout?.cancel();
+          return;
+        }
         if (data.session != null) _checkSession();
       },
       onError: (Object error) {
@@ -41,17 +47,13 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
       },
     );
 
-    if (supabase.Supabase.instance.client.auth.currentSession != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _checkSession());
-    } else {
-      _timeout = Timer(const Duration(seconds: 12), () {
-        if (mounted) {
-          setState(() {
-            _message = 'Confirmation may be complete. Please log in to continue.';
-          });
-        }
-      });
-    }
+    _timeout = Timer(const Duration(seconds: 12), () {
+      if (mounted) {
+        setState(() {
+          _message = AppLocalizations.of(context).confirmationMaybeDone;
+        });
+      }
+    });
   }
 
   void _checkSession() {
@@ -89,7 +91,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
                   if (_message == null) ...[
                     const CircularProgressIndicator(),
                     const SizedBox(height: 16),
-                    const Text('Finishing email confirmation...'),
+                    Text(AppLocalizations.of(context).finishingConfirmation),
                   ] else ...[
                     Text(
                       _message!,
@@ -98,7 +100,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => context.go(AppRoutes.login),
-                      child: const Text('Continue to login'),
+                      child: Text(AppLocalizations.of(context).continueToLogin),
                     ),
                   ],
                 ],
