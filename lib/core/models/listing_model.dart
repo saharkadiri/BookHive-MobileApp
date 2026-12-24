@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import '../utils/formatters.dart';
 
 enum ListingType { sale, exchange }
 
@@ -26,6 +27,12 @@ class StoreListingModel extends Equatable {
   final String sellerPhone;
   final double sellerRating;
   final int sellerReviewCount;
+  final String? sellerAvatarUrl;
+  final String? photoUrl;
+  final String? coverUrl;
+  final bool isSaved;
+  final bool isBoosted; // seller has Premium Plus
+  final bool isSponsored; // seller has the Advertising package
   final Color coverStartColor;
   final Color coverEndColor;
   final Color coverTextColor;
@@ -51,6 +58,12 @@ class StoreListingModel extends Equatable {
     required this.sellerPhone,
     this.sellerRating = 0,
     this.sellerReviewCount = 0,
+    this.sellerAvatarUrl,
+    this.photoUrl,
+    this.coverUrl,
+    this.isSaved = false,
+    this.isBoosted = false,
+    this.isSponsored = false,
     required this.coverStartColor,
     required this.coverEndColor,
     this.coverTextColor = Colors.white,
@@ -59,20 +72,17 @@ class StoreListingModel extends Equatable {
   bool get isForSale => type == ListingType.sale;
   bool get isForExchange => type == ListingType.exchange;
 
-  String get sellerInitials {
-    final parts = sellerName.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty) return 'BH';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
+  String get sellerInitials => initialsOf(sellerName);
+
+  String get sellerFirstName => sellerName.trim().split(RegExp(r'\s+')).first;
+
+  /// The seller's own photo when there is one, else the catalogue cover.
+  String? get imageUrl => (photoUrl?.isNotEmpty ?? false) ? photoUrl : coverUrl;
 
   String get formattedPrice {
-    if (priceDa == null) return exchangeNote ?? 'Open to a book swap';
-    final s = priceDa.toString();
-    if (s.length > 3) {
-      return '${s.substring(0, s.length - 3)},${s.substring(s.length - 3)} DA';
-    }
-    return '$s DA';
+    if (priceDa != null) return formatDa(priceDa!);
+    final note = exchangeNote?.trim() ?? '';
+    return note.isEmpty ? 'Open to a book swap' : note;
   }
 
   StoreListingModel copyWith({
@@ -84,6 +94,8 @@ class StoreListingModel extends Equatable {
     int? priceDa,
     String? exchangeNote,
     ListingStatus? status,
+    String? photoUrl,
+    bool? isSaved,
   }) {
     return StoreListingModel(
       id: id,
@@ -106,6 +118,12 @@ class StoreListingModel extends Equatable {
       sellerPhone: sellerPhone,
       sellerRating: sellerRating,
       sellerReviewCount: sellerReviewCount,
+      sellerAvatarUrl: sellerAvatarUrl,
+      photoUrl: photoUrl ?? this.photoUrl,
+      coverUrl: coverUrl,
+      isSaved: isSaved ?? this.isSaved,
+      isBoosted: isBoosted,
+      isSponsored: isSponsored,
       coverStartColor: coverStartColor,
       coverEndColor: coverEndColor,
       coverTextColor: coverTextColor,
@@ -140,6 +158,12 @@ class StoreListingModel extends Equatable {
       sellerPhone: json['sellerPhone'] as String? ?? '',
       sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 0,
       sellerReviewCount: (json['sellerReviewCount'] as num?)?.toInt() ?? 0,
+      sellerAvatarUrl: json['sellerAvatarUrl'] as String?,
+      photoUrl: json['photoUrl'] as String?,
+      coverUrl: json['coverUrl'] as String?,
+      isSaved: json['isSaved'] as bool? ?? false,
+      isBoosted: json['isBoosted'] as bool? ?? false,
+      isSponsored: json['isSponsored'] as bool? ?? false,
       coverStartColor:
           Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFD9958F),
       coverEndColor:
@@ -170,6 +194,12 @@ class StoreListingModel extends Equatable {
         'sellerPhone': sellerPhone,
         'sellerRating': sellerRating,
         'sellerReviewCount': sellerReviewCount,
+        'sellerAvatarUrl': sellerAvatarUrl,
+        'photoUrl': photoUrl,
+        'coverUrl': coverUrl,
+        'isSaved': isSaved,
+        'isBoosted': isBoosted,
+        'isSponsored': isSponsored,
         'coverStartColor': coverStartColor.toARGB32(),
         'coverEndColor': coverEndColor.toARGB32(),
         'coverTextColor': coverTextColor.toARGB32(),
@@ -189,5 +219,8 @@ class StoreListingModel extends Equatable {
         priceDa,
         exchangeNote,
         sellerId,
+        sellerPhone,
+        photoUrl,
+        isSaved,
       ];
 }

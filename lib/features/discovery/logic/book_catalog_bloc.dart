@@ -4,6 +4,7 @@ import '../../../core/bloc/async_status.dart';
 import '../../../core/models/book_model.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
+import '../../../core/utils/network_errors.dart';
 import '../data/book_repository.dart';
 
 sealed class BookCatalogEvent extends Equatable {
@@ -42,16 +43,30 @@ final class DiscoverFiltersApplied extends BookCatalogEvent {
   final String language;
   final double minRating;
   final bool forSaleOnly;
+  final String author;
+  final int? minPriceDa;
+  final int? maxPriceDa;
 
   const DiscoverFiltersApplied({
     required this.genre,
     required this.language,
     required this.minRating,
     required this.forSaleOnly,
+    this.author = '',
+    this.minPriceDa,
+    this.maxPriceDa,
   });
 
   @override
-  List<Object?> get props => [genre, language, minRating, forSaleOnly];
+  List<Object?> get props => [
+        genre,
+        language,
+        minRating,
+        forSaleOnly,
+        author,
+        minPriceDa,
+        maxPriceDa,
+      ];
 }
 
 final class DiscoverFiltersReset extends BookCatalogEvent {
@@ -60,10 +75,29 @@ final class DiscoverFiltersReset extends BookCatalogEvent {
 
 final class BookRated extends BookCatalogEvent {
   final String bookId;
+  final UserModel author;
   final int rating;
-  const BookRated({required this.bookId, required this.rating});
+  const BookRated({
+    required this.bookId,
+    required this.author,
+    required this.rating,
+  });
   @override
-  List<Object?> get props => [bookId, rating];
+  List<Object?> get props => [bookId, author, rating];
+}
+
+final class BookReviewLikeToggled extends BookCatalogEvent {
+  final BookReview review;
+  const BookReviewLikeToggled(this.review);
+  @override
+  List<Object?> get props => [review];
+}
+
+final class BookAddRequested extends BookCatalogEvent {
+  final NewBook book;
+  const BookAddRequested(this.book);
+  @override
+  List<Object?> get props => [book];
 }
 
 final class BookCommentAdded extends BookCatalogEvent {
@@ -92,6 +126,9 @@ class BookCatalogState extends Equatable {
   final String filterLanguage;
   final double filterMinRating;
   final bool filterForSaleOnly;
+  final String filterAuthor;
+  final int? filterMinPriceDa;
+  final int? filterMaxPriceDa;
   final String? errorMessage;
   final ReturnResult<BookModel>? lastResult;
 
@@ -106,6 +143,9 @@ class BookCatalogState extends Equatable {
     this.filterLanguage = 'All languages',
     this.filterMinRating = 0,
     this.filterForSaleOnly = false,
+    this.filterAuthor = '',
+    this.filterMinPriceDa,
+    this.filterMaxPriceDa,
     this.errorMessage,
     this.lastResult,
   });
@@ -116,6 +156,8 @@ class BookCatalogState extends Equatable {
     if (filterLanguage != 'All languages') count++;
     if (filterMinRating > 0) count++;
     if (filterForSaleOnly) count++;
+    if (filterAuthor.isNotEmpty) count++;
+    if (filterMinPriceDa != null || filterMaxPriceDa != null) count++;
     return count;
   }
 
@@ -131,12 +173,15 @@ class BookCatalogState extends Equatable {
 
   List<BookModel> get discoverResults {
     final q = searchQuery.trim().toLowerCase();
+    final isbn = q.replaceAll('-', '');
+    final author = filterAuthor.trim().toLowerCase();
     final list = books.where((b) {
       final queryOk = q.isEmpty ||
           b.title.toLowerCase().contains(q) ||
           b.author.toLowerCase().contains(q) ||
           b.genre.toLowerCase().contains(q) ||
-          b.tags.any((t) => t.toLowerCase().contains(q));
+          b.tags.any((t) => t.toLowerCase().contains(q)) ||
+          (isbn.length >= 4 && b.isbn.contains(isbn));
 
       final genreOk = filterGenre == 'All genres' ||
           b.genre.toLowerCase() == filterGenre.toLowerCase() ||
@@ -150,7 +195,22 @@ class BookCatalogState extends Equatable {
       final ratingOk = b.averageRating >= filterMinRating;
       final saleOk = !filterForSaleOnly || b.lowestPriceDa != null;
 
-      return queryOk && genreOk && languageOk && ratingOk && saleOk;
+      final authorOk =
+          author.isEmpty || b.author.toLowerCase().contains(author);
+      final price = b.lowestPriceDa;
+      final minOk = filterMinPriceDa == null ||
+          (price != null && price >= filterMinPriceDa!);
+      final maxOk = filterMaxPriceDa == null ||
+          (price != null && price <= filterMaxPriceDa!);
+
+      return queryOk &&
+          genreOk &&
+          languageOk &&
+          ratingOk &&
+          saleOk &&
+          authorOk &&
+          minOk &&
+          maxOk;
     }).toList();
 
     switch (sortBy) {
@@ -165,26 +225,27 @@ class BookCatalogState extends Equatable {
             (a.lowestPriceDa ?? 999999).compareTo(b.lowestPriceDa ?? 999999));
         break;
       case 'Date':
-        list.sort((a, b) => b.year.compareTo(a.year));
+        final oldest = DateTime.fromMillisecondsSinceEpoch(0);
+        list.sort(
+          (a, b) => (b.addedAt ?? oldest).compareTo(a.addedAt ?? oldest),
+        );
         break;
     }
     return list;
   }
 
   BookModel? findById(String bookId) {
-    try {
-      return books.firstWhere((b) => b.id == bookId);
-    } catch (_) {
-      return null;
+    for (final book in books) {
+      if (book.id == bookId) return book;
     }
+    return null;
   }
 
   UserModel? findReaderById(String userId) {
-    try {
-      return readers.firstWhere((r) => r.id == userId);
-    } catch (_) {
-      return null;
+    for (final reader in readers) {
+      if (reader.id == userId) return reader;
     }
+    return null;
   }
 
   BookCatalogState copyWith({
@@ -198,6 +259,8 @@ class BookCatalogState extends Equatable {
     String? filterLanguage,
     double? filterMinRating,
     bool? filterForSaleOnly,
+    String? filterAuthor,
+    (int?, int?)? filterPrice,
     String? errorMessage,
     ReturnResult<BookModel>? lastResult,
   }) {
@@ -212,6 +275,11 @@ class BookCatalogState extends Equatable {
       filterLanguage: filterLanguage ?? this.filterLanguage,
       filterMinRating: filterMinRating ?? this.filterMinRating,
       filterForSaleOnly: filterForSaleOnly ?? this.filterForSaleOnly,
+      filterAuthor: filterAuthor ?? this.filterAuthor,
+      filterMinPriceDa:
+          filterPrice == null ? filterMinPriceDa : filterPrice.$1,
+      filterMaxPriceDa:
+          filterPrice == null ? filterMaxPriceDa : filterPrice.$2,
       errorMessage: errorMessage,
       lastResult: lastResult,
     );
@@ -229,6 +297,9 @@ class BookCatalogState extends Equatable {
         filterLanguage,
         filterMinRating,
         filterForSaleOnly,
+        filterAuthor,
+        filterMinPriceDa,
+        filterMaxPriceDa,
         errorMessage,
         lastResult,
       ];
@@ -250,15 +321,48 @@ class BookCatalogBloc extends Bloc<BookCatalogEvent, BookCatalogState> {
           filterLanguage: e.language,
           filterMinRating: e.minRating,
           filterForSaleOnly: e.forSaleOnly,
+          filterAuthor: e.author.trim(),
+          filterPrice: (e.minPriceDa, e.maxPriceDa),
         )));
     on<DiscoverFiltersReset>((_, emit) => emit(state.copyWith(
           filterGenre: 'All genres',
           filterLanguage: 'All languages',
           filterMinRating: 0,
           filterForSaleOnly: false,
+          filterAuthor: '',
+          filterPrice: (null, null),
         )));
-    on<BookRated>(_onRate);
-    on<BookCommentAdded>(_onAddComment);
+    on<BookRated>(
+      (event, emit) async => _emitBook(
+        emit,
+        await _bookRepository.rateBook(
+          bookId: event.bookId,
+          author: event.author,
+          rating: event.rating,
+        ),
+      ),
+    );
+    on<BookCommentAdded>(
+      (event, emit) async => _emitBook(
+        emit,
+        await _bookRepository.addComment(
+          bookId: event.bookId,
+          author: event.author,
+          rating: event.rating,
+          comment: event.comment,
+        ),
+      ),
+    );
+    on<BookReviewLikeToggled>(
+      (event, emit) async => _emitBook(
+        emit,
+        await _bookRepository.toggleReviewLike(event.review),
+      ),
+    );
+    on<BookAddRequested>(
+      (event, emit) async =>
+          _emitBook(emit, await _bookRepository.addBook(event.book)),
+    );
   }
 
   Future<void> _onLoad(
@@ -277,46 +381,26 @@ class BookCatalogBloc extends Bloc<BookCatalogEvent, BookCatalogState> {
     } catch (e) {
       emit(state.copyWith(
         status: AsyncStatus.failure,
-        errorMessage: e.toString(),
+        errorMessage: errorMessage(e),
       ));
     }
   }
 
-  Future<void> _onRate(
-    BookRated event,
+  void _emitBook(
     Emitter<BookCatalogState> emit,
-  ) async {
-    final res = await _bookRepository.rateBook(
-      bookId: event.bookId,
-      rating: event.rating,
-    );
-    if (res.success && res.data != null) {
-      final updated = res.data!;
-      final updatedList =
-          state.books.map((b) => b.id == updated.id ? updated : b).toList();
-      emit(state.copyWith(books: updatedList, lastResult: res));
-    } else {
-      emit(state.copyWith(lastResult: res));
-    }
-  }
-
-  Future<void> _onAddComment(
-    BookCommentAdded event,
-    Emitter<BookCatalogState> emit,
-  ) async {
-    final res = await _bookRepository.addComment(
-      bookId: event.bookId,
-      author: event.author,
-      rating: event.rating,
-      comment: event.comment,
-    );
-    if (res.success && res.data != null) {
-      final updated = res.data!;
-      final updatedList =
-          state.books.map((b) => b.id == updated.id ? updated : b).toList();
-      emit(state.copyWith(books: updatedList, lastResult: res));
-    } else {
-      emit(state.copyWith(lastResult: res));
-    }
+    ReturnResult<BookModel> result,
+  ) {
+    final updated = result.data;
+    emit(state.copyWith(
+      books: updated == null
+          ? null
+          : state.findById(updated.id) == null
+              ? [updated, ...state.books]
+              : [
+                  for (final book in state.books)
+                    book.id == updated.id ? updated : book,
+                ],
+      lastResult: result,
+    ));
   }
 }

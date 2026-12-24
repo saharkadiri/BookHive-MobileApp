@@ -1,145 +1,117 @@
-import 'dart:typed_data';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/post_model.dart';
 import '../../../core/models/return_result.dart';
-import '../../../core/models/user_model.dart';
+import '../../../core/services/media_service.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../core/utils/network_errors.dart';
 
 class CommunityRepository {
   final SupabaseClient _supabase;
+  final MediaService _media;
 
-  CommunityRepository(this._supabase);
+  CommunityRepository(this._supabase, this._media);
 
-  Future<List<PostModel>> fetchPosts() async {
-    final rows = await _supabase
-        .from('community_posts')
-        .select()
-        .order('created_at', ascending: false);
+  Future<List<PostModel>> fetchPosts() => _loadPosts();
+
+  Future<PostModel?> fetchPost(String id) async =>
+      (await _loadPosts(onlyId: id)).firstOrNull;
+
+  Future<Set<String>> fetchHiddenPostIds() async {
+    if (_supabase.auth.currentUser == null) return const {};
+    final rows = await _supabase.from('hidden_posts').select('post_id');
+    return {for (final row in rows) row['post_id'] as String};
+  }
+
+  Future<List<PostModel>> _loadPosts({String? onlyId}) async {
+    var query = _supabase.from('community_posts').select();
+    if (onlyId != null) query = query.eq('id', onlyId);
+    final rows =
+        await query.order('created_at', ascending: false).limit(100);
     if (rows.isEmpty) return const [];
 
-    final postIds = rows.map((row) => row['id'] as String).toList();
-    final comments = await _supabase
-        .from('community_comments')
-        .select()
-        .inFilter('post_id', postIds)
-        .order('created_at');
-    final likes = await _supabase
-        .from('community_post_likes')
-        .select('post_id, user_id')
-        .inFilter('post_id', postIds);
-    final taggedBookIds = rows
-        .map((row) => row['tagged_book_id'] as String?)
-        .whereType<String>()
-        .toSet()
-        .toList();
-    final taggedBooks = taggedBookIds.isEmpty
-        ? <Map<String, dynamic>>[]
-        : await _supabase
-            .from('books')
-            .select('id, title')
-            .inFilter('id', taggedBookIds);
-    final bookTitles = {
-      for (final book in taggedBooks)
-        book['id'] as String: book['title'] as String,
+    final postIds = [for (final row in rows) row['id'] as String];
+    final bookIds = {
+      for (final row in rows)
+        if (row['tagged_book_id'] != null) row['tagged_book_id'] as String,
     };
+    final [comments, likes, books, readers] = await Future.wait([
+      _supabase
+          .from('community_comments')
+          .select()
+          .inFilter('post_id', postIds)
+          .order('created_at', ascending: true),
+      _supabase
+          .from('community_post_likes')
+          .select('post_id, user_id')
+          .inFilter('post_id', postIds),
+      _supabase
+          .from('books')
+          .select('id, title')
+          .inFilter('id', bookIds.toList()),
+      _supabase.from('public_profiles').select('id, full_name, avatar_url'),
+    ]);
 
-    final authorIds = <String>{
-      ...rows.map((row) => row['author_id'] as String),
-      ...comments.map((row) => row['author_id'] as String),
-    };
-    final profiles = await _supabase
-        .from('public_profiles')
-        .select('id, full_name')
-        .inFilter('id', authorIds.toList());
-    final profilesById = {
-      for (final profile in profiles)
-        profile['id'] as String: profile['full_name'] as String? ?? '',
-    };
-
-    final commentsByPost = <String, List<PostComment>>{};
-    for (final row in comments) {
-      final authorName = profilesById[row['author_id']] ?? 'BookHive Reader';
-      final comment = PostComment(
-        id: row['id'] as String,
-        authorName: authorName,
-        authorInitials: _initials(authorName),
-        text: row['text'] as String,
-        timeAgo: _timeAgo(row['created_at']),
-      );
-      commentsByPost
-          .putIfAbsent(row['post_id'] as String, () => [])
-          .add(comment);
-    }
-
-    final likesByPost = <String, List<String>>{};
-    for (final row in likes) {
-      likesByPost
-          .putIfAbsent(row['post_id'] as String, () => [])
-          .add(row['user_id'] as String);
-    }
-    final currentUserId = _supabase.auth.currentUser?.id;
-    final likedPostIds = currentUserId == null
-        ? <String>{}
-        : likes
-            .where((row) => row['user_id'] == currentUserId)
-            .map((row) => row['post_id'] as String)
-            .toSet();
+    final titles = {for (final row in books) row['id']: row['title'] as String};
+    final readersById = {for (final row in readers) row['id']: row};
+    String nameOf(Object? id) =>
+        readersById[id]?['full_name'] as String? ?? 'BookHive Reader';
+    final userId = _supabase.auth.currentUser?.id;
 
     return List.unmodifiable(rows.map((row) {
-      final authorName = profilesById[row['author_id']] ?? 'BookHive Reader';
-      final postLikes = likesByPost[row['id']] ?? const <String>[];
+      final likers = [
+        for (final like in likes)
+          if (like['post_id'] == row['id']) like['user_id'],
+      ];
+      final author = nameOf(row['author_id']);
       return PostModel(
         id: row['id'] as String,
         authorId: row['author_id'] as String,
-        authorName: authorName,
-        authorInitials: _initials(authorName),
-        timeAgo: _timeAgo(row['created_at']),
+        authorName: author,
+        authorInitials: initialsOf(author),
+        authorAvatarUrl:
+            readersById[row['author_id']]?['avatar_url'] as String?,
+        timeAgo: timeAgoLabel(parseDate(row['created_at'])),
         text: row['text'] as String,
         taggedBookId: row['tagged_book_id'] as String?,
-        taggedBookTitle: bookTitles[row['tagged_book_id']],
+        taggedBookTitle: titles[row['tagged_book_id']],
         isSpoiler: row['is_spoiler'] as bool? ?? false,
         photoUrl: row['photo_url'] as String?,
-        likesCount: postLikes.length,
-        isLiked: likedPostIds.contains(row['id'] as String),
-        comments: commentsByPost[row['id']] ?? const [],
+        likesCount: likers.length,
+        isLiked: likers.contains(userId),
+        comments: [
+          for (final comment in comments)
+            if (comment['post_id'] == row['id'])
+              PostComment(
+                id: comment['id'] as String,
+                authorId: comment['author_id'] as String,
+                authorName: nameOf(comment['author_id']),
+                authorInitials: initialsOf(nameOf(comment['author_id'])),
+                text: comment['text'] as String,
+                timeAgo: timeAgoLabel(parseDate(comment['created_at'])),
+              ),
+        ],
       );
     }));
   }
 
   Future<ReturnResult<PostModel>> createPost({
-    required UserModel author,
     required String text,
     String? taggedBookId,
-    String? taggedBookTitle,
-    Uint8List? photoBytes,
-    String? photoExtension,
-    String? photoContentType,
+    PickedPhoto? photo,
     bool isSpoiler = false,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
-    if (userId == null || userId != author.id) {
+    if (userId == null) {
       return const ReturnResult.error('Sign in to publish a post.');
     }
     if (text.trim().isEmpty) {
       return const ReturnResult.error('A post cannot be empty.');
     }
-
-    String? uploadedPath;
+    String? photoUrl;
     try {
-      final photoUrl = photoBytes == null
-          ? null
-          : await _uploadPostPhoto(
-              userId: userId,
-              bytes: photoBytes,
-              extension: photoExtension!,
-              contentType: photoContentType!,
-            );
-      if (photoBytes != null) {
-        uploadedPath = _storagePathFromUrl(photoUrl!);
-      }
-
-      final inserted = await _supabase
+      if (photo != null) photoUrl = await _upload(userId, photo);
+      final row = await _supabase
           .from('community_posts')
           .insert({
             'author_id': userId,
@@ -150,32 +122,23 @@ class CommunityRepository {
           })
           .select('id')
           .single();
-      final post = await _fetchPost(inserted['id'] as String);
-      return ReturnResult.ok(message: 'Posted to the hive.', data: post);
-    } on PostgrestException catch (error) {
-      final cleanupError = await _removeUploadedPhoto(uploadedPath);
-      return ReturnResult.error(_errorWithCleanup(error.message, cleanupError));
-    } on StorageException catch (error) {
-      return ReturnResult.error(error.message);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
+      return ReturnResult.ok(
+        message: 'Posted to the hive.',
+        data: await fetchPost(row['id'] as String),
+      );
     } on Exception catch (error) {
-      final cleanupError = await _removeUploadedPhoto(uploadedPath);
-      return ReturnResult.error(
-          _errorWithCleanup(error.toString(), cleanupError));
+      await _removePhoto(photoUrl);
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
   Future<ReturnResult<PostModel>> editPost({
-    required String postId,
+    required PostModel post,
     required String text,
     String? taggedBookId,
-    String? taggedBookTitle,
-    Uint8List? photoBytes,
-    String? photoExtension,
-    String? photoContentType,
+    PickedPhoto? photo,
     bool removePhoto = false,
-    bool? isSpoiler,
+    bool isSpoiler = false,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
@@ -184,56 +147,33 @@ class CommunityRepository {
     if (text.trim().isEmpty) {
       return const ReturnResult.error('A post cannot be empty.');
     }
-
-    String? uploadedPath;
+    String? newPhotoUrl;
     try {
-      final old = await _supabase
-          .from('community_posts')
-          .select('photo_url')
-          .eq('id', postId)
-          .eq('author_id', userId)
-          .single();
-      String? photoUrl = old['photo_url'] as String?;
-      if (removePhoto) photoUrl = null;
-      if (photoBytes != null) {
-        photoUrl = await _uploadPostPhoto(
-          userId: userId,
-          bytes: photoBytes,
-          extension: photoExtension!,
-          contentType: photoContentType!,
-        );
-        uploadedPath = _storagePathFromUrl(photoUrl);
-      }
-
+      if (photo != null) newPhotoUrl = await _upload(userId, photo);
       await _supabase
           .from('community_posts')
           .update({
             'text': text.trim(),
             'tagged_book_id': taggedBookId,
-            'is_spoiler': isSpoiler ?? false,
-            'photo_url': photoUrl,
+            'is_spoiler': isSpoiler,
+            'photo_url': newPhotoUrl ?? (removePhoto ? null : post.photoUrl),
           })
-          .eq('id', postId)
+          .eq('id', post.id)
           .eq('author_id', userId)
           .select('id')
           .single();
-      final post = await _fetchPost(postId);
-      return ReturnResult.ok(message: 'Post updated.', data: post);
-    } on PostgrestException catch (error) {
-      final cleanupError = await _removeUploadedPhoto(uploadedPath);
-      return ReturnResult.error(_errorWithCleanup(error.message, cleanupError));
-    } on StorageException catch (error) {
-      return ReturnResult.error(error.message);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
+      if (newPhotoUrl != null || removePhoto) await _removePhoto(post.photoUrl);
+      return ReturnResult.ok(
+        message: 'Post updated.',
+        data: await fetchPost(post.id),
+      );
     } on Exception catch (error) {
-      final cleanupError = await _removeUploadedPhoto(uploadedPath);
-      return ReturnResult.error(
-          _errorWithCleanup(error.toString(), cleanupError));
+      await _removePhoto(newPhotoUrl);
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
-  Future<ReturnResult<void>> deletePost(String postId) async {
+  Future<ReturnResult<void>> deletePost(PostModel post) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
       return const ReturnResult.error('Sign in to delete a post.');
@@ -242,153 +182,117 @@ class CommunityRepository {
       await _supabase
           .from('community_posts')
           .delete()
-          .eq('id', postId)
+          .eq('id', post.id)
           .eq('author_id', userId)
           .select('id')
           .single();
+      await _removePhoto(post.photoUrl);
       return const ReturnResult.ok(message: 'Post deleted.');
-    } on PostgrestException catch (error) {
-      return ReturnResult.error(error.message);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
-  Future<ReturnResult<PostModel>> toggleLike(String postId) async {
+  Future<ReturnResult<void>> setLiked(
+    String postId, {
+    required bool isLiked,
+  }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
       return const ReturnResult.error('Sign in to like a post.');
     }
-    try {
-      final existing = await _supabase
-          .from('community_post_likes')
-          .select('post_id')
-          .eq('post_id', postId)
-          .eq('user_id', userId)
-          .maybeSingle();
-      if (existing == null) {
-        await _supabase.from('community_post_likes').insert({
-          'post_id': postId,
-          'user_id': userId,
-        });
-      } else {
-        await _supabase
-            .from('community_post_likes')
-            .delete()
-            .eq('post_id', postId)
-            .eq('user_id', userId);
-      }
-      return ReturnResult.ok(
-        message: 'Post reaction saved.',
-        data: await _fetchPost(postId),
-      );
-    } on PostgrestException catch (error) {
-      return ReturnResult.error(error.message);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
-    } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
-    }
+    final likes = _supabase.from('community_post_likes');
+    return _run(
+      () => isLiked
+          ? likes.insert({'post_id': postId, 'user_id': userId})
+          : likes.delete().eq('post_id', postId).eq('user_id', userId),
+    );
   }
 
   Future<ReturnResult<PostModel>> addPostComment({
     required String postId,
-    required UserModel author,
     required String text,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
-    if (userId == null || userId != author.id) {
-      return const ReturnResult.error('Sign in to comment.');
-    }
+    if (userId == null) return const ReturnResult.error('Sign in to comment.');
     if (text.trim().isEmpty) {
       return const ReturnResult.error('A comment cannot be empty.');
     }
-    try {
-      await _supabase.from('community_comments').insert({
+    return _changeComments(
+      postId,
+      () => _supabase.from('community_comments').insert({
         'post_id': postId,
         'author_id': userId,
         'text': text.trim(),
-      });
-      return ReturnResult.ok(
-        message: 'Comment added.',
-        data: await _fetchPost(postId),
-      );
-    } on PostgrestException catch (error) {
-      return ReturnResult.error(error.message);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
-    } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
-    }
-  }
-
-  Future<PostModel> _fetchPost(String postId) async {
-    final posts = await fetchPosts();
-    return posts.firstWhere(
-      (post) => post.id == postId,
-      orElse: () => throw StateError('The saved post could not be loaded.'),
+      }),
     );
   }
 
-  Future<String> _uploadPostPhoto({
-    required String userId,
-    required Uint8List bytes,
-    required String extension,
-    required String contentType,
+  Future<ReturnResult<PostModel>> deletePostComment({
+    required String postId,
+    required String commentId,
+  }) =>
+      _changeComments(
+        postId,
+        () => _supabase.from('community_comments').delete().eq('id', commentId),
+      );
+
+  Future<ReturnResult<void>> setHidden(
+    String postId, {
+    required bool isHidden,
   }) async {
-    final path = '$userId/${DateTime.now().microsecondsSinceEpoch}.$extension';
-    await _supabase.storage.from('community-post-media').uploadBinary(
-          path,
-          bytes,
-          fileOptions: FileOptions(
-            contentType: contentType,
-            upsert: false,
-          ),
-        );
-    return _supabase.storage.from('community-post-media').getPublicUrl(path);
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return const ReturnResult.error('Sign in first.');
+    final hidden = _supabase.from('hidden_posts');
+    return _run(
+      () => isHidden
+          ? hidden.upsert(
+              {'post_id': postId, 'user_id': userId},
+              onConflict: 'user_id,post_id',
+            )
+          : hidden.delete().eq('post_id', postId).eq('user_id', userId),
+    );
   }
 
-  Future<String?> _removeUploadedPhoto(String? path) async {
-    if (path == null) return null;
+  Future<ReturnResult<void>> reportPost(String postId, String reason) async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null) return const ReturnResult.error('Sign in first.');
+    return _run(
+      () => _supabase.from('community_post_reports').upsert(
+        {'post_id': postId, 'reporter_id': userId, 'reason': reason},
+        onConflict: 'post_id,reporter_id',
+        ignoreDuplicates: true,
+      ),
+    );
+  }
+
+  Future<ReturnResult<PostModel>> _changeComments(
+    String postId,
+    Future<void> Function() change,
+  ) async {
     try {
-      await _supabase.storage.from('community-post-media').remove([path]);
-      return null;
-    } on StorageException catch (error) {
-      return error.message;
+      await change();
+      return ReturnResult.ok(data: await fetchPost(postId));
+    } on Exception catch (error) {
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
-  String _storagePathFromUrl(String url) {
-    final segments = Uri.parse(url).pathSegments;
-    final bucketIndex = segments.indexOf('community-post-media');
-    if (bucketIndex == -1 || bucketIndex + 1 >= segments.length) {
-      throw const FormatException('Could not resolve the uploaded photo path.');
+  Future<ReturnResult<void>> _run(Future<void> Function() action) async {
+    try {
+      await action();
+      return const ReturnResult.ok();
+    } on Exception catch (error) {
+      return ReturnResult.error(errorMessage(error));
     }
-    return segments.skip(bucketIndex + 1).join('/');
   }
 
-  String _errorWithCleanup(String error, String? cleanupError) => cleanupError ==
-          null
-      ? error
-      : '$error (The uploaded image also could not be removed: $cleanupError)';
+  Future<String> _upload(String userId, PickedPhoto photo) => _media.upload(
+        bucket: MediaService.postMedia,
+        userId: userId,
+        photo: photo,
+      );
 
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'BH';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-
-  String _timeAgo(dynamic value) {
-    final createdAt = DateTime.tryParse(value?.toString() ?? '');
-    if (createdAt == null) return '';
-    final elapsed = DateTime.now().toUtc().difference(createdAt.toUtc());
-    if (elapsed.inMinutes < 1) return 'Just now';
-    if (elapsed.inHours < 1) return '${elapsed.inMinutes}m ago';
-    if (elapsed.inDays < 1) return '${elapsed.inHours}h ago';
-    if (elapsed.inDays < 7) return '${elapsed.inDays}d ago';
-    return '${createdAt.day}/${createdAt.month}/${createdAt.year}';
-  }
+  Future<void> _removePhoto(String? url) =>
+      _media.remove(bucket: MediaService.postMedia, url: url);
 }

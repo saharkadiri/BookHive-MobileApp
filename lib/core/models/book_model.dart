@@ -4,51 +4,90 @@ import 'package:flutter/material.dart';
 class BookReview extends Equatable {
   final String id;
   final String bookId;
+  final String authorId;
   final String authorName;
   final String authorInitials;
   final String city;
   final int rating;
   final String comment;
   final String timeAgo;
+  final int likesCount;
+  final bool isLiked;
 
   const BookReview({
     required this.id,
     required this.bookId,
+    this.authorId = '',
     required this.authorName,
     required this.authorInitials,
     required this.city,
     required this.rating,
     required this.comment,
     required this.timeAgo,
+    this.likesCount = 0,
+    this.isLiked = false,
   });
+
+  BookReview copyWith({int? likesCount, bool? isLiked}) {
+    return BookReview(
+      id: id,
+      bookId: bookId,
+      authorId: authorId,
+      authorName: authorName,
+      authorInitials: authorInitials,
+      city: city,
+      rating: rating,
+      comment: comment,
+      timeAgo: timeAgo,
+      likesCount: likesCount ?? this.likesCount,
+      isLiked: isLiked ?? this.isLiked,
+    );
+  }
 
   factory BookReview.fromJson(Map<String, dynamic> json) {
     return BookReview(
       id: json['id'] as String? ?? '',
       bookId: json['bookId'] as String? ?? '',
+      authorId: json['authorId'] as String? ?? '',
       authorName: json['authorName'] as String? ?? '',
       authorInitials: json['authorInitials'] as String? ?? 'BH',
       city: json['city'] as String? ?? '',
       rating: (json['rating'] as num?)?.toInt() ?? 0,
       comment: json['comment'] as String? ?? '',
       timeAgo: json['timeAgo'] as String? ?? '',
+      likesCount: (json['likesCount'] as num?)?.toInt() ?? 0,
+      isLiked: json['isLiked'] as bool? ?? false,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'bookId': bookId,
+        'authorId': authorId,
         'authorName': authorName,
         'authorInitials': authorInitials,
         'city': city,
         'rating': rating,
         'comment': comment,
         'timeAgo': timeAgo,
+        'likesCount': likesCount,
+        'isLiked': isLiked,
       };
 
   @override
-  List<Object?> get props => [id, bookId, authorName, rating, comment, timeAgo];
+  List<Object?> get props => [
+        id,
+        bookId,
+        authorName,
+        rating,
+        comment,
+        timeAgo,
+        likesCount,
+        isLiked,
+      ];
 }
+
+enum BookBadge { mostLoved, forSale }
 
 class BookModel extends Equatable {
   final String id;
@@ -64,7 +103,9 @@ class BookModel extends Equatable {
   final int ratingCount;
   final Map<int, int> ratingBreakdown; // 5..1 percentages
   final int? lowestPriceDa;
-  final String? badgeText; // e.g., MOST LOVED, FOR SALE
+  final String? coverUrl;
+  final String isbn;
+  final DateTime? addedAt;
   final Color coverStartColor;
   final Color coverEndColor;
   final Color coverTextColor;
@@ -86,7 +127,9 @@ class BookModel extends Equatable {
     required this.ratingCount,
     this.ratingBreakdown = const {},
     this.lowestPriceDa,
-    this.badgeText,
+    this.coverUrl,
+    this.isbn = '',
+    this.addedAt,
     required this.coverStartColor,
     required this.coverEndColor,
     this.coverTextColor = Colors.white,
@@ -95,7 +138,14 @@ class BookModel extends Equatable {
     this.reviews = const [],
   });
 
+  BookBadge? get badge {
+    if (averageRating >= 4.5 && ratingCount >= 3) return BookBadge.mostLoved;
+    if (lowestPriceDa != null) return BookBadge.forSale;
+    return null;
+  }
+
   BookModel copyWith({
+    Map<int, int>? ratingBreakdown,
     double? averageRating,
     int? ratingCount,
     int? userRating,
@@ -114,15 +164,44 @@ class BookModel extends Equatable {
       pages: pages,
       averageRating: averageRating ?? this.averageRating,
       ratingCount: ratingCount ?? this.ratingCount,
-      ratingBreakdown: ratingBreakdown,
+      ratingBreakdown: ratingBreakdown ?? this.ratingBreakdown,
       lowestPriceDa: lowestPriceDa ?? this.lowestPriceDa,
-      badgeText: badgeText,
+      coverUrl: coverUrl,
+      isbn: isbn,
+      addedAt: addedAt,
       coverStartColor: coverStartColor,
       coverEndColor: coverEndColor,
       coverTextColor: coverTextColor,
       coverTopLabel: coverTopLabel,
       userRating: userRating ?? this.userRating,
       reviews: reviews ?? this.reviews,
+    );
+  }
+
+  /// Builds a book from a `books` row, without its ratings.
+  factory BookModel.fromRow(Map<String, dynamic> row) {
+    Color color(String column, int fallback) =>
+        Color(((row[column] as num?)?.toInt() ?? fallback) & 0xFFFFFFFF);
+    return BookModel(
+      id: row['id'] as String,
+      title: row['title'] as String,
+      author: row['author'] as String,
+      description: row['description'] as String? ?? '',
+      genre: row['genre'] as String? ?? '',
+      tags: (row['tags'] as List<dynamic>? ?? [])
+          .map((tag) => tag.toString())
+          .toList(),
+      language: row['language'] as String? ?? '',
+      year: (row['published_year'] as num?)?.toInt() ?? 0,
+      pages: (row['pages'] as num?)?.toInt() ?? 0,
+      averageRating: 0,
+      ratingCount: 0,
+      coverUrl: row['cover_url'] as String?,
+      isbn: row['isbn'] as String? ?? '',
+      addedAt: DateTime.tryParse(row['created_at'] as String? ?? ''),
+      coverStartColor: color('cover_start_color', 0xFFF6C619),
+      coverEndColor: color('cover_end_color', 0xFFD69F10),
+      coverTextColor: color('cover_text_color', 0xFFFFFFFF),
     );
   }
 
@@ -149,7 +228,9 @@ class BookModel extends Equatable {
       ratingCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
       ratingBreakdown: breakdown,
       lowestPriceDa: (json['lowestPriceDa'] as num?)?.toInt(),
-      badgeText: json['badgeText'] as String?,
+      coverUrl: json['coverUrl'] as String?,
+      isbn: json['isbn'] as String? ?? '',
+      addedAt: DateTime.tryParse(json['addedAt'] as String? ?? ''),
       coverStartColor:
           Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFF6C619),
       coverEndColor:
@@ -179,7 +260,9 @@ class BookModel extends Equatable {
         'ratingBreakdown':
             ratingBreakdown.map((k, v) => MapEntry(k.toString(), v)),
         'lowestPriceDa': lowestPriceDa,
-        'badgeText': badgeText,
+        'coverUrl': coverUrl,
+        'isbn': isbn,
+        'addedAt': addedAt?.toIso8601String(),
         'coverStartColor': coverStartColor.toARGB32(),
         'coverEndColor': coverEndColor.toARGB32(),
         'coverTextColor': coverTextColor.toARGB32(),
@@ -194,9 +277,12 @@ class BookModel extends Equatable {
         title,
         author,
         genre,
+        pages,
+        coverUrl,
         averageRating,
         ratingCount,
         userRating,
+        lowestPriceDa,
         reviews,
       ];
 }

@@ -7,12 +7,12 @@ import '../models/book_model.dart';
 import '../models/library_entry_model.dart';
 import '../models/listing_model.dart';
 import '../models/notification_model.dart';
-import '../models/post_model.dart';
 import '../models/user_model.dart';
 
 class DbHelper {
   DbHelper._internal();
   static final DbHelper instance = DbHelper._internal();
+  static const ownerKey = '_owner';
   static const _kSnapshotKey = 'bookhive_local_snapshot_v1';
   static const _kMutationsKey = 'bookhive_pending_mutations_v1';
   static const _legacyDemoBookIds = {
@@ -46,7 +46,6 @@ class DbHelper {
     'l_5',
     'l_6',
   };
-  static const _legacyDemoPostIds = {'p_1', 'p_2', 'p_3', 'p_4', 'p_5'};
   static const _legacyDemoNotificationIds = {
     'notif_1',
     'notif_2',
@@ -63,7 +62,6 @@ class DbHelper {
   final List<BookModel> books = [];
   final List<LibraryEntryModel> libraryEntries = [];
   final List<StoreListingModel> listings = [];
-  final List<PostModel> posts = [];
   final List<NotificationModel> notifications = [];
   final List<Map<String, dynamic>> pendingMutations = [];
   String? libraryCacheOwnerId;
@@ -144,7 +142,9 @@ class DbHelper {
           ..clear()
           ..addAll(decoded.map((item) {
             final mutation = Map<String, dynamic>.from(item as Map);
-            mutation['localId'] ??= ++_nextMutationId;
+            final id = mutation['localId'] as int? ?? _nextMutationId + 1;
+            mutation['localId'] = id;
+            if (id > _nextMutationId) _nextMutationId = id;
             return mutation;
           }));
       }
@@ -159,9 +159,22 @@ class DbHelper {
       _hydrateFromMap(map);
       _removeLegacyDemoData();
       await persistAll();
-    } on FormatException {
-      rethrow;
+    } catch (error) {
+      // A cache written by another version must never stop the app opening.
+      debugPrint('Local cache was unreadable and has been cleared: $error');
+      _clearCaches();
+      await persistAll();
     }
+  }
+
+  void _clearCaches() {
+    readers.clear();
+    books.clear();
+    libraryEntries.clear();
+    listings.clear();
+    notifications.clear();
+    libraryCacheOwnerId = null;
+    notificationCacheOwnerId = null;
   }
 
   void _hydrateFromMap(Map<String, dynamic> map) {
@@ -189,17 +202,12 @@ class DbHelper {
         ..addAll((map['listings'] as List)
             .map((e) => StoreListingModel.fromJson(e as Map<String, dynamic>)));
     }
-    if (map['posts'] is List) {
-      posts
-        ..clear()
-        ..addAll((map['posts'] as List)
-            .map((e) => PostModel.fromJson(e as Map<String, dynamic>)));
-    }
     if (map['notifications'] is List) {
       notifications
         ..clear()
         ..addAll((map['notifications'] as List)
-            .map((e) => NotificationModel.fromJson(e as Map<String, dynamic>)));
+            .map((e) => NotificationModel.fromRow(e as Map<String, dynamic>))
+            .whereType<NotificationModel>());
     }
     libraryCacheOwnerId = map['libraryCacheOwnerId'] as String?;
     notificationCacheOwnerId = map['notificationCacheOwnerId'] as String?;
@@ -214,7 +222,6 @@ class DbHelper {
     listings.removeWhere(
       (listing) => _legacyDemoListingIds.contains(listing.id),
     );
-    posts.removeWhere((post) => _legacyDemoPostIds.contains(post.id));
     notifications.removeWhere(
         (notification) => _legacyDemoNotificationIds.contains(notification.id));
   }
@@ -225,7 +232,6 @@ class DbHelper {
       'books': books.map((e) => e.toJson()).toList(),
       'library': libraryEntries.map((e) => e.toJson()).toList(),
       'listings': listings.map((e) => e.toJson()).toList(),
-      'posts': posts.map((e) => e.toJson()).toList(),
       'notifications': notifications.map((e) => e.toJson()).toList(),
       'libraryCacheOwnerId': libraryCacheOwnerId,
       'notificationCacheOwnerId': notificationCacheOwnerId,
@@ -244,16 +250,14 @@ class DbHelper {
     await _prefs?.setString(_kSnapshotKey, payload);
   }
 
-  Future<void> applyServerSnapshot(Map<String, dynamic> snapshot) async {
-    _hydrateFromMap(snapshot);
-    await persistAll();
-  }
-
+  /// Queues a change made offline by [ownerId]. Only that account replays it.
   Future<void> enqueueMutation({
     required String type,
+    required String ownerId,
     String? bookId,
     required Map<String, dynamic> payload,
   }) async {
+    payload = {...payload, ownerKey: ownerId};
     final mutation = <String, dynamic>{
       'type': type,
       if (bookId != null) 'bookId': bookId,
@@ -299,14 +303,7 @@ class DbHelper {
       final entry = libraryEntries[entryIndex];
       final notes = entry.notes.map((note) {
         if (note.id != localNoteId) return note;
-        return ReadingNote(
-          id: remoteId,
-          bookId: note.bookId,
-          pageNumber: note.pageNumber,
-          text: note.text,
-          dateLabel: note.dateLabel,
-          isPrivate: note.isPrivate,
-        );
+        return note.copyWith(id: remoteId);
       }).toList();
       if (notes.any((note) => note.id == remoteId)) {
         libraryEntries[entryIndex] = entry.copyWith(notes: notes);
@@ -331,53 +328,5 @@ class DbHelper {
     if (_sqlite == null) {
       await _prefs?.setString(_kMutationsKey, jsonEncode(pendingMutations));
     }
-  }
-
-  Future<void> replaceLocalListingId(String localId, String remoteId) async {
-    for (var index = 0; index < listings.length; index++) {
-      if (listings[index].id == localId) {
-        final json = listings[index].toJson()..['id'] = remoteId;
-        listings[index] = StoreListingModel.fromJson(json);
-      }
-    }
-    await _replaceQueuedReferences(localId, remoteId, const {'id'});
-  }
-
-  Future<void> _replaceQueuedReferences(
-    String localId,
-    String remoteId,
-    Set<String> fields,
-  ) async {
-    for (final mutation in pendingMutations) {
-      final payload = mutation['payload'];
-      if (payload is! Map) continue;
-      var changed = false;
-      for (final field in fields) {
-        if (payload[field] == localId) {
-          payload[field] = remoteId;
-          changed = true;
-        }
-      }
-      if (changed && _sqlite != null) {
-        await _sqlite!.update(
-          'pending_mutations',
-          {'payload': jsonEncode(payload)},
-          where: 'id = ?',
-          whereArgs: [mutation['localId']],
-        );
-      }
-    }
-    await persistAll();
-    if (_sqlite == null) {
-      await _prefs?.setString(_kMutationsKey, jsonEncode(pendingMutations));
-    }
-  }
-
-  Future<void> clearPendingMutations() async {
-    pendingMutations.clear();
-    if (_sqlite != null) {
-      await _sqlite!.delete('pending_mutations');
-    }
-    await _prefs?.remove(_kMutationsKey);
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/bloc/async_status.dart';
 import '../../../core/models/listing_model.dart';
 import '../../../core/models/return_result.dart';
+import '../../../core/services/media_service.dart';
+import '../../../core/utils/network_errors.dart';
 import '../data/store_repository.dart';
 
 sealed class StoreEvent extends Equatable {
@@ -55,23 +57,32 @@ final class StoreFiltersReset extends StoreEvent {
 
 final class StoreListingAdded extends StoreEvent {
   final StoreListingModel listing;
-  const StoreListingAdded(this.listing);
+  final PickedPhoto? photo;
+  const StoreListingAdded(this.listing, {this.photo});
   @override
-  List<Object?> get props => [listing];
+  List<Object?> get props => [listing, photo];
 }
 
 final class StoreListingUpdated extends StoreEvent {
   final StoreListingModel listing;
-  const StoreListingUpdated(this.listing);
+  final PickedPhoto? photo;
+  const StoreListingUpdated(this.listing, {this.photo});
+  @override
+  List<Object?> get props => [listing, photo];
+}
+
+final class StoreListingRemoved extends StoreEvent {
+  final StoreListingModel listing;
+  const StoreListingRemoved(this.listing);
   @override
   List<Object?> get props => [listing];
 }
 
-final class StoreListingRemoved extends StoreEvent {
-  final String listingId;
-  const StoreListingRemoved(this.listingId);
+final class StoreListingSaveToggled extends StoreEvent {
+  final StoreListingModel listing;
+  const StoreListingSaveToggled(this.listing);
   @override
-  List<Object?> get props => [listingId];
+  List<Object?> get props => [listing];
 }
 
 class StoreState extends Equatable {
@@ -119,7 +130,8 @@ class StoreState extends Equatable {
       final queryOk = q.isEmpty ||
           l.title.toLowerCase().contains(q) ||
           l.author.toLowerCase().contains(q) ||
-          l.sellerName.toLowerCase().contains(q);
+          l.sellerName.toLowerCase().contains(q) ||
+          l.sellerUsername.toLowerCase().contains(q);
 
       final genreOk = filterGenre == 'All genres' ||
           l.genre.toLowerCase().contains(filterGenre.toLowerCase());
@@ -127,7 +139,8 @@ class StoreState extends Equatable {
       final condOk = filterCondition == 'Any' ||
           l.condition.toLowerCase() == filterCondition.toLowerCase();
 
-      bool priceOk = true;
+      // A price range only makes sense for books that have a price.
+      bool priceOk = l.isForSale || (minPriceDa == null && maxPriceDa == null);
       if (l.isForSale && l.priceDa != null) {
         if (minPriceDa != null && l.priceDa! < minPriceDa!) priceOk = false;
         if (maxPriceDa != null && l.priceDa! > maxPriceDa!) priceOk = false;
@@ -139,8 +152,28 @@ class StoreState extends Equatable {
     for (final listing in visible) {
       unique.putIfAbsent(listing.id, () => listing);
     }
-    return unique.values.toList();
+    return _boostedFirst(unique.values);
   }
+
+  /// Premium Plus sellers come first; the order is otherwise unchanged.
+  static List<StoreListingModel> _boostedFirst(
+    Iterable<StoreListingModel> items,
+  ) =>
+      [
+        ...items.where((l) => l.isBoosted),
+        ...items.where((l) => !l.isBoosted),
+      ];
+
+  /// Listings of sellers with the Advertising package.
+  List<StoreListingModel> sponsoredFor(String? viewerId) => listings
+      .where((l) =>
+          l.isSponsored &&
+          l.status == ListingStatus.available &&
+          l.sellerId != viewerId)
+      .toList();
+
+  List<StoreListingModel> get savedListings =>
+      listings.where((l) => l.isSaved).toList();
 
   List<StoreListingModel> listingsForUser(String userId) {
     final unique = <String, StoreListingModel>{};
@@ -158,15 +191,16 @@ class StoreState extends Equatable {
         l.status == ListingStatus.available)) {
       unique.putIfAbsent(listing.id, () => listing);
     }
-    return unique.values.toList();
+    final byPrice = unique.values.toList()
+      ..sort((a, b) => (a.priceDa ?? 0).compareTo(b.priceDa ?? 0));
+    return _boostedFirst(byPrice);
   }
 
   StoreListingModel? findById(String id) {
-    try {
-      return listings.firstWhere((l) => l.id == id);
-    } catch (_) {
-      return null;
+    for (final listing in listings) {
+      if (listing.id == id) return listing;
     }
+    return null;
   }
 
   StoreState copyWith({
@@ -189,8 +223,8 @@ class StoreState extends Equatable {
       activeFilter: activeFilter ?? this.activeFilter,
       filterGenre: filterGenre ?? this.filterGenre,
       filterCondition: filterCondition ?? this.filterCondition,
-      minPriceDa: clearPriceBounds ? null : (minPriceDa ?? this.minPriceDa),
-      maxPriceDa: clearPriceBounds ? null : (maxPriceDa ?? this.maxPriceDa),
+      minPriceDa: clearPriceBounds ? minPriceDa : (minPriceDa ?? this.minPriceDa),
+      maxPriceDa: clearPriceBounds ? maxPriceDa : (maxPriceDa ?? this.maxPriceDa),
       errorMessage: errorMessage,
       lastResult: lastResult,
     );
@@ -225,7 +259,7 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
           filterCondition: e.condition,
           minPriceDa: e.minPriceDa,
           maxPriceDa: e.maxPriceDa,
-          clearPriceBounds: e.minPriceDa == null && e.maxPriceDa == null,
+          clearPriceBounds: true,
         )));
     on<StoreFiltersReset>((_, emit) => emit(state.copyWith(
           activeFilter: 'All listings',
@@ -236,6 +270,7 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
     on<StoreListingAdded>(_onAdd);
     on<StoreListingUpdated>(_onUpdate);
     on<StoreListingRemoved>(_onRemove);
+    on<StoreListingSaveToggled>(_onToggleSaved);
   }
 
   Future<void> _onLoad(
@@ -249,7 +284,7 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
     } catch (e) {
       emit(state.copyWith(
         status: AsyncStatus.failure,
-        errorMessage: e.toString(),
+        errorMessage: errorMessage(e),
       ));
     }
   }
@@ -259,7 +294,10 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
     Emitter<StoreState> emit,
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
-    final res = await _storeRepository.addListing(event.listing);
+    final res = await _storeRepository.addListing(
+      event.listing,
+      photo: event.photo,
+    );
     final nextListings = res.success && res.data != null
         ? [
             res.data!,
@@ -279,7 +317,10 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
     Emitter<StoreState> emit,
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
-    final res = await _storeRepository.updateListing(event.listing);
+    final res = await _storeRepository.updateListing(
+      event.listing,
+      photo: event.photo,
+    );
     final updated = res.data;
     final next = res.success && updated != null
         ? state.listings.map((l) => l.id == updated.id ? updated : l).toList()
@@ -297,13 +338,28 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
     Emitter<StoreState> emit,
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
-    final res = await _storeRepository.removeListing(event.listingId);
+    final res = await _storeRepository.removeListing(event.listing);
     final next = res.success
-        ? state.listings.where((l) => l.id != event.listingId).toList()
+        ? state.listings.where((l) => l.id != event.listing.id).toList()
         : state.listings;
     emit(state.copyWith(
       status: res.success ? AsyncStatus.success : AsyncStatus.failure,
       listings: next,
+      errorMessage: res.success ? null : res.message,
+      lastResult: res,
+    ));
+  }
+
+  Future<void> _onToggleSaved(
+    StoreListingSaveToggled event,
+    Emitter<StoreState> emit,
+  ) async {
+    final res = await _storeRepository.toggleSaved(event.listing);
+    emit(state.copyWith(
+      listings: [
+        for (final listing in state.listings)
+          listing.id == event.listing.id ? res.data ?? listing : listing,
+      ],
       errorMessage: res.success ? null : res.message,
       lastResult: res,
     ));

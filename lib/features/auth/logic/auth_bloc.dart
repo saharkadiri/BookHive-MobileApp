@@ -1,10 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/bloc/async_status.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
+import '../../../core/services/fcm_service.dart';
+import '../../../core/services/media_service.dart';
+import '../../../core/utils/network_errors.dart';
 import '../data/auth_repository.dart';
 
 sealed class AuthEvent extends Equatable {
@@ -55,18 +56,10 @@ final class AuthProfileUpdated extends AuthEvent {
 }
 
 final class AuthAvatarUploadRequested extends AuthEvent {
-  final Uint8List bytes;
-  final String extension;
-  final String contentType;
-
-  const AuthAvatarUploadRequested({
-    required this.bytes,
-    required this.extension,
-    required this.contentType,
-  });
-
+  final PickedPhoto photo;
+  const AuthAvatarUploadRequested(this.photo);
   @override
-  List<Object?> get props => [bytes, extension, contentType];
+  List<Object?> get props => [photo];
 }
 
 final class AuthLogoutRequested extends AuthEvent {
@@ -136,7 +129,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(state.copyWith(
         status: AsyncStatus.failure,
         clearUser: true,
-        errorMessage: error.toString(),
+        errorMessage: errorMessage(error),
       ));
     }
   }
@@ -226,11 +219,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
-    final result = await _authRepository.uploadAvatar(
-      bytes: event.bytes,
-      extension: event.extension,
-      contentType: event.contentType,
-    );
+    final result = await _authRepository.uploadAvatar(event.photo);
     emit(state.copyWith(
       status: result.success ? AsyncStatus.success : AsyncStatus.failure,
       user: result.data ?? state.user,
@@ -243,6 +232,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLogoutRequested event,
     Emitter<AuthState> emit,
   ) async {
+    // This phone must stop receiving the alerts of the account that leaves.
+    final userId = state.user?.id;
+    if (userId != null) await FcmService.forgetUser(userId);
     await _authRepository.logout();
     emit(const AuthState(status: AsyncStatus.success));
   }

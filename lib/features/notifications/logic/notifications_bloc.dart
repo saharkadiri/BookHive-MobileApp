@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/bloc/async_status.dart';
 import '../../../core/models/notification_model.dart';
-import '../../../core/models/return_result.dart';
+import '../../../core/utils/network_errors.dart';
 import '../data/notification_repository.dart';
 
 sealed class NotificationsEvent extends Equatable {
@@ -12,7 +12,11 @@ sealed class NotificationsEvent extends Equatable {
 }
 
 final class NotificationsLoadRequested extends NotificationsEvent {
-  const NotificationsLoadRequested();
+  /// Also asks the server for new reading reminders.
+  final bool withReminders;
+  const NotificationsLoadRequested({this.withReminders = false});
+  @override
+  List<Object?> get props => [withReminders];
 }
 
 final class NotificationMarkedRead extends NotificationsEvent {
@@ -37,36 +41,17 @@ class NotificationsState extends Equatable {
   final AsyncStatus status;
   final List<NotificationModel> items;
   final String? errorMessage;
-  final ReturnResult<List<NotificationModel>>? lastResult;
 
   const NotificationsState({
     this.status = AsyncStatus.initial,
     this.items = const [],
     this.errorMessage,
-    this.lastResult,
   });
 
   int get unreadCount => items.where((n) => !n.isRead).length;
 
-  List<NotificationModel> byGroup(String group) =>
-      items.where((n) => n.groupLabel == group).toList();
-
-  NotificationsState copyWith({
-    AsyncStatus? status,
-    List<NotificationModel>? items,
-    String? errorMessage,
-    ReturnResult<List<NotificationModel>>? lastResult,
-  }) {
-    return NotificationsState(
-      status: status ?? this.status,
-      items: items ?? this.items,
-      errorMessage: errorMessage,
-      lastResult: lastResult,
-    );
-  }
-
   @override
-  List<Object?> get props => [status, items, errorMessage, lastResult];
+  List<Object?> get props => [status, items, errorMessage];
 }
 
 class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
@@ -74,54 +59,65 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
 
   NotificationsBloc(this._repository) : super(const NotificationsState()) {
     on<NotificationsLoadRequested>(_onLoad);
-    on<NotificationMarkedRead>(_onMarkRead);
-    on<NotificationsAllMarkedRead>(_onMarkAllRead);
-    on<NotificationRemoved>(_onRemove);
+    on<NotificationMarkedRead>(
+      (event, emit) => _change(
+        emit,
+        [
+          for (final item in state.items)
+            item.id == event.notificationId ? item.copyWith(isRead: true) : item,
+        ],
+        () => _repository.markAsRead(event.notificationId),
+      ),
+    );
+    on<NotificationsAllMarkedRead>(
+      (event, emit) => _change(
+        emit,
+        [for (final item in state.items) item.copyWith(isRead: true)],
+        _repository.markAllAsRead,
+      ),
+    );
+    on<NotificationRemoved>(
+      (event, emit) => _change(
+        emit,
+        state.items.where((n) => n.id != event.notificationId).toList(),
+        () => _repository.removeNotification(event.notificationId),
+      ),
+    );
   }
 
   Future<void> _onLoad(
     NotificationsLoadRequested event,
     Emitter<NotificationsState> emit,
   ) async {
-    emit(state.copyWith(status: AsyncStatus.loading, items: const []));
+    emit(NotificationsState(status: AsyncStatus.loading, items: state.items));
     try {
-      final list = await _repository.fetchNotifications();
-      emit(state.copyWith(status: AsyncStatus.success, items: list));
-    } catch (e) {
-      emit(state.copyWith(
+      if (event.withReminders) await _repository.refreshReadingReminders();
+      final items = await _repository.fetchNotifications();
+      emit(NotificationsState(status: AsyncStatus.success, items: items));
+    } catch (error) {
+      emit(NotificationsState(
         status: AsyncStatus.failure,
-        errorMessage: e.toString(),
+        items: state.items,
+        errorMessage: errorMessage(error),
       ));
     }
   }
 
-  Future<void> _onMarkRead(
-    NotificationMarkedRead event,
+  /// Shows [items] at once and puts the old list back if saving fails.
+  Future<void> _change(
     Emitter<NotificationsState> emit,
+    List<NotificationModel> items,
+    Future<void> Function() save,
   ) async {
-    final updated = await _repository.markAsRead(event.notificationId);
-    emit(state.copyWith(items: updated));
-  }
-
-  Future<void> _onMarkAllRead(
-    NotificationsAllMarkedRead event,
-    Emitter<NotificationsState> emit,
-  ) async {
-    final updated = await _repository.markAllAsRead();
-    emit(state.copyWith(items: updated));
-  }
-
-  Future<void> _onRemove(
-    NotificationRemoved event,
-    Emitter<NotificationsState> emit,
-  ) async {
+    final before = state.items;
+    emit(NotificationsState(status: AsyncStatus.success, items: items));
     try {
-      final items = await _repository.removeNotification(event.notificationId);
-      emit(state.copyWith(status: AsyncStatus.success, items: items));
+      await save();
     } catch (error) {
-      emit(state.copyWith(
+      emit(NotificationsState(
         status: AsyncStatus.failure,
-        errorMessage: error.toString(),
+        items: before,
+        errorMessage: errorMessage(error),
       ));
     }
   }

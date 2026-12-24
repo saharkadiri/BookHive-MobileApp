@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
+import '../utils/formatters.dart';
 
 class UserFeedback extends Equatable {
   final String id;
+  final String reviewerId;
   final String reviewerName;
   final String reviewerInitials;
   final String city;
@@ -11,6 +13,7 @@ class UserFeedback extends Equatable {
 
   const UserFeedback({
     required this.id,
+    this.reviewerId = '',
     required this.reviewerName,
     required this.reviewerInitials,
     required this.city,
@@ -22,6 +25,7 @@ class UserFeedback extends Equatable {
   factory UserFeedback.fromJson(Map<String, dynamic> json) {
     return UserFeedback(
       id: json['id'] as String? ?? '',
+      reviewerId: json['reviewerId'] as String? ?? '',
       reviewerName: json['reviewerName'] as String? ?? '',
       reviewerInitials: json['reviewerInitials'] as String? ?? 'BH',
       city: json['city'] as String? ?? '',
@@ -33,6 +37,7 @@ class UserFeedback extends Equatable {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'reviewerId': reviewerId,
         'reviewerName': reviewerName,
         'reviewerInitials': reviewerInitials,
         'city': city,
@@ -59,12 +64,11 @@ class UserModel extends Equatable {
   final double sellerRating;
   final int sellerReviewCount;
   final int booksSold;
-  final String responseRate;
-  final String avgReplyTime;
+  final int booksRead;
+  final int? responseRate; // percent of exchange offers answered
+  final int? replyMinutes; // average time to answer one
   final Map<int, int> ratingBreakdown;
   final List<UserFeedback> recentFeedback;
-  final int yearlyGoalTarget;
-  final int monthlyGoalTarget;
 
   const UserModel({
     required this.id,
@@ -80,22 +84,16 @@ class UserModel extends Equatable {
     this.sellerRating = 0,
     this.sellerReviewCount = 0,
     this.booksSold = 0,
-    this.responseRate = '',
-    this.avgReplyTime = '',
+    this.booksRead = 0,
+    this.responseRate,
+    this.replyMinutes,
     this.ratingBreakdown = const {},
     this.recentFeedback = const [],
-    this.yearlyGoalTarget = 0,
-    this.monthlyGoalTarget = 0,
   });
 
   String get firstName => fullName.trim().split(' ').first;
 
-  String get initials {
-    final parts = fullName.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'BH';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
+  String get initials => initialsOf(fullName);
 
   UserModel copyWith({
     String? fullName,
@@ -106,6 +104,8 @@ class UserModel extends Equatable {
     String? city,
     String? avatarUrl,
     List<String>? favoriteGenres,
+    Map<int, int>? ratingBreakdown,
+    List<UserFeedback>? recentFeedback,
   }) {
     return UserModel(
       id: id,
@@ -121,12 +121,36 @@ class UserModel extends Equatable {
       sellerRating: sellerRating,
       sellerReviewCount: sellerReviewCount,
       booksSold: booksSold,
+      booksRead: booksRead,
       responseRate: responseRate,
-      avgReplyTime: avgReplyTime,
-      ratingBreakdown: ratingBreakdown,
-      recentFeedback: recentFeedback,
-      yearlyGoalTarget: yearlyGoalTarget,
-      monthlyGoalTarget: monthlyGoalTarget,
+      replyMinutes: replyMinutes,
+      ratingBreakdown: ratingBreakdown ?? this.ratingBreakdown,
+      recentFeedback: recentFeedback ?? this.recentFeedback,
+    );
+  }
+
+  /// Builds a reader from a `public_profiles` row.
+  factory UserModel.fromPublicRow(Map<String, dynamic> row) {
+    return UserModel(
+      id: row['id'] as String,
+      fullName: row['full_name'] as String? ?? '',
+      username: row['username'] as String? ?? '',
+      email: '',
+      phone: '',
+      bio: row['bio'] as String? ?? '',
+      city: row['city'] as String? ?? '',
+      avatarUrl: row['avatar_url'] as String?,
+      memberSinceYear:
+          DateTime.tryParse(row['created_at'] as String? ?? '')?.year ?? 0,
+      favoriteGenres: (row['favorite_genres'] as List<dynamic>? ?? [])
+          .map((genre) => genre.toString())
+          .toList(),
+      sellerRating: (row['seller_rating'] as num?)?.toDouble() ?? 0,
+      sellerReviewCount: (row['seller_review_count'] as num?)?.toInt() ?? 0,
+      booksSold: (row['books_sold'] as num?)?.toInt() ?? 0,
+      booksRead: (row['books_read'] as num?)?.toInt() ?? 0,
+      responseRate: (row['response_rate'] as num?)?.toInt(),
+      replyMinutes: (row['reply_minutes'] as num?)?.toInt(),
     );
   }
 
@@ -153,14 +177,13 @@ class UserModel extends Equatable {
       sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 0,
       sellerReviewCount: (json['sellerReviewCount'] as num?)?.toInt() ?? 0,
       booksSold: (json['booksSold'] as num?)?.toInt() ?? 0,
-      responseRate: json['responseRate'] as String? ?? '',
-      avgReplyTime: json['avgReplyTime'] as String? ?? '',
+      booksRead: (json['booksRead'] as num?)?.toInt() ?? 0,
+      responseRate: (json['responseRate'] as num?)?.toInt(),
+      replyMinutes: (json['replyMinutes'] as num?)?.toInt(),
       ratingBreakdown: breakdown,
       recentFeedback: (json['recentFeedback'] as List<dynamic>? ?? [])
           .map((e) => UserFeedback.fromJson(e as Map<String, dynamic>))
           .toList(),
-      yearlyGoalTarget: (json['yearlyGoalTarget'] as num?)?.toInt() ?? 0,
-      monthlyGoalTarget: (json['monthlyGoalTarget'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -178,13 +201,12 @@ class UserModel extends Equatable {
         'sellerRating': sellerRating,
         'sellerReviewCount': sellerReviewCount,
         'booksSold': booksSold,
+        'booksRead': booksRead,
         'responseRate': responseRate,
-        'avgReplyTime': avgReplyTime,
+        'replyMinutes': replyMinutes,
         'ratingBreakdown':
             ratingBreakdown.map((k, v) => MapEntry(k.toString(), v)),
         'recentFeedback': recentFeedback.map((f) => f.toJson()).toList(),
-        'yearlyGoalTarget': yearlyGoalTarget,
-        'monthlyGoalTarget': monthlyGoalTarget,
       };
 
   @override
@@ -202,5 +224,8 @@ class UserModel extends Equatable {
         sellerRating,
         sellerReviewCount,
         booksSold,
+        booksRead,
+        ratingBreakdown,
+        recentFeedback,
       ];
 }

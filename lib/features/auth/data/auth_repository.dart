@@ -1,8 +1,8 @@
-import 'dart:typed_data';
-
 import '../../../core/config/app_config.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
+import '../../../core/services/media_service.dart';
+import '../../../core/utils/network_errors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthRepository {
@@ -13,7 +13,19 @@ class AuthRepository {
   Future<UserModel?> restoreSession() async {
     final authUser = _supabase.auth.currentUser;
     if (authUser == null) return null;
-    return _loadProfile(authUser);
+    try {
+      return await _loadProfile(authUser);
+    } catch (error) {
+      if (!isOfflineError(error)) rethrow;
+      // Still signed in: open the app with what the session knows.
+      return UserModel(
+        id: authUser.id,
+        fullName: authUser.userMetadata?['full_name'] as String? ?? '',
+        username: '',
+        email: authUser.email ?? '',
+        phone: '',
+      );
+    }
   }
 
   Future<ReturnResult<UserModel>> login({
@@ -37,12 +49,8 @@ class AuthRepository {
       }
       final user = await _loadProfile(authUser);
       return ReturnResult.ok(message: 'Welcome back to BookHive!', data: user);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
-    } on PostgrestException catch (error) {
-      return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
@@ -63,7 +71,9 @@ class AuthRepository {
         emailRedirectTo: AppConfig.authRedirectUrl,
         data: {
           'full_name': fullName.trim(),
-          'username': fullName.trim(),
+          // The database copies these into the profile, so the phone number is
+          // kept even when the email must be confirmed first.
+          if (phone.trim().isNotEmpty) 'phone': phone.trim(),
         },
       );
       final authUser = response.user;
@@ -76,18 +86,10 @@ class AuthRepository {
           message: 'Check your email to confirm your account, then log in.',
         );
       }
-      await _supabase.from('profiles').update({
-        'username': fullName.trim(),
-        'phone': phone.trim().isEmpty ? null : phone.trim(),
-      }).eq('id', authUser.id);
       final user = await _loadProfile(authUser);
       return ReturnResult.ok(message: 'Account created!', data: user);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
-    } on PostgrestException catch (error) {
-      return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
@@ -108,10 +110,8 @@ class AuthRepository {
         message:
             'A new confirmation email was requested. Check your inbox and spam folder.',
       );
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
@@ -126,10 +126,11 @@ class AuthRepository {
           .from('profiles')
           .update({
             'full_name': updated.fullName.trim(),
-            'username': updated.fullName.trim(),
+            'username': updated.username.trim().toLowerCase(),
             'phone': updated.phone.trim().isEmpty ? null : updated.phone.trim(),
             'bio': updated.bio.trim(),
             'city': updated.city.trim(),
+            'favorite_genres': updated.favoriteGenres,
           })
           .eq('id', updated.id)
           .select('id')
@@ -137,31 +138,29 @@ class AuthRepository {
       final saved = await _loadProfile(authUser);
       return ReturnResult.ok(message: 'Profile updated.', data: saved);
     } on PostgrestException catch (error) {
-      return ReturnResult.error(error.message);
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
+      return ReturnResult.error(
+        error.code == '23505'
+            ? 'This username is already taken.'
+            : error.message,
+      );
     } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
-  Future<ReturnResult<UserModel>> uploadAvatar({
-    required Uint8List bytes,
-    required String extension,
-    required String contentType,
-  }) async {
+  Future<ReturnResult<UserModel>> uploadAvatar(PickedPhoto photo) async {
     final authUser = _supabase.auth.currentUser;
     if (authUser == null) {
       return const ReturnResult.error('Sign in to add a profile image.');
     }
 
-    final path = '${authUser.id}/avatar.$extension';
+    final path = '${authUser.id}/avatar.${photo.extension}';
     try {
       await _supabase.storage.from('profile-avatars').uploadBinary(
             path,
-            bytes,
+            photo.bytes,
             fileOptions: FileOptions(
-              contentType: contentType,
+              contentType: photo.contentType,
               upsert: true,
             ),
           );
@@ -176,24 +175,45 @@ class AuthRepository {
           .single();
       final saved = await _loadProfile(authUser);
       return ReturnResult.ok(message: 'Profile image uploaded.', data: saved);
-    } on StorageException catch (error) {
-      return ReturnResult.error(error.message);
-    } on PostgrestException catch (error) {
-      return ReturnResult.error(error.message);
     } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
+      return ReturnResult.error(errorMessage(error));
+    }
+  }
+
+  /// Emails a link that opens the app on the new-password screen.
+  Future<ReturnResult<void>> sendPasswordReset({required String email}) async {
+    try {
+      await _supabase.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: AppConfig.authRedirectUrl,
+      );
+      return const ReturnResult.ok(message: 'Email sent.');
+    } on Exception catch (error) {
+      return ReturnResult.error(errorMessage(error));
+    }
+  }
+
+  Future<ReturnResult<UserModel>> setNewPassword(String password) async {
+    try {
+      final response = await _supabase.auth.updateUser(
+        UserAttributes(password: password),
+      );
+      return ReturnResult.ok(
+        message: 'Password changed.',
+        data: await _loadProfile(response.user!),
+      );
+    } on Exception catch (error) {
+      return ReturnResult.error(errorMessage(error));
     }
   }
 
   Future<ReturnResult<void>> logout() async {
     try {
-      await _supabase.auth.signOut();
-    } on AuthException catch (error) {
-      return ReturnResult.error(error.message);
+      await _supabase.auth.signOut(scope: SignOutScope.local);
+      return const ReturnResult.ok(message: 'Signed out from BookHive.');
     } on Exception catch (error) {
-      return ReturnResult.error(error.toString());
+      return ReturnResult.error(errorMessage(error));
     }
-    return const ReturnResult.ok(message: 'Signed out from BookHive.');
   }
 
   Future<UserModel> _loadProfile(User authUser) async {
@@ -207,27 +227,16 @@ class AuthRepository {
         'Your profile is still being created. Please try again.',
       );
     }
-    final fullName = profile['full_name'] as String? ?? '';
-    final username = profile['username'] as String? ?? '';
-    if (username != fullName) {
-      await _supabase
-          .from('profiles')
-          .update({'username': fullName})
-          .eq('id', authUser.id)
-          .select('id')
-          .single();
-    }
-    return UserModel(
-      id: authUser.id,
-      fullName: fullName,
-      username: fullName,
+    // Ratings and counts come from the same view other readers see.
+    final public = await _supabase
+        .from('public_profiles')
+        .select()
+        .eq('id', authUser.id)
+        .maybeSingle();
+    final stats = UserModel.fromPublicRow({...?public, ...profile});
+    return stats.copyWith(
       email: authUser.email ?? '',
       phone: profile['phone'] as String? ?? '',
-      bio: profile['bio'] as String? ?? '',
-      city: profile['city'] as String? ?? '',
-      avatarUrl: profile['avatar_url'] as String?,
-      memberSinceYear:
-          DateTime.tryParse(profile['created_at'] as String? ?? '')?.year ?? 0,
     );
   }
 }

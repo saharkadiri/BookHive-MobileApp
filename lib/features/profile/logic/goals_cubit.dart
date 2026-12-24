@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../data/profile_repository.dart';
 
 class GoalsState extends Equatable {
   final int yearlyTarget;
@@ -54,112 +56,158 @@ class GoalsState extends Equatable {
       ];
 }
 
+/// Keeps goals on the device, so they open offline, and in the account.
 class GoalsCubit extends Cubit<GoalsState> {
   static const _storagePrefix = 'bookhive_local_goals_v1';
-  String _activeKey = _storagePrefix;
 
-  GoalsCubit() : super(GoalsState.initial());
+  final ProfileRepository? _repository;
+  String? _userId;
+  bool _unsaved = false;
 
-  Future<void> loadForUser({
-    String? userId,
-    int initialYearly = 0,
-    int initialMonthly = 0,
-  }) async {
-    _activeKey = userId == null || userId.isEmpty
-        ? _storagePrefix
-        : '${_storagePrefix}_$userId';
+  GoalsCubit([this._repository]) : super(GoalsState.initial());
+
+  String get _storageKey {
+    final userId = _userId;
+    return userId == null ? _storagePrefix : '${_storagePrefix}_$userId';
+  }
+
+  Future<void> loadForUser({String? userId}) async {
+    _userId = (userId?.isEmpty ?? true) ? null : userId;
+    _unsaved = false;
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_activeKey);
-    final now = DateTime.now();
-    if (raw == null || raw.isEmpty) {
-      emit(GoalsState(
-        yearlyTarget: initialYearly,
-        monthlyTarget: initialMonthly,
-        selectedYear: now.year,
-        selectedMonth: now.month,
-      ));
-      return;
-    }
+    final hasLocalCopy = _readLocal(prefs.getString(_storageKey));
+    final repository = _repository;
+    if (repository == null || _userId == null) return;
 
     try {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      final rawDeadlines =
-          map['bookDeadlines'] as Map<String, dynamic>? ?? const {};
-      final deadlines = <String, DateTime>{};
-      for (final entry in rawDeadlines.entries) {
-        final parsed = DateTime.tryParse(entry.value.toString());
-        if (parsed != null) deadlines[entry.key] = parsed;
+      final saved = await repository.fetchGoals(_userId!);
+      if (isClosed || _userId != userId) return;
+      if (saved == null || _unsaved) {
+        if (hasLocalCopy) await _uploadAll(saved);
+        return;
       }
-      emit(GoalsState(
-        yearlyTarget:
-            (map['yearlyTarget'] as num?)?.toInt() ?? initialYearly,
-        monthlyTarget:
-            (map['monthlyTarget'] as num?)?.toInt() ?? initialMonthly,
-        selectedYear: (map['selectedYear'] as num?)?.toInt() ?? now.year,
-        selectedMonth:
-            ((map['selectedMonth'] as num?)?.toInt() ?? now.month).clamp(1, 12),
-        bookDeadlines: deadlines,
+      emit(state.copyWith(
+        yearlyTarget: saved.yearlyTarget,
+        monthlyTarget: saved.monthlyTarget,
+        bookDeadlines: saved.bookDeadlines,
       ));
-    } catch (_) {
-      emit(GoalsState(
-        yearlyTarget: initialYearly,
-        monthlyTarget: initialMonthly,
-        selectedYear: now.year,
-        selectedMonth: now.month,
-      ));
+      await _writeLocal();
+    } catch (error) {
+      debugPrint('Goals were not refreshed: $error');
     }
   }
 
-  Future<void> setYearlyTarget(int target) async {
-    final next = target < 0 ? 0 : target;
-    emit(state.copyWith(yearlyTarget: next));
-    await _persist();
+  bool _readLocal(String? raw) {
+    if (raw == null || raw.isEmpty) {
+      emit(GoalsState.initial());
+      return false;
+    }
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      _unsaved = map['unsaved'] as bool? ?? false;
+      emit(GoalsState.initial().copyWith(
+        yearlyTarget: (map['yearlyTarget'] as num?)?.toInt(),
+        monthlyTarget: (map['monthlyTarget'] as num?)?.toInt(),
+        bookDeadlines: {
+          for (final entry in (map['bookDeadlines'] as Map? ?? {}).entries)
+            if (DateTime.tryParse('${entry.value}') case final date?)
+              '${entry.key}': date,
+        },
+      ));
+      return true;
+    } catch (_) {
+      emit(GoalsState.initial());
+      return false;
+    }
   }
 
-  Future<void> setMonthlyTarget(int target) async {
-    final next = target < 0 ? 0 : target;
-    emit(state.copyWith(monthlyTarget: next));
-    await _persist();
-  }
+  Future<void> setYearlyTarget(int target) => _save(
+        state.copyWith(yearlyTarget: target < 0 ? 0 : target),
+        _uploadTargets,
+      );
 
-  Future<void> setSelectedYear(int year) async {
-    emit(state.copyWith(selectedYear: year));
-    await _persist();
-  }
+  Future<void> setMonthlyTarget(int target) => _save(
+        state.copyWith(monthlyTarget: target < 0 ? 0 : target),
+        _uploadTargets,
+      );
 
-  Future<void> setSelectedMonth(int month) async {
-    emit(state.copyWith(selectedMonth: month.clamp(1, 12)));
-    await _persist();
-  }
+  void setSelectedYear(int year) => emit(state.copyWith(selectedYear: year));
 
-  Future<void> setBookDeadline(String bookId, DateTime date) async {
-    final normalized = DateTime(date.year, date.month, date.day);
-    final updated = Map<String, DateTime>.from(state.bookDeadlines)
-      ..[bookId] = normalized;
-    emit(state.copyWith(bookDeadlines: updated));
-    await _persist();
+  void setSelectedMonth(int month) =>
+      emit(state.copyWith(selectedMonth: month.clamp(1, 12)));
+
+  Future<void> setBookDeadline(String bookId, DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    return _save(
+      state.copyWith(bookDeadlines: {...state.bookDeadlines, bookId: day}),
+      (repository, userId) => repository.saveDeadline(userId, bookId, day),
+    );
   }
 
   Future<void> removeBookDeadline(String bookId) async {
     if (!state.bookDeadlines.containsKey(bookId)) return;
-    final updated = Map<String, DateTime>.from(state.bookDeadlines)
-      ..remove(bookId);
-    emit(state.copyWith(bookDeadlines: updated));
-    await _persist();
+    await _save(
+      state.copyWith(
+        bookDeadlines: {...state.bookDeadlines}..remove(bookId),
+      ),
+      (repository, userId) => repository.removeDeadline(userId, bookId),
+    );
   }
 
-  Future<void> _persist() async {
+  Future<void> _uploadTargets(ProfileRepository repository, String userId) =>
+      repository.saveTargets(
+        userId,
+        yearly: state.yearlyTarget,
+        monthly: state.monthlyTarget,
+      );
+
+  Future<void> _save(
+    GoalsState next,
+    Future<void> Function(ProfileRepository repository, String userId) upload,
+  ) async {
+    emit(next);
+    final repository = _repository;
+    final userId = _userId;
+    if (repository != null && userId != null) {
+      try {
+        await upload(repository, userId);
+      } catch (error) {
+        _unsaved = true;
+        debugPrint('Goals will be saved to the account later: $error');
+      }
+    }
+    await _writeLocal();
+  }
+
+  Future<void> _uploadAll(ReadingGoals? saved) async {
+    final repository = _repository!;
+    final userId = _userId!;
+    await _uploadTargets(repository, userId);
+    for (final entry in state.bookDeadlines.entries) {
+      await repository.saveDeadline(userId, entry.key, entry.value);
+    }
+    for (final bookId in saved?.bookDeadlines.keys ?? const <String>[]) {
+      if (!state.bookDeadlines.containsKey(bookId)) {
+        await repository.removeDeadline(userId, bookId);
+      }
+    }
+    _unsaved = false;
+    await _writeLocal();
+  }
+
+  Future<void> _writeLocal() async {
     final prefs = await SharedPreferences.getInstance();
-    final payload = jsonEncode({
-      'yearlyTarget': state.yearlyTarget,
-      'monthlyTarget': state.monthlyTarget,
-      'selectedYear': state.selectedYear,
-      'selectedMonth': state.selectedMonth,
-      'bookDeadlines': {
-        for (final entry in state.bookDeadlines.entries)
-          entry.key: entry.value.toIso8601String(),
-      },
-    });
-    await prefs.setString(_activeKey, payload);
+    await prefs.setString(
+      _storageKey,
+      jsonEncode({
+        'yearlyTarget': state.yearlyTarget,
+        'monthlyTarget': state.monthlyTarget,
+        'unsaved': _unsaved,
+        'bookDeadlines': {
+          for (final entry in state.bookDeadlines.entries)
+            entry.key: entry.value.toIso8601String(),
+        },
+      }),
+    );
   }
 }

@@ -2,38 +2,23 @@ import 'package:equatable/equatable.dart';
 
 class PostComment extends Equatable {
   final String id;
+  final String authorId;
   final String authorName;
   final String authorInitials;
   final String text;
   final String timeAgo;
+
   const PostComment({
     required this.id,
+    this.authorId = '',
     required this.authorName,
     required this.authorInitials,
     required this.text,
     required this.timeAgo,
   });
 
-  factory PostComment.fromJson(Map<String, dynamic> json) {
-    return PostComment(
-      id: json['id'] as String? ?? '',
-      authorName: json['authorName'] as String? ?? '',
-      authorInitials: json['authorInitials'] as String? ?? 'BH',
-      text: json['text'] as String? ?? '',
-      timeAgo: json['timeAgo'] as String? ?? '',
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'authorName': authorName,
-        'authorInitials': authorInitials,
-        'text': text,
-        'timeAgo': timeAgo,
-      };
-
   @override
-  List<Object?> get props => [id, authorName, text, timeAgo];
+  List<Object?> get props => [id, authorId, authorName, text, timeAgo];
 }
 
 class PostModel extends Equatable {
@@ -41,6 +26,7 @@ class PostModel extends Equatable {
   final String authorId;
   final String authorName;
   final String authorInitials;
+  final String? authorAvatarUrl;
   final String timeAgo;
   final String text;
   final String? taggedBookId;
@@ -56,6 +42,7 @@ class PostModel extends Equatable {
     required this.authorId,
     required this.authorName,
     required this.authorInitials,
+    this.authorAvatarUrl,
     required this.timeAgo,
     required this.text,
     this.taggedBookId,
@@ -67,10 +54,7 @@ class PostModel extends Equatable {
     this.comments = const [],
   });
 
-  bool get hasPhotoPlaceholder => photoUrl != null && photoUrl!.isNotEmpty;
-
   PostModel copyWith({
-    String? text,
     int? likesCount,
     bool? isLiked,
     List<PostComment>? comments,
@@ -80,8 +64,9 @@ class PostModel extends Equatable {
       authorId: authorId,
       authorName: authorName,
       authorInitials: authorInitials,
+      authorAvatarUrl: authorAvatarUrl,
       timeAgo: timeAgo,
-      text: text ?? this.text,
+      text: text,
       taggedBookId: taggedBookId,
       taggedBookTitle: taggedBookTitle,
       photoUrl: photoUrl,
@@ -92,42 +77,6 @@ class PostModel extends Equatable {
     );
   }
 
-  factory PostModel.fromJson(Map<String, dynamic> json) {
-    return PostModel(
-      id: json['id'] as String,
-      authorId: json['authorId'] as String? ?? '',
-      authorName: json['authorName'] as String? ?? '',
-      authorInitials: json['authorInitials'] as String? ?? 'BH',
-      timeAgo: json['timeAgo'] as String? ?? '',
-      text: json['text'] as String? ?? '',
-      taggedBookId: json['taggedBookId'] as String?,
-      taggedBookTitle: json['taggedBookTitle'] as String?,
-      photoUrl: json['photoUrl'] as String?,
-      isSpoiler: json['isSpoiler'] as bool? ?? false,
-      likesCount: (json['likesCount'] as num?)?.toInt() ?? 0,
-      isLiked: json['isLiked'] as bool? ?? false,
-      comments: (json['comments'] as List<dynamic>? ?? [])
-          .map((e) => PostComment.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'authorId': authorId,
-        'authorName': authorName,
-        'authorInitials': authorInitials,
-        'timeAgo': timeAgo,
-        'text': text,
-        'taggedBookId': taggedBookId,
-        'taggedBookTitle': taggedBookTitle,
-        'photoUrl': photoUrl,
-        'isSpoiler': isSpoiler,
-        'likesCount': likesCount,
-        'isLiked': isLiked,
-        'comments': comments.map((c) => c.toJson()).toList(),
-      };
-
   @override
   List<Object?> get props => [
         id,
@@ -137,5 +86,7 @@ class PostModel extends Equatable {
         isLiked,
         comments,
         isSpoiler,
+        taggedBookId,
+        photoUrl,
       ];
 }

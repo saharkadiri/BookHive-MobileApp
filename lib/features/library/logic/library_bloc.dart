@@ -4,6 +4,7 @@ import '../../../core/bloc/async_status.dart';
 import '../../../core/models/book_model.dart';
 import '../../../core/models/library_entry_model.dart';
 import '../../../core/models/return_result.dart';
+import '../../../core/utils/network_errors.dart';
 import '../data/library_repository.dart';
 
 sealed class LibraryEvent extends Equatable {
@@ -13,15 +14,24 @@ sealed class LibraryEvent extends Equatable {
 }
 
 final class LibraryLoadRequested extends LibraryEvent {
-  const LibraryLoadRequested();
+  /// Clears the shelves first, for when another account signs in.
+  final bool reset;
+  const LibraryLoadRequested({this.reset = false});
+  @override
+  List<Object?> get props => [reset];
 }
 
 final class LibraryStatusUpdated extends LibraryEvent {
   final BookModel book;
   final ReadingStatus status;
-  const LibraryStatusUpdated({required this.book, required this.status});
+  final ReadingPace pace;
+  const LibraryStatusUpdated({
+    required this.book,
+    required this.status,
+    this.pace = ReadingPace.active,
+  });
   @override
-  List<Object?> get props => [book, status];
+  List<Object?> get props => [book, status, pace];
 }
 
 final class LibraryProgressUpdated extends LibraryEvent {
@@ -81,6 +91,21 @@ final class LibraryNoteDeleted extends LibraryEvent {
   List<Object?> get props => [bookId, noteId];
 }
 
+final class LibraryNoteSharingChanged extends LibraryEvent {
+  final String bookId;
+  final String noteId;
+  final bool isShared;
+
+  const LibraryNoteSharingChanged({
+    required this.bookId,
+    required this.noteId,
+    required this.isShared,
+  });
+
+  @override
+  List<Object?> get props => [bookId, noteId, isShared];
+}
+
 final class LibraryBookRemoved extends LibraryEvent {
   final String bookId;
   const LibraryBookRemoved(this.bookId);
@@ -104,6 +129,17 @@ class LibraryState extends Equatable {
   List<LibraryEntryModel> get reading =>
       entries.where((e) => e.status == ReadingStatus.reading).toList();
 
+  /// Books being read now, without the paused and abandoned ones.
+  List<LibraryEntryModel> get activeReading =>
+      reading.where((e) => e.pace == ReadingPace.active).toList();
+
+  int finishedIn(int year, [int? month]) => finished.where((e) {
+        final date = e.completedAt;
+        return date != null &&
+            date.year == year &&
+            (month == null || date.month == month);
+      }).length;
+
   List<LibraryEntryModel> get finished =>
       entries.where((e) => e.status == ReadingStatus.finished).toList();
 
@@ -122,11 +158,10 @@ class LibraryState extends Equatable {
   }
 
   LibraryEntryModel? entryForBook(String bookId) {
-    try {
-      return entries.firstWhere((e) => e.book.id == bookId);
-    } catch (_) {
-      return null;
+    for (final entry in entries) {
+      if (entry.book.id == bookId) return entry;
     }
+    return null;
   }
 
   ReadingStatus? statusForBook(String bookId) => entryForBook(bookId)?.status;
@@ -143,11 +178,12 @@ class LibraryState extends Equatable {
     return pages;
   }
 
-  double get averagePersonalRating {
-    final rated = finished.where((e) => e.personalRating != null).toList();
-    if (rated.isEmpty) return 4.3;
-    final sum = rated.fold<int>(0, (acc, e) => acc + (e.personalRating ?? 0));
-    return double.parse((sum / rated.length).toStringAsFixed(1));
+  /// Null until the reader has rated a finished book.
+  double? get averagePersonalRating {
+    final ratings =
+        finished.map((e) => e.personalRating).whereType<int>().toList();
+    if (ratings.isEmpty) return null;
+    return ratings.reduce((a, b) => a + b) / ratings.length;
   }
 
   LibraryState copyWith({
@@ -169,123 +205,103 @@ class LibraryState extends Equatable {
 }
 
 class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
-  final LibraryRepository _libraryRepository;
+  final LibraryRepository _repository;
 
-  LibraryBloc(this._libraryRepository) : super(const LibraryState()) {
+  LibraryBloc(this._repository) : super(const LibraryState()) {
     on<LibraryLoadRequested>(_onLoad);
-    on<LibraryStatusUpdated>(_onUpdateStatus);
-    on<LibraryProgressUpdated>(_onUpdateProgress);
-    on<LibraryNoteAdded>(_onAddNote);
-    on<LibraryNoteEdited>(_onEditNote);
-    on<LibraryNoteDeleted>(_onDeleteNote);
-    on<LibraryBookRemoved>(_onRemove);
+    on<LibraryStatusUpdated>(
+      (event, emit) async => _emitResult(
+        emit,
+        await _repository.setBookStatus(
+          book: event.book,
+          status: event.status,
+          pace: event.pace,
+        ),
+      ),
+    );
+    on<LibraryProgressUpdated>(
+      (event, emit) async => _emitResult(
+        emit,
+        await _repository.updateProgress(
+          bookId: event.bookId,
+          currentPage: event.currentPage,
+          customTotalPages: event.customTotalPages,
+        ),
+      ),
+    );
+    on<LibraryNoteAdded>(
+      (event, emit) async => _emitResult(
+        emit,
+        await _repository.addNote(
+          bookId: event.bookId,
+          pageNumber: event.pageNumber,
+          text: event.text,
+        ),
+      ),
+    );
+    on<LibraryNoteEdited>(
+      (event, emit) async => _emitResult(
+        emit,
+        await _repository.editNote(
+          bookId: event.bookId,
+          noteId: event.noteId,
+          pageNumber: event.pageNumber,
+          text: event.text,
+        ),
+      ),
+    );
+    on<LibraryNoteSharingChanged>(
+      (event, emit) async => _emitResult(
+        emit,
+        await _repository.setNoteShared(
+          bookId: event.bookId,
+          noteId: event.noteId,
+          isShared: event.isShared,
+        ),
+      ),
+    );
+    on<LibraryNoteDeleted>(
+      (event, emit) async => _emitResult(
+        emit,
+        await _repository.deleteNote(
+          bookId: event.bookId,
+          noteId: event.noteId,
+        ),
+      ),
+    );
+    on<LibraryBookRemoved>(
+      (event, emit) async => _emitResult(
+        emit,
+        await _repository.removeBook(event.bookId),
+      ),
+    );
   }
 
   Future<void> _onLoad(
     LibraryLoadRequested event,
     Emitter<LibraryState> emit,
   ) async {
-    // Shelf entries belong to the signed-in account.
-    emit(state.copyWith(status: AsyncStatus.loading, entries: const []));
+    emit(state.copyWith(
+      status: AsyncStatus.loading,
+      entries: event.reset ? const [] : null,
+    ));
     try {
-      final entries = await _libraryRepository.fetchLibrary();
+      final entries = await _repository.fetchLibrary();
       emit(state.copyWith(status: AsyncStatus.success, entries: entries));
-    } catch (e) {
+    } catch (error) {
       emit(state.copyWith(
         status: AsyncStatus.failure,
-        errorMessage: e.toString(),
+        errorMessage: errorMessage(error),
       ));
     }
   }
 
-  Future<void> _onUpdateStatus(
-    LibraryStatusUpdated event,
-    Emitter<LibraryState> emit,
-  ) async {
-    final res = await _libraryRepository.setBookStatus(
-      book: event.book,
-      status: event.status,
-    );
+  void _emitResult(Emitter<LibraryState> emit, LibraryResult result) {
     emit(state.copyWith(
-      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
-      entries: res.data ?? state.entries,
-      lastResult: res,
-    ));
-  }
-
-  Future<void> _onUpdateProgress(
-    LibraryProgressUpdated event,
-    Emitter<LibraryState> emit,
-  ) async {
-    final res = await _libraryRepository.updateProgress(
-      bookId: event.bookId,
-      currentPage: event.currentPage,
-      customTotalPages: event.customTotalPages,
-    );
-    emit(state.copyWith(
-      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
-      entries: res.data ?? state.entries,
-      lastResult: res,
-    ));
-  }
-
-  Future<void> _onAddNote(
-    LibraryNoteAdded event,
-    Emitter<LibraryState> emit,
-  ) async {
-    final res = await _libraryRepository.addNote(
-      bookId: event.bookId,
-      pageNumber: event.pageNumber,
-      text: event.text,
-    );
-    emit(state.copyWith(
-      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
-      entries: res.data ?? state.entries,
-      lastResult: res,
-    ));
-  }
-
-  Future<void> _onEditNote(
-    LibraryNoteEdited event,
-    Emitter<LibraryState> emit,
-  ) async {
-    final res = await _libraryRepository.editNote(
-      bookId: event.bookId,
-      noteId: event.noteId,
-      pageNumber: event.pageNumber,
-      text: event.text,
-    );
-    emit(state.copyWith(
-      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
-      entries: res.data ?? state.entries,
-      lastResult: res,
-    ));
-  }
-
-  Future<void> _onDeleteNote(
-    LibraryNoteDeleted event,
-    Emitter<LibraryState> emit,
-  ) async {
-    final res = await _libraryRepository.deleteNote(
-      bookId: event.bookId,
-      noteId: event.noteId,
-    );
-    emit(state.copyWith(
-      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
-      entries: res.data ?? state.entries,
-      lastResult: res,
-    ));
-  }
-
-  Future<void> _onRemove(
-    LibraryBookRemoved event,
-    Emitter<LibraryState> emit,
-  ) async {
-    final res = await _libraryRepository.removeBook(event.bookId);
-    emit(state.copyWith(
-      status: res.success ? AsyncStatus.success : AsyncStatus.failure,
-      entries: res.data ?? state.entries,
-      lastResult: res,
+      status: result.success ? AsyncStatus.success : AsyncStatus.failure,
+      entries: result.data,
+      errorMessage: result.success ? null : result.message,
+      lastResult: result,
     ));
   }
 }

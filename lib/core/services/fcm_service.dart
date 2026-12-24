@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -92,8 +93,7 @@ class FcmService {
         if (message.notification == null && body.isEmpty) return;
 
         _localNotifications.show(
-          id: message.messageId?.hashCode ??
-              DateTime.now().millisecondsSinceEpoch,
+          id: _notificationId(),
           title: title,
           body: body,
           notificationDetails: const NotificationDetails(
@@ -104,7 +104,7 @@ class FcmService {
               priority: Priority.high,
             ),
           ),
-          payload: message.data['type']?.toString(),
+          payload: jsonEncode(message.data),
         );
       });
 
@@ -137,7 +137,7 @@ class FcmService {
     await _localNotifications.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: (response) {
-        _notificationTapController.add({'payload': response.payload});
+        _notificationTapController.add(_decodePayload(response.payload));
       },
     );
     const channel = AndroidNotificationChannel(
@@ -158,12 +158,26 @@ class FcmService {
     _localNotificationsInitialized = true;
   }
 
+  // Android only accepts 32-bit ids.
+  static int _notificationId() =>
+      DateTime.now().millisecondsSinceEpoch.remainder(0x7fffffff);
+
+  static Map<String, dynamic> _decodePayload(String? payload) {
+    try {
+      final data = jsonDecode(payload ?? '');
+      if (data is Map<String, dynamic>) return data;
+    } on FormatException {
+      // The test notification has no target.
+    }
+    return const {};
+  }
+
   static Future<void> showTestNotification({
     required String title,
     required String body,
   }) async {
     await _localNotifications.show(
-      id: DateTime.now().millisecondsSinceEpoch.remainder(0x7fffffff),
+      id: _notificationId(),
       title: title,
       body: body,
       notificationDetails: const NotificationDetails(
@@ -201,6 +215,20 @@ class FcmService {
       );
     } catch (error) {
       debugPrint('FCM token sync skipped: $error');
+    }
+  }
+
+  static Future<void> forgetUser(String userId) async {
+    final registrationId = _registrationId;
+    if (registrationId == null) return;
+    try {
+      await Supabase.instance.client
+          .from('user_fcm_tokens')
+          .delete()
+          .eq('user_id', userId)
+          .eq('token', registrationId);
+    } catch (error) {
+      debugPrint('FCM token removal skipped: $error');
     }
   }
 }
