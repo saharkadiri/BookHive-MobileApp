@@ -499,6 +499,13 @@ begin
   return new;
 end;
 $$;
+-- PROVISIONAL: the live project has its own alert trigger, which would send every
+-- exchange alert twice. The code of handle_exchange_proposal_notification() and
+-- of the sign-up function handle_new_auth_user() has not been read yet
+-- (supabase/checks/preflight.sql shows it). Read both before running this on the
+-- live project: they may do more than send an alert or create a profile.
+-- Both functions are kept; only this trigger is removed.
+drop trigger if exists trg_exchange_proposal_notification on public.exchange_proposals;
 drop trigger if exists exchange_notification on public.exchange_proposals;
 create trigger exchange_notification
   after insert or update of status on public.exchange_proposals

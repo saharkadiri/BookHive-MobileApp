@@ -936,6 +936,8 @@
   "errorProposalAnswered": "Cette proposition a déjà reçu une réponse.",
   "errorNotAvailable": "Ce livre n’est plus disponible.",
   "errorOfferPending": "Vous avez déjà une offre en attente pour ce livre.",
+  "errorAlreadyForSale": "Vous avez déjà une annonce de vente active pour ce livre. Modifiez-la ou retirez-la d’abord.",
+  "errorAlreadyForExchange": "Vous avez déjà une annonce d’échange active pour ce livre. Modifiez-la ou retirez-la d’abord.",
   "storeOwnerSale": "Propriétaire · Vente",
   "storeOwnerExchange": "Propriétaire · Échange",
   "storeOwnerBoth": "Propriétaire · Vente et échange",

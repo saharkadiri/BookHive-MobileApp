@@ -152,7 +152,7 @@ class StoreRepository {
       );
     } on Exception catch (error) {
       await _media.remove(bucket: MediaService.listingPhotos, url: photoUrl);
-      return ReturnResult.error(errorMessage(error));
+      return ReturnResult.error(_listingError(error, listing));
     }
   }
 
@@ -198,7 +198,7 @@ class StoreRepository {
         bucket: MediaService.listingPhotos,
         url: newPhotoUrl,
       );
-      return ReturnResult.error(errorMessage(error));
+      return ReturnResult.error(_listingError(error, listing));
     }
   }
 
@@ -248,6 +248,16 @@ class StoreRepository {
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }
+  }
+
+  /// A reader can have one active listing of each type per book.
+  String _listingError(Exception error, StoreListingModel listing) {
+    if (error is PostgrestException && error.code == '23505') {
+      return listing.isForExchange
+          ? 'You already have this book listed for exchange.'
+          : 'You already have this book listed for sale.';
+    }
+    return errorMessage(error);
   }
 
   Map<String, dynamic> _editableColumns(StoreListingModel listing) => {

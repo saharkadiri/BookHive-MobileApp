@@ -2540,6 +2540,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorOfferPending => 'لديك عرض قيد الانتظار لهذا الكتاب.';
 
   @override
+  String get errorAlreadyForSale =>
+      'لديك بالفعل إعلان بيع نشط لهذا الكتاب. عدّله أو احذفه أولًا.';
+
+  @override
+  String get errorAlreadyForExchange =>
+      'لديك بالفعل إعلان تبادل نشط لهذا الكتاب. عدّله أو احذفه أولًا.';
+
+  @override
   String get storeOwnerSale => 'صاحب متجر · بيع';
 
   @override

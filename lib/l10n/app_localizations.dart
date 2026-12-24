@@ -4372,6 +4372,18 @@ abstract class AppLocalizations {
   /// **'You already have an offer waiting for this book.'**
   String get errorOfferPending;
 
+  /// No description provided for @errorAlreadyForSale.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this book listed for sale. Change or remove that listing first.'**
+  String get errorAlreadyForSale;
+
+  /// No description provided for @errorAlreadyForExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this book listed for exchange. Change or remove that listing first.'**
+  String get errorAlreadyForExchange;
+
   /// No description provided for @storeOwnerSale.
   ///
   /// In en, this message translates to:

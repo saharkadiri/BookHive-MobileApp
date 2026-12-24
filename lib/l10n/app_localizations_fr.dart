@@ -2549,6 +2549,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez déjà une offre en attente pour ce livre.';
 
   @override
+  String get errorAlreadyForSale =>
+      'Vous avez déjà une annonce de vente active pour ce livre. Modifiez-la ou retirez-la d’abord.';
+
+  @override
+  String get errorAlreadyForExchange =>
+      'Vous avez déjà une annonce d’échange active pour ce livre. Modifiez-la ou retirez-la d’abord.';
+
+  @override
   String get storeOwnerSale => 'Propriétaire · Vente';
 
   @override

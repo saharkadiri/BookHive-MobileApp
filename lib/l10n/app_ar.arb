@@ -844,6 +844,8 @@
   "errorProposalAnswered": "تم الرد على هذا العرض بالفعل.",
   "errorNotAvailable": "هذا الكتاب لم يعد متاحًا.",
   "errorOfferPending": "لديك عرض قيد الانتظار لهذا الكتاب.",
+  "errorAlreadyForSale": "لديك بالفعل إعلان بيع نشط لهذا الكتاب. عدّله أو احذفه أولًا.",
+  "errorAlreadyForExchange": "لديك بالفعل إعلان تبادل نشط لهذا الكتاب. عدّله أو احذفه أولًا.",
   "storeOwnerSale": "صاحب متجر · بيع",
   "storeOwnerExchange": "صاحب متجر · تبادل",
   "storeOwnerBoth": "صاحب متجر · بيع وتبادل",

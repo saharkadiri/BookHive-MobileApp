@@ -383,6 +383,38 @@ void main() {
     );
   });
 
+  test('One active listing of each type per book', () async {
+    nina = await _logIn('nina');
+    final store = ServiceLocator.store;
+    final book = await _addBook('Twice');
+    final sale =
+        (await store.addListing(_listing(book, nina, ListingType.sale))).data!;
+    final exchange =
+        await store.addListing(_listing(book, nina, ListingType.exchange));
+    expect(exchange.success, isTrue, reason: exchange.message);
+
+    final twice =
+        await store.addListing(_listing(book, nina, ListingType.sale));
+    expect(twice.success, isFalse);
+    expect(twice.message, 'You already have this book listed for sale.');
+
+    // Once the first one is sold, another can be listed. The sold one can then
+    // not become active again.
+    final sold =
+        (await store.updateListing(sale.copyWith(status: ListingStatus.sold)))
+            .data!;
+    final second =
+        await store.addListing(_listing(book, nina, ListingType.sale));
+    expect(second.success, isTrue, reason: second.message);
+    final again = await store
+        .updateListing(sold.copyWith(status: ListingStatus.available));
+    expect(again.success, isFalse);
+    expect(again.message, 'You already have this book listed for sale.');
+    for (final listing in [sold, second.data!, exchange.data!]) {
+      expect((await store.removeListing(listing)).success, isTrue);
+    }
+  });
+
   test('An exchange: offer, withdraw, decline, accept', () async {
     nina = await _logIn('nina');
     final listing = (await ServiceLocator.store

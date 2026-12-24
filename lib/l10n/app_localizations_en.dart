@@ -2539,6 +2539,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You already have an offer waiting for this book.';
 
   @override
+  String get errorAlreadyForSale =>
+      'You already have this book listed for sale. Change or remove that listing first.';
+
+  @override
+  String get errorAlreadyForExchange =>
+      'You already have this book listed for exchange. Change or remove that listing first.';
+
+  @override
   String get storeOwnerSale => 'Store owner · Sale';
 
   @override

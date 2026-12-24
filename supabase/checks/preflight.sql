@@ -2,6 +2,11 @@
 -- Read-only: it changes nothing. It returns names, rules and counts, and no
 -- reader's name, email, phone number or text.
 --
+-- Function code is included. Where a function calls the web or mentions a key,
+-- all its quoted text and comments are hidden, because a secret may be there.
+-- Trigger arguments are always hidden: a webhook keeps its secret in them.
+-- Look through the function code yourself before you share the result.
+--
 -- Paste it in the Supabase SQL editor, run it, and export the result.
 
 with app_tables as (
@@ -32,7 +37,11 @@ report as (
   select 5, 'index', tablename || ': ' || indexname, indexdef
     from pg_indexes where schemaname = 'public'
   union all
-  select 6, 'trigger', g.tgrelid::regclass || ': ' || g.tgname, pg_get_triggerdef(g.oid)
+  select 6, 'trigger', g.tgrelid::regclass || ': ' || g.tgname,
+         case when g.tgnargs = 0 then pg_get_triggerdef(g.oid)
+              else regexp_replace(pg_get_triggerdef(g.oid),
+                'EXECUTE FUNCTION ([^(]+)\(.*$', 'EXECUTE FUNCTION \1(arguments hidden)')
+         end
     from pg_trigger g join pg_class c on c.oid = g.tgrelid
     where not g.tgisinternal
       and (c.relnamespace = 'public'::regnamespace or g.tgrelid = 'auth.users'::regclass)
@@ -42,6 +51,25 @@ report as (
          || case when p.prosecdef then ', security definer' else '' end
     from pg_proc p where p.pronamespace = 'public'::regnamespace
       and not exists (select 1 from pg_depend x where x.objid = p.oid and x.deptype = 'e')
+  union all
+  select 7, 'function code', f.name,
+         -- Any function: email addresses and long keys.
+         regexp_replace(regexp_replace(
+           case when f.code ~* '(http|net\.|vault|secret|token|bearer|authoriz|password|api.?key|service.?role)'
+             then regexp_replace(f.code,
+               $hide$--[^\n]*|/\*([^*]|\*+[^*/])*\*+/|\$(\w*)\$.*?\$\2\$|\m[eE]'(\\.|[^'\\]|'')*'|'([^']|'')*'$hide$,
+               '(hidden)', 'g')
+             else f.code end,
+           '[^\s''"@]+@[^\s''"@]+\.[[:alpha:]]+', '(email hidden)', 'g'),
+           '\m(?=[\w.-]*[0-9])[\w.-]{32,}', '(key hidden)', 'g')
+    from (
+      select p.oid::regprocedure::text as name,
+             coalesce(nullif(p.prosrc, ''), pg_get_function_sqlbody(p.oid)) as code
+      from pg_proc p join pg_language l on l.oid = p.prolang
+      where p.pronamespace = 'public'::regnamespace
+        and l.lanname not in ('c', 'internal')
+        and not exists (select 1 from pg_depend x where x.objid = p.oid and x.deptype = 'e')
+    ) f
   union all
   select 8, 'view', viewname, definition from pg_views where schemaname = 'public'
   union all
@@ -69,14 +97,28 @@ report as (
     join app_tables t on t.name = v.tbl
     join pg_attribute a on a.attrelid = t.oid and a.attname = v.col
   union all
-  select 13, 'duplicate keys (must be 0)', k.tbl || ' (' || k.cols || ')',
+  select 13, 'covers', 'books.' || a.attname,
+         (xpath('//v/text()', query_to_xml(format(
+           'select count(*) || '' of '' || (select count(*) from public.books)
+              || '' books have one; '' || count(*) filter (where %1$I ~* ''^https?://'')
+              || '' are web addresses'' as v
+            from public.books where btrim(%1$I) <> ''''',
+           a.attname), false, false, '')))[1]::text
+    from app_tables t
+    join pg_attribute a on a.attrelid = t.oid
+      and a.attname in ('cover_url', 'cover_image_url')
+    where t.name = 'books'
+  union all
+  select 14, 'duplicate keys (must be 0)', k.tbl || ' (' || k.cols || ')' || k.only_rows,
          (xpath('//n/text()', query_to_xml(
-           format('select count(*) as n from (select 1 from public.%I group by %s having count(*) > 1) d',
-             k.tbl, k.cols), false, false, '')))[1]::text
-    from (values ('book_reviews', 'book_id, author_id'),
-      ('library_entries', 'user_id, book_id'),
-      ('community_post_likes', 'post_id, user_id'),
-      ('user_fcm_tokens', 'user_id, token')) k (tbl, cols)
+           format('select count(*) as n from (select 1 from public.%I%s group by %s having count(*) > 1) d',
+             k.tbl, k.only_rows, k.cols), false, false, '')))[1]::text
+    from (values ('book_reviews', 'book_id, author_id', ''),
+      ('library_entries', 'user_id, book_id', ''),
+      ('community_post_likes', 'post_id, user_id', ''),
+      ('user_fcm_tokens', 'user_id, token', ''),
+      ('marketplace_listings', 'seller_id, book_id, listing_type',
+       ' where status = ''active''')) k (tbl, cols, only_rows)
     join app_tables t on t.name = k.tbl
 )
 select kind, object, detail from report order by part, object;

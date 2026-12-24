@@ -1499,6 +1499,8 @@
   "errorProposalAnswered": "This proposal was already answered.",
   "errorNotAvailable": "This book is no longer available.",
   "errorOfferPending": "You already have an offer waiting for this book.",
+  "errorAlreadyForSale": "You already have this book listed for sale. Change or remove that listing first.",
+  "errorAlreadyForExchange": "You already have this book listed for exchange. Change or remove that listing first.",
   "storeOwnerSale": "Store owner · Sale",
   "storeOwnerExchange": "Store owner · Exchange",
   "storeOwnerBoth": "Store owner · Sale & exchange",

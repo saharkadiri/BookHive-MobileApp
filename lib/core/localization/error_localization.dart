@@ -31,5 +31,11 @@ String localizedError(AppLocalizations l10n, String message) {
     return l10n.errorNotAvailable;
   }
   if (has('already have an offer')) return l10n.errorOfferPending;
+  if (has('already have this book listed for sale')) {
+    return l10n.errorAlreadyForSale;
+  }
+  if (has('already have this book listed for exchange')) {
+    return l10n.errorAlreadyForExchange;
+  }
   return message;
 }

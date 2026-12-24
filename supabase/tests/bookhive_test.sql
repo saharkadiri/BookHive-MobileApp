@@ -32,6 +32,14 @@ begin
   get diagnostics n = row_count;
   return n;
 end $$;
+create function pg_temp.error_code(statement text) returns text
+language plpgsql as $$
+begin
+  execute statement;
+  return 'no error';
+exception when others then
+  return sqlstate;
+end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'lina@test.dz',
@@ -48,6 +56,17 @@ select pg_temp.check_that(
 select pg_temp.check_that(
   (select phone from profiles where id::text like '%0a') = '0550000001',
   'the phone number given at sign-up is kept');
+
+update profiles set username = 'lina' where id::text like '%0a';
+select pg_temp.check_that(
+  pg_temp.error_code($q$update profiles set username = 'Lina' where id::text like '%0c'$q$) = '23505'
+  and pg_temp.error_code($q$update profiles set username = 'lina' where id::text like '%0c'$q$) = '23505',
+  'Lina and lina cannot both exist');
+update profiles set username = 'Lina' where id::text like '%0a';
+select pg_temp.check_that(
+  pg_temp.error_code($q$update profiles set username = 'lina' where id::text like '%0c'$q$) = '23505',
+  'lina cannot join when Lina exists');
+update profiles set username = 'linanoui' where id::text like '%0a';
 
 -- Lina adds books and reads
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
@@ -90,9 +109,9 @@ select pg_temp.check_that(
 
 update library_entries set status = 'completed', current_page = 336;
 reset role;
-alter table library_entries disable trigger library_entry_dates;
+alter table library_entries disable trigger user;
 update library_entries set completed_at = '2026-01-15';
-alter table library_entries enable trigger library_entry_dates;
+alter table library_entries enable trigger user;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 update library_entries set current_page = 330, completed_at = now();
 select pg_temp.check_that(
@@ -122,6 +141,22 @@ insert into marketplace_listings (id, book_id, seller_id, listing_type, price_da
 insert into marketplace_listings (id, book_id, seller_id, listing_type, exchange_note) values
   ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002',
    '00000000-0000-0000-0000-00000000000b', 'exchange', 'Looking for fantasy');
+select pg_temp.check_that(
+  pg_temp.error_code($q$insert into marketplace_listings (book_id, seller_id, listing_type)
+    values ('10000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-00000000000b', 'sale')$q$) = '23505'
+  and pg_temp.error_code($q$insert into marketplace_listings (book_id, seller_id, listing_type)
+    values ('10000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-00000000000b', 'exchange')$q$) = '23505',
+  'a book is listed both ways, but not twice the same way');
+insert into marketplace_listings (id, book_id, seller_id, listing_type, status) values
+  ('20000000-0000-0000-0000-000000000009', '10000000-0000-0000-0000-000000000002',
+   '00000000-0000-0000-0000-00000000000b', 'sale', 'sold');
+select pg_temp.check_that(
+  pg_temp.error_code($q$update marketplace_listings set status = 'active'
+    where id::text like '20000000%9'$q$) = '23505',
+  'a sold listing cannot become active next to another one');
+delete from marketplace_listings where id::text like '20000000%9';
 insert into book_reviews (book_id, author_id, rating, comment) values
   ('10000000-0000-0000-0000-000000000001',
    '00000000-0000-0000-0000-00000000000b', 4, 'Clever.');
@@ -209,7 +244,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 insert into community_comments (post_id, author_id, text) values
   ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'one'),
   ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'two');
-insert into community_post_likes values
+insert into community_post_likes (post_id, user_id) values
   ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b');
 insert into community_post_reports (post_id, reporter_id, reason) values
   ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'spam');
@@ -245,10 +280,10 @@ select pg_temp.check_that(
   'an activated Plus package boosts the seller');
 
 -- Reminders and shop reviews
-alter table library_entries disable trigger library_entry_dates;
+alter table library_entries disable trigger user;
 update library_entries set status = 'currently_reading', updated_at = now() - interval '5 days'
   where book_id::text like '%1';
-alter table library_entries enable trigger library_entry_dates;
+alter table library_entries enable trigger user;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check_that(
   refresh_reading_reminders() = 1 and refresh_reading_reminders() = 0,
@@ -265,6 +300,60 @@ select pg_temp.check_that(
     values ('00000000-0000-0000-0000-00000000000a',
             '00000000-0000-0000-0000-00000000000a', 5)$q$),
   'nobody can review their own shop');
+
+-- Files. One broad rule left over from an older layout must not open the
+-- folders of other readers.
+reset role;
+create policy left_over_rule on storage.objects for all to public
+  using (true) with check (true);
+-- Supabase refuses direct deletes without this. It lasts until the rollback.
+select set_config('storage.allow_delete_query', 'true', true);
+create function pg_temp.check_folders(who text) returns void
+language plpgsql as $$
+declare
+  bucket text;
+begin
+  foreach bucket in array array['profile-avatars', 'community-post-media', 'listing-photos'] loop
+    perform pg_temp.check_that(
+      pg_temp.is_refused(format('insert into storage.objects (bucket_id, name) values
+        (%L, ''00000000-0000-0000-0000-00000000000a/new.png'')', bucket))
+      and pg_temp.is_refused(format('insert into storage.objects (bucket_id, name) values
+        (%L, ''loose.png'')', bucket))
+      and pg_temp.changed_rows(format('update storage.objects set name = name
+        where bucket_id = %L and name like ''%%0a/%%''', bucket)) = 0
+      and pg_temp.changed_rows(format('delete from storage.objects
+        where bucket_id = %L and name like ''%%0a/%%''', bucket)) = 0,
+      who || ' cannot upload, replace or delete another reader''s files: ' || bucket);
+  end loop;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+insert into storage.objects (bucket_id, name)
+  select id, '00000000-0000-0000-0000-00000000000a/mine.png' from storage.buckets
+  where id in ('profile-avatars', 'community-post-media', 'listing-photos');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select pg_temp.check_folders('Nina');
+insert into storage.objects (bucket_id, name) values
+  ('profile-avatars', '00000000-0000-0000-0000-00000000000b/mine.png');
+select pg_temp.check_that(
+  pg_temp.is_refused($q$update storage.objects
+    set name = '00000000-0000-0000-0000-00000000000a/moved.png'
+    where name = '00000000-0000-0000-0000-00000000000b/mine.png'$q$),
+  'a file cannot be moved into another reader''s folder');
+select set_config('role', 'anon', true);
+select set_config('request.jwt.claims', '{}', true);
+select pg_temp.check_folders('a signed-out visitor');
+reset role;
+drop policy left_over_rule on storage.objects;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select pg_temp.check_that(
+  pg_temp.changed_rows($q$update storage.objects set name = name where name like '%0a/mine.png'$q$) = 3
+  and pg_temp.changed_rows($q$delete from storage.objects where name like '%0a/mine.png'$q$) = 3,
+  'a reader replaces and deletes their own files');
+select set_config('role', 'anon', true);
+select set_config('request.jwt.claims', '{}', true);
+select pg_temp.check_that(
+  (select count(*) from storage.objects) = 0,
+  'signed-out visitors cannot list files');
 
 -- Signed out
 select set_config('role', 'anon', true);

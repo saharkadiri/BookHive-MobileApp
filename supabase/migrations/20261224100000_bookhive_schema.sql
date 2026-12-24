@@ -143,27 +143,75 @@ begin
 end;
 $$;
 
--- Columns outside this list may stay empty. An older layout can require one
--- that the app no longer fills or sends empty, which would refuse new rows.
-create or replace function pg_temp.require_only(tbl text, variadic required text[])
+-- Columns the app leaves empty, but that an older layout may require. Every
+-- other required column stays required.
+create or replace function pg_temp.allow_empty(tbl text, variadic cols text[])
 returns void language plpgsql as $$
 declare
-  old_column record;
+  col text;
 begin
-  for old_column in
-    select a.attname from pg_attribute a
-    where a.attrelid = format('public.%I', tbl)::regclass
-      and a.attnum > 0 and not a.attisdropped and a.attnotnull
-      and a.attidentity = '' and a.attgenerated = ''
-      and a.attname <> all (required)
-      and not exists (
-        select 1 from pg_index i
-        where i.indrelid = a.attrelid and i.indisprimary
-          and a.attnum = any (i.indkey::smallint[]))
+  for col in
+    select attname from pg_attribute
+    where attrelid = format('public.%I', tbl)::regclass
+      and attname = any (cols) and attnotnull
   loop
-    execute format('alter table public.%I alter column %I drop not null',
-      tbl, old_column.attname);
-    raise notice 'public.%.% may now be empty.', tbl, old_column.attname;
+    execute format('alter table public.%I alter column %I drop not null', tbl, col);
+    raise notice 'public.%.% may now be empty.', tbl, col;
+  end loop;
+end;
+$$;
+
+-- Removes unique rules on exactly these columns.
+create or replace function pg_temp.drop_unique(
+  tbl text, cols text[], also_partial boolean)
+returns void language plpgsql as $$
+declare
+  old_key record;
+begin
+  for old_key in
+    select i.indexrelid::regclass as index_name, c.conname
+    from pg_index i
+    left join pg_constraint c on c.conindid = i.indexrelid and c.contype = 'u'
+    where i.indrelid = format('public.%I', tbl)::regclass
+      and i.indisunique and not i.indisprimary and i.indexprs is null
+      and (also_partial or i.indpred is null)
+      and (select array_agg(k order by k) from unnest(i.indkey::smallint[]) k)
+          = pg_temp.column_numbers(i.indrelid, cols)
+  loop
+    if old_key.conname is null then
+      execute format('drop index %s', old_key.index_name);
+    else
+      execute format('alter table public.%I drop constraint %I', tbl, old_key.conname);
+    end if;
+  end loop;
+end;
+$$;
+
+-- Triggers of an older layout must not send alerts or change dates while old
+-- rows are filled in. Returns the triggers to switch on again.
+create or replace function pg_temp.pause_triggers(tbl text)
+returns text[] language plpgsql as $$
+declare
+  paused text[];
+  trigger_name text;
+begin
+  select coalesce(array_agg(tgname::text), '{}') into paused from pg_trigger
+    where tgrelid = format('public.%I', tbl)::regclass
+      and not tgisinternal and tgenabled = 'O';
+  foreach trigger_name in array paused loop
+    execute format('alter table public.%I disable trigger %I', tbl, trigger_name);
+  end loop;
+  return paused;
+end;
+$$;
+
+create or replace function pg_temp.resume_triggers(tbl text, paused text[])
+returns void language plpgsql as $$
+declare
+  trigger_name text;
+begin
+  foreach trigger_name in array paused loop
+    execute format('alter table public.%I enable trigger %I', tbl, trigger_name);
   end loop;
 end;
 $$;
@@ -250,8 +298,7 @@ alter table public.profiles
   alter column city set default '',
   alter column favorite_genres set default '{}',
   alter column created_at set default now();
-select pg_temp.require_only('profiles', 'id', 'full_name', 'favorite_genres',
-  'created_at');
+select pg_temp.allow_empty('profiles', 'phone', 'avatar_url');
 select pg_temp.ensure_key('profiles', 'id');
 select pg_temp.ensure_link('profiles', '{id}',
   'auth.users', '{id}', 'cascade');
@@ -285,11 +332,27 @@ alter table public.books
   alter column tags set default '{}',
   alter column moderation_status set default 'approved',
   alter column created_at set default now();
-select pg_temp.require_only('books', 'id', 'title', 'author', 'description',
-  'genre', 'language', 'tags', 'moderation_status', 'created_at');
+select pg_temp.allow_empty('books', 'published_year', 'pages', 'isbn',
+  'cover_url', 'submitted_by', 'cover_start_color', 'cover_end_color',
+  'cover_text_color');
 select pg_temp.ensure_key('books', 'id');
 select pg_temp.ensure_link('books', '{submitted_by}',
   'public.profiles', '{id}', 'set null');
+-- Earlier versions kept the cover in cover_image_url. It is copied only where
+-- cover_url is empty, and the old column is kept.
+do $$
+declare
+  paused text[];
+begin
+  if pg_temp.has_column('books', 'cover_image_url') then
+    paused := pg_temp.pause_triggers('books');
+    update public.books set cover_url = cover_image_url
+      where nullif(btrim(cover_url), '') is null
+        and nullif(btrim(cover_image_url), '') is not null;
+    perform pg_temp.resume_triggers('books', paused);
+  end if;
+end;
+$$;
 
 -- book_reviews
 -- Rating a book must not need (or overwrite) a written comment.
@@ -306,8 +369,6 @@ alter table public.book_reviews
   alter column id set default gen_random_uuid(),
   alter column comment set default '',
   alter column created_at set default now();
-select pg_temp.require_only('book_reviews', 'id', 'book_id', 'author_id',
-  'rating', 'comment', 'created_at');
 select pg_temp.ensure_key('book_reviews', 'id');
 select pg_temp.ensure_key('book_reviews', 'book_id', 'author_id');
 select pg_temp.ensure_link('book_reviews', '{book_id}',
@@ -328,8 +389,6 @@ alter table public.review_likes
   add column if not exists created_at timestamptz not null default now();
 alter table public.review_likes
   alter column created_at set default now();
-select pg_temp.require_only('review_likes', 'review_id', 'user_id',
-  'created_at');
 select pg_temp.ensure_key('review_likes', 'review_id', 'user_id');
 select pg_temp.ensure_link('review_likes', '{review_id}',
   'public.book_reviews', '{id}', 'cascade');
@@ -355,8 +414,8 @@ alter table public.library_entries
   alter column current_page set default 0,
   alter column created_at set default now(),
   alter column updated_at set default now();
-select pg_temp.require_only('library_entries', 'user_id', 'book_id', 'status',
-  'current_page', 'created_at', 'updated_at');
+select pg_temp.allow_empty('library_entries', 'custom_total_pages',
+  'personal_rating', 'started_at', 'completed_at');
 select pg_temp.ensure_key('library_entries', 'user_id', 'book_id');
 select pg_temp.ensure_link('library_entries', '{user_id}',
   'public.profiles', '{id}', 'cascade');
@@ -384,8 +443,7 @@ alter table public.reading_notes
   alter column is_shared set default false,
   alter column created_at set default now(),
   alter column updated_at set default now();
-select pg_temp.require_only('reading_notes', 'id', 'user_id', 'book_id',
-  'text', 'is_shared', 'created_at', 'updated_at');
+select pg_temp.allow_empty('reading_notes', 'page_number');
 select pg_temp.ensure_key('reading_notes', 'id');
 select pg_temp.ensure_link('reading_notes', '{user_id,book_id}',
   'public.library_entries', '{user_id,book_id}', 'cascade');
@@ -420,9 +478,8 @@ alter table public.marketplace_listings
   alter column status set default 'active',
   alter column created_at set default now(),
   alter column updated_at set default now();
-select pg_temp.require_only('marketplace_listings', 'id', 'book_id',
-  'seller_id', 'description', 'condition', 'book_format', 'language',
-  'listing_type', 'status', 'created_at', 'updated_at');
+select pg_temp.allow_empty('marketplace_listings', 'price_da',
+  'exchange_note', 'photo_url');
 select pg_temp.ensure_key('marketplace_listings', 'id');
 select pg_temp.ensure_link('marketplace_listings', '{book_id}',
   'public.books', '{id}', 'cascade');
@@ -433,6 +490,22 @@ select pg_temp.allow_values('marketplace_listings', 'listing_type', 'sale',
   'exchange');
 select pg_temp.allow_values('marketplace_listings', 'status', 'active',
   'reserved', 'withdrawn', 'sold');
+-- A reader may offer a book both for sale and for exchange, with one active
+-- listing of each. An older rule allowed one active listing per book.
+select pg_temp.drop_unique('marketplace_listings', '{seller_id,book_id}', true);
+do $$
+begin
+  if exists (
+    select 1 from public.marketplace_listings where status = 'active'
+    group by seller_id, book_id, listing_type having count(*) > 1
+  ) then
+    raise exception 'A reader has several active listings of the same type for one book. Nothing was changed. Resolve them, then run the migration again.';
+  end if;
+end;
+$$;
+create unique index if not exists listings_one_active_per_type
+  on public.marketplace_listings (seller_id, book_id, listing_type)
+  where status = 'active';
 create index if not exists listings_book_idx
   on public.marketplace_listings (book_id);
 create index if not exists listings_seller_idx
@@ -447,8 +520,6 @@ alter table public.saved_listings
   add column if not exists created_at timestamptz not null default now();
 alter table public.saved_listings
   alter column created_at set default now();
-select pg_temp.require_only('saved_listings', 'user_id', 'listing_id',
-  'created_at');
 select pg_temp.ensure_key('saved_listings', 'user_id', 'listing_id');
 select pg_temp.ensure_link('saved_listings', '{user_id}',
   'public.profiles', '{id}', 'cascade');
@@ -494,22 +565,14 @@ alter table public.exchange_proposals
   alter column handover set default '',
   alter column status set default 'pending',
   alter column created_at set default now();
-select pg_temp.require_only('exchange_proposals', 'id', 'listing_id',
-  'owner_id', 'proposer_id', 'message', 'handover', 'status', 'created_at');
+select pg_temp.allow_empty('exchange_proposals', 'offered_book_id',
+  'offered_book_title', 'offered_listing_id', 'offered_condition',
+  'offered_format', 'responded_at');
 
 do $$
 declare
-  paused text[];
-  trigger_name text;
+  paused text[] := pg_temp.pause_triggers('exchange_proposals');
 begin
-  -- Triggers of the older layout must not send alerts for these changes.
-  select coalesce(array_agg(tgname::text), '{}') into paused from pg_trigger
-    where tgrelid = 'public.exchange_proposals'::regclass
-      and not tgisinternal and tgenabled = 'O';
-  foreach trigger_name in array paused loop
-    execute format('alter table public.exchange_proposals disable trigger %I', trigger_name);
-  end loop;
-
   if current_setting('bookhive.copy_note')::boolean then
     execute 'update public.exchange_proposals set message = note
              where nullif(btrim(note), '''') is not null';
@@ -540,9 +603,7 @@ begin
     from public.marketplace_listings l
     where e.owner_id is null and l.id = e.listing_id;
 
-  foreach trigger_name in array paused loop
-    execute format('alter table public.exchange_proposals enable trigger %I', trigger_name);
-  end loop;
+  perform pg_temp.resume_triggers('exchange_proposals', paused);
 end;
 $$;
 
@@ -564,29 +625,7 @@ select pg_temp.ensure_check('exchange_proposals', 'exchange_not_with_yourself',
 
 -- A reader may offer again after a refusal, so a key that allows one offer per
 -- listing for ever has to go.
-do $$
-declare
-  old_key record;
-begin
-  for old_key in
-    select i.indexrelid::regclass as index_name, c.conname
-    from pg_index i
-    left join pg_constraint c on c.conindid = i.indexrelid and c.contype = 'u'
-    where i.indrelid = 'public.exchange_proposals'::regclass
-      and i.indisunique and not i.indisprimary
-      and i.indpred is null and i.indexprs is null
-      and (select array_agg(k order by k) from unnest(i.indkey::smallint[]) k)
-          = pg_temp.column_numbers(i.indrelid, array['listing_id', 'proposer_id'])
-  loop
-    if old_key.conname is null then
-      execute format('drop index %s', old_key.index_name);
-    else
-      execute format('alter table public.exchange_proposals drop constraint %I',
-        old_key.conname);
-    end if;
-  end loop;
-end;
-$$;
+select pg_temp.drop_unique('exchange_proposals', '{listing_id,proposer_id}', false);
 -- One waiting offer per listing. Old offers are left out, because an older
 -- layout may hold several; check_exchange_proposal() also counts those.
 create unique index if not exists exchange_one_pending_per_listing
@@ -611,8 +650,6 @@ alter table public.seller_reviews
   alter column id set default gen_random_uuid(),
   alter column comment set default '',
   alter column created_at set default now();
-select pg_temp.require_only('seller_reviews', 'id', 'seller_id',
-  'reviewer_id', 'rating', 'comment', 'created_at');
 select pg_temp.ensure_key('seller_reviews', 'id');
 select pg_temp.ensure_key('seller_reviews', 'seller_id', 'reviewer_id');
 select pg_temp.ensure_link('seller_reviews', '{seller_id}',
@@ -639,8 +676,7 @@ alter table public.community_posts
   alter column id set default gen_random_uuid(),
   alter column is_spoiler set default false,
   alter column created_at set default now();
-select pg_temp.require_only('community_posts', 'id', 'author_id', 'text',
-  'is_spoiler', 'created_at');
+select pg_temp.allow_empty('community_posts', 'tagged_book_id', 'photo_url');
 select pg_temp.ensure_key('community_posts', 'id');
 select pg_temp.ensure_link('community_posts', '{author_id}',
   'public.profiles', '{id}', 'cascade');
@@ -661,8 +697,6 @@ alter table public.community_comments
 alter table public.community_comments
   alter column id set default gen_random_uuid(),
   alter column created_at set default now();
-select pg_temp.require_only('community_comments', 'id', 'post_id',
-  'author_id', 'text', 'created_at');
 select pg_temp.ensure_key('community_comments', 'id');
 select pg_temp.ensure_link('community_comments', '{post_id}',
   'public.community_posts', '{id}', 'cascade');
@@ -680,8 +714,6 @@ alter table public.community_post_likes
   add column if not exists created_at timestamptz not null default now();
 alter table public.community_post_likes
   alter column created_at set default now();
-select pg_temp.require_only('community_post_likes', 'post_id', 'user_id',
-  'created_at');
 select pg_temp.ensure_key('community_post_likes', 'post_id', 'user_id');
 select pg_temp.ensure_link('community_post_likes', '{post_id}',
   'public.community_posts', '{id}', 'cascade');
@@ -697,7 +729,6 @@ alter table public.hidden_posts
   add column if not exists created_at timestamptz not null default now();
 alter table public.hidden_posts
   alter column created_at set default now();
-select pg_temp.require_only('hidden_posts', 'user_id', 'post_id', 'created_at');
 select pg_temp.ensure_key('hidden_posts', 'user_id', 'post_id');
 select pg_temp.ensure_link('hidden_posts', '{user_id}',
   'public.profiles', '{id}', 'cascade');
@@ -714,8 +745,6 @@ alter table public.community_post_reports
   add column if not exists created_at timestamptz not null default now();
 alter table public.community_post_reports
   alter column created_at set default now();
-select pg_temp.require_only('community_post_reports', 'post_id',
-  'reporter_id', 'reason', 'created_at');
 select pg_temp.ensure_key('community_post_reports', 'post_id', 'reporter_id');
 select pg_temp.ensure_link('community_post_reports', '{post_id}',
   'public.community_posts', '{id}', 'cascade');
@@ -751,8 +780,11 @@ alter table public.notifications
   alter column id set default gen_random_uuid(),
   alter column is_read set default false,
   alter column created_at set default now();
-select pg_temp.require_only('notifications', 'id', 'recipient_id', 'type',
-  'is_read', 'created_at');
+select pg_temp.allow_empty('notifications', 'actor_id', 'actor_name',
+  'body_prefix', 'primary_bold', 'middle_text', 'secondary_bold',
+  'body_suffix', 'category_tag', 'action_label', 'contact_phone',
+  'target_book_id', 'target_listing_id', 'target_post_id',
+  'target_proposal_id', 'proposal_note');
 select pg_temp.ensure_key('notifications', 'id');
 select pg_temp.ensure_link('notifications', '{recipient_id}',
   'public.profiles', '{id}', 'cascade');
@@ -784,8 +816,6 @@ alter table public.user_fcm_tokens
 alter table public.user_fcm_tokens
   alter column platform set default 'android',
   alter column updated_at set default now();
-select pg_temp.require_only('user_fcm_tokens', 'user_id', 'token', 'platform',
-  'updated_at');
 select pg_temp.ensure_key('user_fcm_tokens', 'user_id', 'token');
 select pg_temp.ensure_link('user_fcm_tokens', '{user_id}',
   'public.profiles', '{id}', 'cascade');
@@ -802,8 +832,6 @@ alter table public.reading_goals
   alter column yearly_target set default 0,
   alter column monthly_target set default 0,
   alter column updated_at set default now();
-select pg_temp.require_only('reading_goals', 'user_id', 'yearly_target',
-  'monthly_target', 'updated_at');
 select pg_temp.ensure_key('reading_goals', 'user_id');
 select pg_temp.ensure_link('reading_goals', '{user_id}',
   'public.profiles', '{id}', 'cascade');
@@ -819,8 +847,6 @@ alter table public.book_deadlines
   add column if not exists user_id uuid not null,
   add column if not exists book_id uuid not null,
   add column if not exists finish_by date not null;
-select pg_temp.require_only('book_deadlines', 'user_id', 'book_id',
-  'finish_by');
 select pg_temp.ensure_key('book_deadlines', 'user_id', 'book_id');
 select pg_temp.ensure_link('book_deadlines', '{user_id}',
   'public.profiles', '{id}', 'cascade');
@@ -835,7 +861,6 @@ alter table public.package_prices
   add column if not exists package text not null,
   add column if not exists months integer not null,
   add column if not exists total_dzd integer not null;
-select pg_temp.require_only('package_prices', 'package', 'months', 'total_dzd');
 select pg_temp.ensure_key('package_prices', 'package', 'months');
 select pg_temp.allow_values('package_prices', 'package', 'basic', 'plus',
   'advertising');
@@ -867,8 +892,7 @@ alter table public.package_orders
   alter column total_dzd set default 0,
   alter column status set default 'pending',
   alter column created_at set default now();
-select pg_temp.require_only('package_orders', 'id', 'user_id', 'package',
-  'months', 'total_dzd', 'status', 'created_at');
+select pg_temp.allow_empty('package_orders', 'starts_at', 'ends_at');
 select pg_temp.ensure_key('package_orders', 'id');
 select pg_temp.ensure_link('package_orders', '{user_id}',
   'public.profiles', '{id}', 'cascade');
@@ -936,7 +960,20 @@ begin
   end loop;
 end;
 $$;
-create unique index if not exists profiles_username_unique
-  on public.profiles (lower(username));
+-- "Lina" and "lina" are the same username. A unique rule that already ignores
+-- capital letters is enough; one that does not is kept, and this one is added.
+do $$
+begin
+  if not exists (
+    select 1 from pg_index
+    where indrelid = 'public.profiles'::regclass
+      and indisunique and indisvalid and indpred is null and indnkeyatts = 1
+      and pg_get_indexdef(indexrelid, 1, true) ~ '^(lower|upper)\(username(::text)?\)$'
+  ) then
+    -- Without a name, so an older index cannot already have it.
+    create unique index on public.profiles (lower(username));
+  end if;
+end;
+$$;
 
 commit;

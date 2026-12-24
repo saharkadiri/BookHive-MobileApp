@@ -65,7 +65,7 @@ flutter test test/backend_test.dart \
 ```
 `supabase/tests/bookhive_test.sql` checks the access rules on a local database.
 
-To test an upgrade, run `supabase/tests/old_layout.sql` on an empty local database, then the migrations, then `supabase/tests/after_old_layout_test.sql`.
+To test an upgrade, run `supabase/tests/live_layout.sql` (the layout of the live project) on an empty local database, then the migrations, then `supabase/tests/after_live_layout_test.sql`. `old_layout.sql` and `after_old_layout_test.sql` do the same for an older, assumed layout.
 
 ## Before publishing
 - Replace the `com.example.*` application ids and sign the release build with your own key.
