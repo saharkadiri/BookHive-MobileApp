@@ -19,6 +19,8 @@ Future<void> main() async {
       debugPrint('Local notification startup failed: $error');
     }
   }
+  // Push notifications use the signed-in account, so Supabase starts first.
+  await ServiceLocator.setup();
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     try {
       await Firebase.initializeApp();
@@ -27,6 +29,5 @@ Future<void> main() async {
       debugPrint('Firebase startup failed: $error');
     }
   }
-  await ServiceLocator.setup();
   runApp(const BookHiveApp());
 }

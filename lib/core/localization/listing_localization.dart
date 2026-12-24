@@ -11,6 +11,12 @@ String localizedListingCondition(AppLocalizations l10n, String condition) =>
       _ => condition,
     };
 
+String localizedOfferedTitle(
+        AppLocalizations l10n, ExchangeProposalModel proposal) =>
+    proposal.offeredTitle.isEmpty
+        ? l10n.bookNotSpecified
+        : proposal.offeredTitle;
+
 String localizedExchangeStatus(AppLocalizations l10n, ExchangeStatus status) =>
     switch (status) {
       ExchangeStatus.pending => l10n.exchangePending,

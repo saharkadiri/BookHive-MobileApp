@@ -24,10 +24,11 @@ To use another Supabase project, add `--dart-define=SUPABASE_URL=...` and `--dar
 The app needs the three files in `supabase/migrations/`, run in order.
 
 1. **Back up the database first.** The migrations keep existing rows, but they replace the access rules (RLS policies) of the app's tables.
-2. Run them with `supabase db push`, or paste them one by one in the SQL editor.
-3. In *Authentication > URL Configuration*, add `com.example.bookhive://login-callback` to the redirect URLs. Email confirmation and password reset need it.
+2. On a database that is already in use, run `supabase/checks/preflight.sql` in the SQL editor first. It only reads, and shows the present tables, rules and duplicates.
+3. Run them with `supabase db push`, or paste them one by one in the SQL editor.
+4. In *Authentication > URL Configuration*, add `com.example.bookhive://login-callback` to the redirect URLs. Email confirmation and password reset need it.
 
-They can be run again safely.
+They can be run again safely, and they upgrade tables of an older layout: rows and old columns are kept. Duplicates where a key is needed stop them before anything changes. After the first file, new tables stay locked until the second one has run, so run all three.
 
 ## Activate a package order
 The app takes no payment. An order waits until the team has received the money. Then, in the SQL editor:
@@ -63,6 +64,8 @@ flutter test test/backend_test.dart \
   --dart-define=SUPABASE_PUBLISHABLE_KEY=<local publishable key>
 ```
 `supabase/tests/bookhive_test.sql` checks the access rules on a local database.
+
+To test an upgrade, run `supabase/tests/old_layout.sql` on an empty local database, then the migrations, then `supabase/tests/after_old_layout_test.sql`.
 
 ## Before publishing
 - Replace the `com.example.*` application ids and sign the release build with your own key.

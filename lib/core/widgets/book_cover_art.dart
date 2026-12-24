@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/book_model.dart';
+import '../models/exchange_proposal_model.dart';
 import '../models/listing_model.dart';
 
 class BookCoverArt extends StatelessWidget {
@@ -44,6 +45,29 @@ class BookCoverArt extends StatelessWidget {
         textColor = book.coverTextColor,
         topLabel = book.genre == 'Nonfiction' ? '' : 'A NOVEL',
         imageUrl = book.coverUrl;
+
+  /// The offered book, or a plain cover with its typed title.
+  factory BookCoverArt.offered(
+    ExchangeProposalModel proposal, {
+    double width = 76,
+    double height = 112,
+    double borderRadius = 10,
+  }) {
+    final book = proposal.offeredBook;
+    if (book != null) {
+      return BookCoverArt.book(book,
+          width: width, height: height, borderRadius: borderRadius);
+    }
+    return BookCoverArt(
+      title: proposal.offeredTitle,
+      author: '',
+      startColor: const Color(0xFF8A7B6A),
+      endColor: const Color(0xFF6B5E50),
+      width: width,
+      height: height,
+      borderRadius: borderRadius,
+    );
+  }
 
   BookCoverArt.listing(
     StoreListingModel listing, {

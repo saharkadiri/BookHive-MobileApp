@@ -2,6 +2,16 @@
 
 begin;
 
+-- An older version of these may have other columns or another return type,
+-- which "create or replace" refuses to change. All are created again below.
+drop view if exists public.public_profiles, public.marketplace_seller_contacts,
+  public.seller_packages, public.public_finished_books;
+drop function if exists public.refresh_reading_reminders();
+drop function if exists public.respond_to_exchange(uuid, boolean);
+drop function if exists public.cancel_exchange(uuid);
+drop function if exists public.exchange_contact(uuid);
+drop function if exists public.activate_package_order(uuid);
+
 -- ---------------------------------------------------------------------------
 -- Profiles are created with the account, also when email confirmation is on.
 -- ---------------------------------------------------------------------------
@@ -28,10 +38,40 @@ begin
   return new;
 end;
 $$;
-drop trigger if exists zz_bookhive_create_profile on auth.users;
-create trigger zz_bookhive_create_profile
-  after insert on auth.users
-  for each row execute function public.bookhive_create_profile();
+-- Supabase owns auth.users, so the trigger is added once and never dropped.
+do $$
+begin
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid = 'auth.users'::regclass and tgname = 'zz_bookhive_create_profile'
+  ) then
+    create trigger zz_bookhive_create_profile
+      after insert on auth.users
+      for each row execute function public.bookhive_create_profile();
+  end if;
+end;
+$$;
+
+-- An older sign-up trigger may copy the full name into username. Correct it
+-- before it is stored, or a second reader with that name could not sign up.
+create or replace function public.valid_new_username()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.username is null or new.username !~ '^[a-z0-9_.]{3,30}$'
+     or exists (select 1 from profiles where lower(username) = new.username) then
+    new.username := make_username(coalesce(nullif(new.full_name, ''), new.username));
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists valid_new_username on public.profiles;
+create trigger valid_new_username
+  before insert on public.profiles
+  for each row execute function public.valid_new_username();
 
 -- ---------------------------------------------------------------------------
 -- Library dates
@@ -380,6 +420,18 @@ begin
   if wanted.seller_id = new.proposer_id then
     raise exception 'You cannot propose an exchange on your own listing.' using errcode = 'P0001';
   end if;
+  if new.offered_book_id is null then
+    raise exception 'Choose a book to offer.' using errcode = 'P0001';
+  end if;
+  -- The unique index leaves out the offers of older versions.
+  if exists (
+    select 1 from exchange_proposals
+    where listing_id = new.listing_id and proposer_id = new.proposer_id
+      and status = 'pending'
+  ) then
+    raise exception 'You already have an offer waiting on this book.'
+      using errcode = 'unique_violation';
+  end if;
   if new.offered_listing_id is not null and not exists (
     select 1 from marketplace_listings
     where id = new.offered_listing_id and seller_id = new.proposer_id
@@ -388,6 +440,8 @@ begin
     raise exception 'The book you offer is not available any more.' using errcode = 'P0001';
   end if;
   new.owner_id := wanted.seller_id;
+  -- Only offers of older versions carry a typed title.
+  new.offered_book_title := null;
   new.status := 'pending';
   new.responded_at := null;
   new.created_at := now();
@@ -412,7 +466,9 @@ begin
   select b.title into wanted_title
     from marketplace_listings l join books b on b.id = l.book_id
     where l.id = new.listing_id;
-  select title into offered_title from books where id = new.offered_book_id;
+  select coalesce(
+    (select title from books where id = new.offered_book_id),
+    new.offered_book_title) into offered_title;
 
   if tg_op = 'INSERT' then
     insert into notifications
@@ -588,7 +644,6 @@ revoke execute on function public.activate_package_order(uuid)
 -- the columns listed here.
 -- ---------------------------------------------------------------------------
 
-drop view if exists public.public_profiles;
 create view public.public_profiles as
 select
   p.id, p.username, p.full_name, p.city, p.bio, p.avatar_url,
@@ -617,7 +672,6 @@ left join lateral (
   where owner_id = p.id and status <> 'cancelled'
 ) x on true;
 
-drop view if exists public.marketplace_seller_contacts;
 create view public.marketplace_seller_contacts as
 select l.id as listing_id, p.phone
 from public.marketplace_listings l
@@ -625,7 +679,6 @@ join public.profiles p on p.id = l.seller_id
 where l.status = 'active' and l.listing_type = 'sale'
   and nullif(trim(p.phone), '') is not null;
 
-drop view if exists public.seller_packages;
 create view public.seller_packages as
 select user_id,
        bool_or(package = 'plus') as is_boosted,
@@ -636,7 +689,6 @@ where status = 'active' and now() between starts_at and ends_at
 group by user_id;
 
 -- Which finished books another reader has on their public profile.
-drop view if exists public.public_finished_books;
 create view public.public_finished_books as
 select user_id, book_id, completed_at
 from public.library_entries where status = 'completed';

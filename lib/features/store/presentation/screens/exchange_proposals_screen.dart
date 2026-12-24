@@ -125,7 +125,7 @@ class _ProposalTile extends StatelessWidget {
         onTap: () => context.push(AppRoutes.exchangeProposalPath(proposal.id)),
         child: Row(
           children: [
-            BookCoverArt.book(proposal.offeredBook,
+            BookCoverArt.offered(proposal,
                 width: 46, height: 68, borderRadius: 6),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
@@ -141,12 +141,12 @@ class _ProposalTile extends StatelessWidget {
                   Text(
                     isSent
                         ? l10n.youOfferedFor(
-                            proposal.offeredBook.title,
+                            localizedOfferedTitle(l10n, proposal),
                             proposal.wantedBook.title,
                           )
                         : l10n.readerOfferedFor(
                             proposal.proposerName,
-                            proposal.offeredBook.title,
+                            localizedOfferedTitle(l10n, proposal),
                             proposal.wantedBook.title,
                           ),
                     style: text.bodyMedium,

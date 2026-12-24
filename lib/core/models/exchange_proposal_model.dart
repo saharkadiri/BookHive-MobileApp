@@ -3,7 +3,7 @@ import 'book_model.dart';
 
 enum ExchangeStatus { pending, accepted, declined, cancelled }
 
-/// An offer to swap [offeredBook] for the listed [wantedBook].
+/// An offer to swap the offered book for the listed [wantedBook].
 class ExchangeProposalModel extends Equatable {
   final String id;
   final String listingId;
@@ -14,7 +14,13 @@ class ExchangeProposalModel extends Equatable {
   final BookModel wantedBook;
   final String wantedCondition;
   final String wantedFormat;
-  final BookModel offeredBook;
+
+  /// Null when an offer of an older version only had a typed title, or when the
+  /// book is no longer in the catalogue.
+  final BookModel? offeredBook;
+
+  /// Empty when neither the book nor a typed title is known.
+  final String offeredTitle;
   final String offeredCondition;
   final String offeredFormat;
   final String message;
@@ -32,7 +38,8 @@ class ExchangeProposalModel extends Equatable {
     required this.wantedBook,
     this.wantedCondition = '',
     this.wantedFormat = '',
-    required this.offeredBook,
+    this.offeredBook,
+    this.offeredTitle = '',
     this.offeredCondition = '',
     this.offeredFormat = '',
     this.message = '',
@@ -44,5 +51,6 @@ class ExchangeProposalModel extends Equatable {
   bool get isPending => status == ExchangeStatus.pending;
 
   @override
-  List<Object?> get props => [id, status, message, handover, offeredBook.id];
+  List<Object?> get props =>
+      [id, status, message, handover, offeredBook?.id, offeredTitle];
 }

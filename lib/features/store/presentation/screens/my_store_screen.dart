@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/localization/date_localization.dart';
+import '../../../../core/localization/listing_localization.dart';
 import '../../../../core/models/exchange_proposal_model.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
@@ -309,12 +310,12 @@ class _ProposalsCard extends StatelessWidget {
             Text(
               latest.proposerId == userId
                   ? l10n.youOfferedFor(
-                      latest.offeredBook.title,
+                      localizedOfferedTitle(l10n, latest),
                       latest.wantedBook.title,
                     )
                   : l10n.readerOfferedFor(
                       latest.proposerName,
-                      latest.offeredBook.title,
+                      localizedOfferedTitle(l10n, latest),
                       latest.wantedBook.title,
                     ),
               style: text.bodyMedium,

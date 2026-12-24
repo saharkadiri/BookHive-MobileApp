@@ -1286,6 +1286,7 @@
       }
     }
   },
+  "bookNotSpecified": "Book not specified",
   "proposalNotFound": "This proposal is no longer available.",
   "proposalPublishedTitle": "Proposal published",
   "proposalSentTitle": "Proposal sent",

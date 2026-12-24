@@ -48,7 +48,7 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
       title: accept ? l10n.acceptSwapQuestion : l10n.declineSwapQuestion,
       message: accept ? l10n.acceptSwapHelp : l10n.declineSwapHelp,
       highlightText:
-          '${proposal.offeredBook.title}  ↔  ${proposal.wantedBook.title}',
+          '${localizedOfferedTitle(l10n, proposal)}  ↔  ${proposal.wantedBook.title}',
       confirmLabel: accept ? l10n.acceptSwap : l10n.declineSwap,
       isDestructive: !accept,
     );
@@ -103,24 +103,21 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
     final otherId = isOwner ? proposal.proposerId : proposal.ownerId;
     final otherName = isOwner ? proposal.proposerName : proposal.ownerName;
     final otherFirst = otherName.split(' ').first;
-    final gets = isOwner
-        ? (
-            proposal.offeredBook,
-            proposal.offeredCondition,
-            proposal.offeredFormat
-          )
-        : (
-            proposal.wantedBook,
-            proposal.wantedCondition,
-            proposal.wantedFormat
-          );
-    final gives = isOwner
-        ? (proposal.wantedBook, proposal.wantedCondition, proposal.wantedFormat)
-        : (
-            proposal.offeredBook,
-            proposal.offeredCondition,
-            proposal.offeredFormat
-          );
+    final offered = (
+      book: proposal.offeredBook,
+      cover: BookCoverArt.offered(proposal, width: 74, height: 106),
+      title: localizedOfferedTitle(l10n, proposal),
+      condition: proposal.offeredCondition,
+      format: proposal.offeredFormat,
+    );
+    final wanted = (
+      book: proposal.wantedBook,
+      cover: BookCoverArt.book(proposal.wantedBook, width: 74, height: 106),
+      title: proposal.wantedBook.title,
+      condition: proposal.wantedCondition,
+      format: proposal.wantedFormat,
+    );
+    final (gets, gives) = isOwner ? (offered, wanted) : (wanted, offered);
 
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
@@ -300,17 +297,29 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
 
   Widget _bookRow(
     String eyebrow,
-    (BookModel book, String condition, String format) side,
+    ({
+      BookModel? book,
+      BookCoverArt cover,
+      String title,
+      String condition,
+      String format,
+    }) side,
   ) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final (book, condition, format) = side;
+    final (:book, :cover, :title, :condition, :format) = side;
+    final details = [
+      if (book != null) book.author,
+      if (format.isNotEmpty) localizedFormat(l10n, format),
+    ].join(' · ');
     return InkWell(
-      onTap: () => context.push(AppRoutes.bookDetailsPath(book.id)),
+      onTap: book == null
+          ? null
+          : () => context.push(AppRoutes.bookDetailsPath(book.id)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BookCoverArt.book(book, width: 74, height: 106),
+          cover,
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -322,30 +331,28 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  book.title,
+                  title,
                   style: text.titleLarge?.copyWith(fontFamily: AppFonts.serif),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  [
-                    book.author,
-                    if (format.isNotEmpty) localizedFormat(l10n, format),
-                  ].join(' · '),
-                  style: text.bodySmall,
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: context.surfaceAltColor,
-                    borderRadius: BorderRadius.circular(99),
+                if (details.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(details, style: text.bodySmall),
+                ],
+                if (condition.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: context.surfaceAltColor,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      localizedListingCondition(l10n, condition),
+                      style: text.titleSmall,
+                    ),
                   ),
-                  child: Text(
-                    localizedListingCondition(l10n, condition),
-                    style: text.titleSmall,
-                  ),
-                ),
+                ],
               ],
             ),
           ),

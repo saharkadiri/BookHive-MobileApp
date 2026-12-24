@@ -85,7 +85,7 @@ class ProposalSentScreen extends StatelessWidget {
                 ? ''
                 : l10n.offerOnItsWayHelp(
                     owner,
-                    proposal.offeredBook.title,
+                    localizedOfferedTitle(l10n, proposal),
                     proposal.wantedBook.title,
                   ),
             details: proposal == null

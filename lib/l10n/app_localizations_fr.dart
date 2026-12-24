@@ -2169,6 +2169,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get bookNotSpecified => 'Livre non précisé';
+
+  @override
   String get proposalNotFound => 'Cette proposition n’est plus disponible.';
 
   @override

@@ -29,12 +29,16 @@ class ExchangeRepository {
           'id',
           {
             for (final row in listings) row['book_id'],
-            for (final row in rows) row['offered_book_id'],
+            for (final row in rows)
+              if (row['offered_book_id'] != null) row['offered_book_id'],
           }.toList()),
       _supabase.from('public_profiles').select('id, full_name').inFilter(
           'id',
           {
-            for (final row in rows) ...[row['owner_id'], row['proposer_id']],
+            for (final row in rows) ...[
+              if (row['owner_id'] != null) row['owner_id'],
+              row['proposer_id'],
+            ],
           }.toList()),
     ]);
     final booksById = {
@@ -49,12 +53,12 @@ class ExchangeRepository {
       final listing = listingsById[row['listing_id']];
       final wanted = booksById[listing?['book_id']];
       final offered = booksById[row['offered_book_id']];
-      if (listing == null || wanted == null || offered == null) continue;
+      if (listing == null || wanted == null) continue;
       proposals.add(
         ExchangeProposalModel(
           id: row['id'] as String,
           listingId: row['listing_id'] as String,
-          ownerId: row['owner_id'] as String,
+          ownerId: row['owner_id'] as String? ?? '',
           ownerName: names[row['owner_id']] ?? '',
           proposerId: row['proposer_id'] as String,
           proposerName: names[row['proposer_id']] ?? '',
@@ -62,11 +66,15 @@ class ExchangeRepository {
           wantedCondition: listing['condition'] as String? ?? '',
           wantedFormat: listing['book_format'] as String? ?? '',
           offeredBook: offered,
+          offeredTitle: offered?.title ??
+              (row['offered_book_title'] as String? ?? '').trim(),
           offeredCondition: row['offered_condition'] as String? ?? '',
           offeredFormat: row['offered_format'] as String? ?? '',
           message: row['message'] as String? ?? '',
           handover: row['handover'] as String? ?? '',
-          status: ExchangeStatus.values.byName(row['status'] as String),
+          // An older version may have stored a status this one does not know.
+          status: ExchangeStatus.values.asNameMap()[row['status']] ??
+              ExchangeStatus.cancelled,
           createdAt: parseDate(row['created_at']) ?? DateTime.now(),
         ),
       );

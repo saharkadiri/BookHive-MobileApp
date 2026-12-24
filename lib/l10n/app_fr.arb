@@ -823,6 +823,7 @@
   "privateLabel": "Privée",
   "privateNote": "Note privée",
   "progressSaved": "Progression enregistrée : page {page} sur {total}.",
+  "bookNotSpecified": "Livre non précisé",
   "proposalNotFound": "Cette proposition n’est plus disponible.",
   "proposalPublishedTitle": "Proposition publiée",
   "proposalSentTitle": "Proposition envoyée",

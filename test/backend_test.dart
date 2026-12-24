@@ -438,7 +438,7 @@ void main() {
     final proposal = (await exchanges.fetchProposals())
         .firstWhere((item) => item.id == third);
     expect(proposal.status, ExchangeStatus.accepted);
-    expect(proposal.offeredBook.title, linaBook.title);
+    expect(proposal.offeredBook!.title, linaBook.title);
     expect(proposal.wantedBook.title, ninaBook.title);
     expect(proposal.message, 'Shall we swap?');
     expect(await exchanges.contact(third), '0555 11 22 33');

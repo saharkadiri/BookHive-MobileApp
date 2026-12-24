@@ -682,6 +682,7 @@
   "privateLabel": "خاصة",
   "privateNote": "ملاحظة خاصة",
   "progressSaved": "تم حفظ التقدم: صفحة {page} من {total}.",
+  "bookNotSpecified": "كتاب غير محدد",
   "proposalNotFound": "هذا العرض لم يعد متاحًا.",
   "proposalPublishedTitle": "تم نشر العرض",
   "proposalSentTitle": "تم إرسال العرض",
