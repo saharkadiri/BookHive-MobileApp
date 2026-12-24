@@ -189,7 +189,7 @@
   "salesBooksTab": "كتب للبيع",
   "booksForSale": "كتب للبيع",
   "reviewsAboutMe": "آراء حول متجري",
-  "sellerReviewCount": "{count} تقييمات",
+  "sellerReviewCount": "{count, plural, =0{لا تقييمات} =1{تقييم واحد} =2{تقييمان} few{{count} تقييمات} other{{count} تقييمًا}}",
   "@sellerReviewCount": {
     "placeholders": {
       "count": {
@@ -200,7 +200,7 @@
   "noWrittenReviews": "لا توجد تقييمات مكتوبة بعد",
   "inviteReaderReview": "بعد الشراء أو التبادل، ادعُ القارئ لمشاركة تجربته.",
   "storeAwningEyebrow": "كتب مستعملة بحالة جيدة",
-  "storeListingsCount": "{count} إعلانات",
+  "storeListingsCount": "{count, plural, =0{لا إعلانات} =1{إعلان واحد} =2{إعلانان} few{{count} إعلانات} other{{count} إعلانًا}}",
   "@storeListingsCount": {
     "placeholders": {
       "count": {
@@ -208,7 +208,7 @@
       }
     }
   },
-  "storeReviewsCount": "{count} تقييمات",
+  "storeReviewsCount": "{count, plural, =0{لا تقييمات} =1{تقييم واحد} =2{تقييمان} few{{count} تقييمات} other{{count} تقييمًا}}",
   "@storeReviewsCount": {
     "placeholders": {
       "count": {
@@ -379,7 +379,7 @@
     }
   },
   "updatedToday": "تم التحديث اليوم",
-  "abandonBook": "التخلي عن هذا الكتاب",
+  "abandonBook": "التخلي عنه",
   "aboutThisCopy": "عن هذه النسخة",
   "acceptSwap": "قبول التبادل",
   "acceptSwapHelp": "سيتم حجز النسختين، وسيرى كل منكما رقم هاتف الآخر.",
@@ -551,7 +551,7 @@
   "handoverHint": "لقاء مباشر أو عبر البريد",
   "handoverLabel": "طريقة التسليم المفضلة",
   "homeNoBooks": "لا توجد كتب في هذه الفئة بعد.",
-  "homeSearchHint": "ابحث عن قصتك القادمة...",
+  "homeSearchHint": "ابحث عن كتب أو مؤلفين...",
   "hoursShort": "{n} س",
   "keepBrowsing": "متابعة التصفح",
   "lastRead": "آخر قراءة: {when}",
@@ -745,9 +745,8 @@
   "startReading": "بدء القراءة",
   "startedOn": "بدأ في {date}",
   "statusLabel": "الحالة",
-  "storeFiltersButton": "تصفية: النوع والحالة والسعر",
+  "storeFiltersButton": "تصفية · النوع والحالة والسعر",
   "storeOf": "متجر {name}",
-  "storeOwnerKind": "قارئ وبائع",
   "swapAccepted": "تم قبول التبادل",
   "swapDeclined": "تم رفض التبادل",
   "termsOfService": "شروط الاستخدام",
@@ -843,5 +842,9 @@
   "errorNotAllowed": "غير مسموح لك بهذا الإجراء.",
   "errorProposalAnswered": "تم الرد على هذا العرض بالفعل.",
   "errorNotAvailable": "هذا الكتاب لم يعد متاحًا.",
-  "errorOfferPending": "لديك عرض قيد الانتظار لهذا الكتاب."
+  "errorOfferPending": "لديك عرض قيد الانتظار لهذا الكتاب.",
+  "storeOwnerSale": "صاحب متجر · بيع",
+  "storeOwnerExchange": "صاحب متجر · تبادل",
+  "storeOwnerBoth": "صاحب متجر · بيع وتبادل",
+  "notRatedYet": "لا تقييم بعد"
 }

@@ -114,8 +114,8 @@ class HomeScreen extends StatelessWidget {
                                               l10n.homeGreeting,
                                               style: const TextStyle(
                                                 color: AppColors.espresso,
-                                                fontSize: 20,
-                                                fontWeight: FontWeight.w900,
+                                                fontSize: 21,
+                                                fontWeight: FontWeight.w800,
                                                 letterSpacing: -0.3,
                                               ),
                                             ),
@@ -156,13 +156,18 @@ class HomeScreen extends StatelessWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 14),
-                                  HiveSearchBar(
-                                    hint: l10n.homeSearchHint,
-                                    readOnly: true,
-                                    filledWarm: false,
-                                    onTap: () => context.go(AppRoutes.discover),
-                                    onFilterTap: () =>
-                                        context.push(AppRoutes.discoverFilters),
+                                  // White on the yellow banner in both themes.
+                                  Theme(
+                                    data: AppTheme.lightTheme,
+                                    child: HiveSearchBar(
+                                      hint: l10n.homeSearchHint,
+                                      readOnly: true,
+                                      filledWarm: false,
+                                      onTap: () =>
+                                          context.go(AppRoutes.discover),
+                                      onFilterTap: () => context
+                                          .push(AppRoutes.discoverFilters),
+                                    ),
                                   ),
                                 ],
                               ),

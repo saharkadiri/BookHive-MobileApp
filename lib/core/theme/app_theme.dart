@@ -63,6 +63,13 @@ class AppTheme {
           fontFamily: AppFonts.serif,
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: brightness == Brightness.dark
+              ? AppColors.honey
+              : AppColors.honeyDark,
+        ),
+      ),
       textTheme: TextTheme(
         headlineLarge: TextStyle(
           color: textPrimary,

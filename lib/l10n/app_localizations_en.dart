@@ -551,12 +551,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String goalsYearRemaining(int count, int year) {
-    return '$count more books by 31 Dec $year';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more books',
+      one: '1 more book',
+    );
+    return '$_temp0 by 31 Dec $year';
   }
 
   @override
   String goalsMonthRemaining(int count, int day, String month, int year) {
-    return '$count more books by $day $month $year';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more books',
+      one: '1 more book',
+    );
+    return '$_temp0 by $day $month $year';
   }
 
   @override
@@ -594,7 +606,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ratingCount(int count) {
-    return '$count ratings';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '1 rating',
+      zero: 'No ratings yet',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -617,7 +636,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String availableFromPrice(int price) {
+  String availableFromPrice(String price) {
     return 'Available from $price DA';
   }
 
@@ -749,7 +768,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sellerReviewCount(int count) {
-    return '$count reviews';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -764,12 +789,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String storeListingsCount(int count) {
-    return '$count listings';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings',
+      one: '1 listing',
+    );
+    return '$_temp0';
   }
 
   @override
   String storeReviewsCount(int count) {
-    return '$count reviews';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -982,7 +1019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatedToday => 'Updated today';
 
   @override
-  String get abandonBook => 'Abandon this book';
+  String get abandonBook => 'Abandon';
 
   @override
   String get aboutThisCopy => 'About this copy';
@@ -1631,7 +1668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNoBooks => 'There are no books in this category yet.';
 
   @override
-  String get homeSearchHint => 'Find your next story...';
+  String get homeSearchHint => 'Search books, authors...';
 
   @override
   String hoursShort(int n) {
@@ -1643,12 +1680,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lastRead(String when) {
-    return 'Last read $when';
+    return 'Last read: $when';
   }
 
   @override
   String lastUpdate(String when) {
-    return 'Updated $when';
+    return 'Updated: $when';
   }
 
   @override
@@ -2027,7 +2064,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordsDoNotMatch => 'The passwords do not match.';
 
   @override
-  String get pauseBook => 'Pause this book';
+  String get pauseBook => 'Pause';
 
   @override
   String get paymentHelp =>
@@ -2332,15 +2369,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusLabel => 'Status';
 
   @override
-  String get storeFiltersButton => 'Filters: genre, condition & price';
+  String get storeFiltersButton => 'Filters · Genre, condition & price';
 
   @override
   String storeOf(String name) {
     return '$name\'s Store';
   }
-
-  @override
-  String get storeOwnerKind => 'Reader and seller';
 
   @override
   String get swapAccepted => 'Exchange accepted';
@@ -2500,4 +2534,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorOfferPending =>
       'You already have an offer waiting for this book.';
+
+  @override
+  String get storeOwnerSale => 'Store owner · Sale';
+
+  @override
+  String get storeOwnerExchange => 'Store owner · Exchange';
+
+  @override
+  String get storeOwnerBoth => 'Store owner · Sale & exchange';
+
+  @override
+  String get notRatedYet => 'Not rated yet';
 }

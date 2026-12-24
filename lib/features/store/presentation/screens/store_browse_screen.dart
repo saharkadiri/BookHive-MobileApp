@@ -51,12 +51,14 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
 
     final query = state.query.trim().toLowerCase();
     final owners = <String, StoreListingModel>{};
+    final types = <String, Set<ListingType>>{};
     for (final listing in state.listings) {
       if (listing.status == ListingStatus.available &&
           (query.isEmpty ||
               listing.sellerName.toLowerCase().contains(query) ||
               listing.sellerUsername.toLowerCase().contains(query))) {
         owners.putIfAbsent(listing.sellerId, () => listing);
+        types.putIfAbsent(listing.sellerId, () => {}).add(listing.type);
       }
     }
 
@@ -195,7 +197,14 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                                 style: text.titleSmall,
                               ),
                               const SizedBox(height: 2),
-                              Text(l10n.storeOwnerKind, style: text.bodySmall),
+                              Text(
+                                types[owner.sellerId]!.length == 2
+                                    ? l10n.storeOwnerBoth
+                                    : owner.isForSale
+                                        ? l10n.storeOwnerSale
+                                        : l10n.storeOwnerExchange,
+                                style: text.bodySmall,
+                              ),
                             ],
                           ),
                         ),

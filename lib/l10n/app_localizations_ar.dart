@@ -610,7 +610,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String availableFromPrice(int price) {
+  String availableFromPrice(String price) {
     return 'متاح ابتداءً من $price دج';
   }
 
@@ -742,7 +742,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sellerReviewCount(int count) {
-    return '$count تقييمات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييمًا',
+      few: '$count تقييمات',
+      two: 'تقييمان',
+      one: 'تقييم واحد',
+      zero: 'لا تقييمات',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -757,12 +766,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String storeListingsCount(int count) {
-    return '$count إعلانات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إعلانًا',
+      few: '$count إعلانات',
+      two: 'إعلانان',
+      one: 'إعلان واحد',
+      zero: 'لا إعلانات',
+    );
+    return '$_temp0';
   }
 
   @override
   String storeReviewsCount(int count) {
-    return '$count تقييمات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييمًا',
+      few: '$count تقييمات',
+      two: 'تقييمان',
+      one: 'تقييم واحد',
+      zero: 'لا تقييمات',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -975,7 +1002,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updatedToday => 'تم التحديث اليوم';
 
   @override
-  String get abandonBook => 'التخلي عن هذا الكتاب';
+  String get abandonBook => 'التخلي عنه';
 
   @override
   String get aboutThisCopy => 'عن هذه النسخة';
@@ -1646,7 +1673,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeNoBooks => 'لا توجد كتب في هذه الفئة بعد.';
 
   @override
-  String get homeSearchHint => 'ابحث عن قصتك القادمة...';
+  String get homeSearchHint => 'ابحث عن كتب أو مؤلفين...';
 
   @override
   String hoursShort(int n) {
@@ -2347,15 +2374,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusLabel => 'الحالة';
 
   @override
-  String get storeFiltersButton => 'تصفية: النوع والحالة والسعر';
+  String get storeFiltersButton => 'تصفية · النوع والحالة والسعر';
 
   @override
   String storeOf(String name) {
     return 'متجر $name';
   }
-
-  @override
-  String get storeOwnerKind => 'قارئ وبائع';
 
   @override
   String get swapAccepted => 'تم قبول التبادل';
@@ -2511,4 +2535,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorOfferPending => 'لديك عرض قيد الانتظار لهذا الكتاب.';
+
+  @override
+  String get storeOwnerSale => 'صاحب متجر · بيع';
+
+  @override
+  String get storeOwnerExchange => 'صاحب متجر · تبادل';
+
+  @override
+  String get storeOwnerBoth => 'صاحب متجر · بيع وتبادل';
+
+  @override
+  String get notRatedYet => 'لا تقييم بعد';
 }

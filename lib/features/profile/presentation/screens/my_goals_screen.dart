@@ -155,18 +155,10 @@ class MyGoalsScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              Flexible(
-                child: Text(
-                  _formatToday(
-                    now,
-                    months,
-                    l10n.todayWord,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+              const SizedBox(width: 8),
+              Text(
+                _formatToday(now, months, l10n.todayWord),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),

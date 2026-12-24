@@ -12,6 +12,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/service_locator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
@@ -343,7 +344,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                             ),
                             Text(
                               minPrice != null
-                                  ? l10n.availableFromPrice(minPrice)
+                                  ? l10n.availableFromPrice(
+                                      groupThousands(minPrice))
                                   : l10n.noActiveListings,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),

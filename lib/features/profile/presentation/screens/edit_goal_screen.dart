@@ -139,13 +139,19 @@ class _EditGoalScreenState extends State<EditGoalScreen> {
                   ),
                 ),
               ),
-              child: CalendarDatePicker(
-                initialDate: _selectedDate,
-                firstDate: _firstDate,
-                lastDate: DateTime(today.year + 5, 12, 31),
-                selectableDayPredicate: (day) =>
-                    !day.isBefore(today) || day == _firstDate,
-                onDateChanged: (date) => setState(() => _selectedDate = date),
+              // British English starts the week on Monday, like the design.
+              child: Localizations.override(
+                context: context,
+                locale:
+                    l10n.localeName == 'en' ? const Locale('en', 'GB') : null,
+                child: CalendarDatePicker(
+                  initialDate: _selectedDate,
+                  firstDate: _firstDate,
+                  lastDate: DateTime(today.year + 5, 12, 31),
+                  selectableDayPredicate: (day) =>
+                      !day.isBefore(today) || day == _firstDate,
+                  onDateChanged: (date) => setState(() => _selectedDate = date),
+                ),
               ),
             ),
           ),

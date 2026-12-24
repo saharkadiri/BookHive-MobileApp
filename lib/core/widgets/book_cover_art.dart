@@ -1,7 +1,7 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/book_model.dart';
 import '../models/listing_model.dart';
-import '../theme/app_theme.dart';
 
 class BookCoverArt extends StatelessWidget {
   final String title;
@@ -163,24 +163,26 @@ class BookCoverArt extends StatelessWidget {
                                   textScaler: TextScaler.noScaling,
                                   style: TextStyle(
                                     color: textColor,
-                                    fontSize: isMini
-                                        ? 8.5
-                                        : veryCompact
-                                            ? 9.5
-                                            : compact
-                                                ? 11.5
-                                                : 14.5,
+                                    fontSize: _titleSize(
+                                      w - padding.horizontal,
+                                      isMini
+                                          ? 8.5
+                                          : veryCompact
+                                              ? 9.5
+                                              : compact
+                                                  ? 11.5
+                                                  : 16,
+                                    ),
                                     fontWeight: FontWeight.w800,
                                     height: 1.12,
-                                    fontFamily: AppFonts.serif,
                                   ),
                                 ),
                               ),
                               if (!isMini) ...[
                                 SizedBox(height: compact ? 4 : 6),
                                 Container(
-                                  width: compact ? 12 : 18,
-                                  height: 1.1,
+                                  width: 1.2,
+                                  height: veryCompact ? 8 : (compact ? 14 : 26),
                                   color: textColor.withAlpha(130),
                                 ),
                               ],
@@ -216,5 +218,13 @@ class BookCoverArt extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// Shrinks the title until its longest word fits on one line.
+  double _titleSize(double width, double preferred) {
+    final longest = title
+        .split(RegExp(r'\s+'))
+        .fold<int>(1, (length, word) => max(length, word.length));
+    return min(preferred, width / (longest * 0.66));
   }
 }

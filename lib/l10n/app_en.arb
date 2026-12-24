@@ -210,7 +210,7 @@
       }
     }
   },
-  "goalsYearRemaining": "{count} more books by 31 Dec {year}",
+  "goalsYearRemaining": "{count, plural, =1{1 more book} other{{count} more books}} by 31 Dec {year}",
   "@goalsYearRemaining": {
     "placeholders": {
       "count": {
@@ -221,7 +221,7 @@
       }
     }
   },
-  "goalsMonthRemaining": "{count} more books by {day} {month} {year}",
+  "goalsMonthRemaining": "{count, plural, =1{1 more book} other{{count} more books}} by {day} {month} {year}",
   "@goalsMonthRemaining": {
     "placeholders": {
       "count": {
@@ -255,7 +255,7 @@
     }
   },
   "bookRatings": "Book ratings",
-  "ratingCount": "{count} ratings",
+  "ratingCount": "{count, plural, =0{No ratings yet} =1{1 rating} other{{count} ratings}}",
   "@ratingCount": {
     "placeholders": {
       "count": {
@@ -286,7 +286,7 @@
   "@availableFromPrice": {
     "placeholders": {
       "price": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -337,7 +337,7 @@
   "salesBooksTab": "Sales Books",
   "booksForSale": "Books for sale",
   "reviewsAboutMe": "Reviews about me",
-  "sellerReviewCount": "{count} reviews",
+  "sellerReviewCount": "{count, plural, =1{1 review} other{{count} reviews}}",
   "@sellerReviewCount": {
     "placeholders": {
       "count": {
@@ -348,7 +348,7 @@
   "noWrittenReviews": "No written reviews yet",
   "inviteReaderReview": "After a purchase or exchange, invite your reader to share their experience.",
   "storeAwningEyebrow": "PRE-LOVED BOOKS",
-  "storeListingsCount": "{count} listings",
+  "storeListingsCount": "{count, plural, =1{1 listing} other{{count} listings}}",
   "@storeListingsCount": {
     "placeholders": {
       "count": {
@@ -356,7 +356,7 @@
       }
     }
   },
-  "storeReviewsCount": "{count} reviews",
+  "storeReviewsCount": "{count, plural, =1{1 review} other{{count} reviews}}",
   "@storeReviewsCount": {
     "placeholders": {
       "count": {
@@ -527,7 +527,7 @@
     }
   },
   "updatedToday": "Updated today",
-  "abandonBook": "Abandon this book",
+  "abandonBook": "Abandon",
   "aboutThisCopy": "About this copy",
   "acceptSwap": "Accept exchange",
   "acceptSwapHelp": "Both listed copies will be reserved, and you will each see the other's phone number.",
@@ -962,7 +962,7 @@
   "handoverHint": "Meet in person or by post",
   "handoverLabel": "Handover preference",
   "homeNoBooks": "There are no books in this category yet.",
-  "homeSearchHint": "Find your next story...",
+  "homeSearchHint": "Search books, authors...",
   "hoursShort": "{n} hr",
   "@hoursShort": {
     "placeholders": {
@@ -972,7 +972,7 @@
     }
   },
   "keepBrowsing": "Keep browsing",
-  "lastRead": "Last read {when}",
+  "lastRead": "Last read: {when}",
   "@lastRead": {
     "placeholders": {
       "when": {
@@ -980,7 +980,7 @@
       }
     }
   },
-  "lastUpdate": "Updated {when}",
+  "lastUpdate": "Updated: {when}",
   "@lastUpdate": {
     "placeholders": {
       "when": {
@@ -1210,7 +1210,7 @@
   "passwordLabel": "Password",
   "passwordRule": "Use at least 8 characters, with a number.",
   "passwordsDoNotMatch": "The passwords do not match.",
-  "pauseBook": "Pause this book",
+  "pauseBook": "Pause",
   "paymentHelp": "Order here, then arrange the payment with the BookHive team. Nothing is charged in the app.",
   "percentOff": "{n}% off",
   "@percentOff": {
@@ -1404,7 +1404,7 @@
     }
   },
   "statusLabel": "Status",
-  "storeFiltersButton": "Filters: genre, condition & price",
+  "storeFiltersButton": "Filters · Genre, condition & price",
   "storeOf": "{name}'s Store",
   "@storeOf": {
     "placeholders": {
@@ -1413,7 +1413,6 @@
       }
     }
   },
-  "storeOwnerKind": "Reader and seller",
   "swapAccepted": "Exchange accepted",
   "swapDeclined": "Exchange declined",
   "termsOfService": "Terms of Service",
@@ -1498,5 +1497,9 @@
   "errorNotAllowed": "You are not allowed to do this.",
   "errorProposalAnswered": "This proposal was already answered.",
   "errorNotAvailable": "This book is no longer available.",
-  "errorOfferPending": "You already have an offer waiting for this book."
+  "errorOfferPending": "You already have an offer waiting for this book.",
+  "storeOwnerSale": "Store owner · Sale",
+  "storeOwnerExchange": "Store owner · Exchange",
+  "storeOwnerBoth": "Store owner · Sale & exchange",
+  "notRatedYet": "Not rated yet"
 }

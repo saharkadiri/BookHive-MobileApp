@@ -45,6 +45,7 @@ class BookHiveBrandMark extends StatelessWidget {
           Text(
             'BookHive',
             style: TextStyle(
+              fontFamily: AppFonts.body,
               fontSize: fontSize,
               fontWeight: FontWeight.w800,
               color: context.textPrimary,

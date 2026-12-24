@@ -198,7 +198,9 @@ class BookListCard extends StatelessWidget {
                           size: 15, color: AppColors.star),
                       const SizedBox(width: 4),
                       Text(
-                        '${book.averageRating.toStringAsFixed(1)} (${book.ratingCount})',
+                        book.ratingCount == 0
+                            ? l10n.notRatedYet
+                            : '${book.averageRating.toStringAsFixed(1)} (${book.ratingCount})',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: context.textPrimary,

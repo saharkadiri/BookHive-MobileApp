@@ -203,7 +203,7 @@
       }
     }
   },
-  "goalsYearRemaining": "Encore {count} livres avant le 31 déc. {year}",
+  "goalsYearRemaining": "Encore {count, plural, =1{1 livre} other{{count} livres}} avant le 31 déc. {year}",
   "@goalsYearRemaining": {
     "placeholders": {
       "count": {
@@ -214,7 +214,7 @@
       }
     }
   },
-  "goalsMonthRemaining": "Encore {count} livres avant le {day} {month} {year}",
+  "goalsMonthRemaining": "Encore {count, plural, =1{1 livre} other{{count} livres}} avant le {day} {month} {year}",
   "@goalsMonthRemaining": {
     "placeholders": {
       "count": {
@@ -248,7 +248,7 @@
     }
   },
   "bookRatings": "Notes du livre",
-  "ratingCount": "{count} notes",
+  "ratingCount": "{count, plural, =0{Aucune note} =1{1 note} other{{count} notes}}",
   "@ratingCount": {
     "placeholders": {
       "count": {
@@ -279,7 +279,7 @@
   "@availableFromPrice": {
     "placeholders": {
       "price": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -341,7 +341,7 @@
   "noWrittenReviews": "Aucun avis écrit pour le moment",
   "inviteReaderReview": "Après un achat ou un échange, invitez le lecteur à partager son expérience.",
   "storeAwningEyebrow": "LIVRES DE SECONDE MAIN",
-  "storeListingsCount": "{count} annonces",
+  "storeListingsCount": "{count, plural, =1{1 annonce} other{{count} annonces}}",
   "@storeListingsCount": {
     "placeholders": {
       "count": {
@@ -520,7 +520,7 @@
     }
   },
   "updatedToday": "Mis à jour aujourd’hui",
-  "abandonBook": "Abandonner ce livre",
+  "abandonBook": "Abandonner",
   "aboutThisCopy": "À propos de cet exemplaire",
   "acceptSwap": "Accepter l’échange",
   "acceptSwapHelp": "Les deux exemplaires seront réservés et chacun verra le numéro de l’autre.",
@@ -692,7 +692,7 @@
   "handoverHint": "En main propre ou par la poste",
   "handoverLabel": "Remise souhaitée",
   "homeNoBooks": "Il n’y a pas encore de livres dans cette catégorie.",
-  "homeSearchHint": "Trouvez votre prochaine histoire...",
+  "homeSearchHint": "Livres, auteurs...",
   "hoursShort": "{n} h",
   "keepBrowsing": "Continuer à parcourir",
   "lastRead": "Dernière lecture : {when}",
@@ -799,7 +799,7 @@
   "passwordLabel": "Mot de passe",
   "passwordRule": "Utilisez au moins 8 caractères, dont un chiffre.",
   "passwordsDoNotMatch": "Les mots de passe ne correspondent pas.",
-  "pauseBook": "Mettre en pause",
+  "pauseBook": "En pause",
   "paymentHelp": "Commandez ici, puis réglez avec l’équipe BookHive. Rien n’est débité dans l’application.",
   "percentOff": "-{n} %",
   "percentReadNoDeadline": "{n} % lu · Pas de date de fin",
@@ -886,9 +886,8 @@
   "startReading": "Commencer la lecture",
   "startedOn": "Commencé le {date}",
   "statusLabel": "Statut",
-  "storeFiltersButton": "Filtres : genre, état et prix",
+  "storeFiltersButton": "Filtres · Genre, état et prix",
   "storeOf": "La boutique de {name}",
-  "storeOwnerKind": "Lecteur et vendeur",
   "swapAccepted": "Échange accepté",
   "swapDeclined": "Échange refusé",
   "termsOfService": "Conditions d’utilisation",
@@ -935,5 +934,9 @@
   "errorNotAllowed": "Vous n’êtes pas autorisé à faire cela.",
   "errorProposalAnswered": "Cette proposition a déjà reçu une réponse.",
   "errorNotAvailable": "Ce livre n’est plus disponible.",
-  "errorOfferPending": "Vous avez déjà une offre en attente pour ce livre."
+  "errorOfferPending": "Vous avez déjà une offre en attente pour ce livre.",
+  "storeOwnerSale": "Propriétaire · Vente",
+  "storeOwnerExchange": "Propriétaire · Échange",
+  "storeOwnerBoth": "Propriétaire · Vente et échange",
+  "notRatedYet": "Pas encore noté"
 }

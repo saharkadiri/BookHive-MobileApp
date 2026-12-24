@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../theme/app_theme.dart';
+import '../theme/title_font.dart';
 import '../../features/auth/presentation/screens/auth_callback_screen.dart';
 import '../../features/auth/presentation/screens/email_sent_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -42,7 +44,6 @@ import '../models/library_entry_model.dart';
 import '../models/package_model.dart';
 import '../services/service_locator.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
 import 'app_routes.dart';
 
 class AppRouter {
@@ -245,8 +246,10 @@ class AppRouter {
             ),
             GoRoute(
               path: AppRoutes.bookDetails,
-              builder: (_, state) =>
-                  BookDetailsScreen(bookId: state.pathParameters['id']!),
+              builder: (_, state) => TitleFont(
+                fontFamily: AppFonts.rounded,
+                child: BookDetailsScreen(bookId: state.pathParameters['id']!),
+              ),
             ),
             GoRoute(
               path: AppRoutes.listingDetails,

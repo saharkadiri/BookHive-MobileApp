@@ -559,12 +559,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String goalsYearRemaining(int count, int year) {
-    return 'Encore $count livres avant le 31 déc. $year';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livres',
+      one: '1 livre',
+    );
+    return 'Encore $_temp0 avant le 31 déc. $year';
   }
 
   @override
   String goalsMonthRemaining(int count, int day, String month, int year) {
-    return 'Encore $count livres avant le $day $month $year';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livres',
+      one: '1 livre',
+    );
+    return 'Encore $_temp0 avant le $day $month $year';
   }
 
   @override
@@ -602,7 +614,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String ratingCount(int count) {
-    return '$count notes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+      zero: 'Aucune note',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -625,7 +644,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String availableFromPrice(int price) {
+  String availableFromPrice(String price) {
     return 'Disponible à partir de $price DA';
   }
 
@@ -772,7 +791,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String storeListingsCount(int count) {
-    return '$count annonces';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count annonces',
+      one: '1 annonce',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -991,7 +1016,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updatedToday => 'Mis à jour aujourd’hui';
 
   @override
-  String get abandonBook => 'Abandonner ce livre';
+  String get abandonBook => 'Abandonner';
 
   @override
   String get aboutThisCopy => 'À propos de cet exemplaire';
@@ -1644,7 +1669,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il n’y a pas encore de livres dans cette catégorie.';
 
   @override
-  String get homeSearchHint => 'Trouvez votre prochaine histoire...';
+  String get homeSearchHint => 'Livres, auteurs...';
 
   @override
   String hoursShort(int n) {
@@ -2046,7 +2071,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas.';
 
   @override
-  String get pauseBook => 'Mettre en pause';
+  String get pauseBook => 'En pause';
 
   @override
   String get paymentHelp =>
@@ -2352,15 +2377,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusLabel => 'Statut';
 
   @override
-  String get storeFiltersButton => 'Filtres : genre, état et prix';
+  String get storeFiltersButton => 'Filtres · Genre, état et prix';
 
   @override
   String storeOf(String name) {
     return 'La boutique de $name';
   }
-
-  @override
-  String get storeOwnerKind => 'Lecteur et vendeur';
 
   @override
   String get swapAccepted => 'Échange accepté';
@@ -2522,4 +2544,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorOfferPending =>
       'Vous avez déjà une offre en attente pour ce livre.';
+
+  @override
+  String get storeOwnerSale => 'Propriétaire · Vente';
+
+  @override
+  String get storeOwnerExchange => 'Propriétaire · Échange';
+
+  @override
+  String get storeOwnerBoth => 'Propriétaire · Vente et échange';
+
+  @override
+  String get notRatedYet => 'Pas encore noté';
 }

@@ -36,16 +36,16 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
   String _sortBy = 'Recent';
   UserModel? _shop;
 
+  String? _loadedFor;
+
   @override
   void initState() {
     super.initState();
-    _loadShop();
+    context.read<ExchangeCubit>().load();
   }
 
-  Future<void> _loadShop() async {
-    final userId = context.read<AuthBloc>().state.user?.id;
-    if (userId == null) return;
-    context.read<ExchangeCubit>().load();
+  Future<void> _loadShop(String userId) async {
+    _loadedFor = userId;
     try {
       final details = await ServiceLocator.profiles.fetchReader(userId);
       if (mounted) setState(() => _shop = details?.reader);
@@ -69,6 +69,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final user = context.watch<AuthBloc>().state.user;
+    if (user != null && _loadedFor != user.id) _loadShop(user.id);
     final store = context.watch<StoreBloc>().state;
     final exchanges = context.watch<ExchangeCubit>().state;
     final listings =

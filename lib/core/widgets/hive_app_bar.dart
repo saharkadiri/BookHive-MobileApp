@@ -70,7 +70,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                 color: context.textPrimary,
               ),
             )
-          : (showBrand ? const BookHiveBrandMark() : null),
+          : (showBrand && !showBack ? const BookHiveBrandMark() : null),
       actions: [
         if (extraActions != null) ...extraActions!,
         _NotificationBellButton(
@@ -204,7 +204,11 @@ class _NotificationBellButton extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isActive ? AppColors.honeySoft : context.cardColor,
+                color: isActive
+                    ? AppColors.honeySoft
+                    : (context.isDark
+                        ? AppColors.lightSurface
+                        : context.cardColor),
                 border: Border.all(
                   color: isActive ? AppColors.honey : context.borderColor,
                 ),
@@ -214,7 +218,7 @@ class _NotificationBellButton extends StatelessWidget {
                     ? Icons.notifications_rounded
                     : Icons.notifications_none_rounded,
                 size: 19,
-                color: isActive ? AppColors.espresso : context.textPrimary,
+                color: AppColors.espresso,
               ),
             ),
             if (unreadCount > 0)

@@ -1132,13 +1132,13 @@ abstract class AppLocalizations {
   /// No description provided for @goalsYearRemaining.
   ///
   /// In en, this message translates to:
-  /// **'{count} more books by 31 Dec {year}'**
+  /// **'{count, plural, =1{1 more book} other{{count} more books}} by 31 Dec {year}'**
   String goalsYearRemaining(int count, int year);
 
   /// No description provided for @goalsMonthRemaining.
   ///
   /// In en, this message translates to:
-  /// **'{count} more books by {day} {month} {year}'**
+  /// **'{count, plural, =1{1 more book} other{{count} more books}} by {day} {month} {year}'**
   String goalsMonthRemaining(int count, int day, String month, int year);
 
   /// No description provided for @communityEmptyTitle.
@@ -1204,7 +1204,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} ratings'**
+  /// **'{count, plural, =0{No ratings yet} =1{1 rating} other{{count} ratings}}'**
   String ratingCount(int count);
 
   /// No description provided for @outOfFive.
@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Available from {price} DA'**
-  String availableFromPrice(int price);
+  String availableFromPrice(String price);
 
   /// No description provided for @noActiveListings.
   ///
@@ -1486,7 +1486,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerReviewCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} reviews'**
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
   String sellerReviewCount(int count);
 
   /// No description provided for @noWrittenReviews.
@@ -1510,13 +1510,13 @@ abstract class AppLocalizations {
   /// No description provided for @storeListingsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} listings'**
+  /// **'{count, plural, =1{1 listing} other{{count} listings}}'**
   String storeListingsCount(int count);
 
   /// No description provided for @storeReviewsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} reviews'**
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
   String storeReviewsCount(int count);
 
   /// No description provided for @listingActive.
@@ -1876,7 +1876,7 @@ abstract class AppLocalizations {
   /// No description provided for @abandonBook.
   ///
   /// In en, this message translates to:
-  /// **'Abandon this book'**
+  /// **'Abandon'**
   String get abandonBook;
 
   /// No description provided for @aboutThisCopy.
@@ -2908,7 +2908,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Find your next story...'**
+  /// **'Search books, authors...'**
   String get homeSearchHint;
 
   /// No description provided for @hoursShort.
@@ -2926,13 +2926,13 @@ abstract class AppLocalizations {
   /// No description provided for @lastRead.
   ///
   /// In en, this message translates to:
-  /// **'Last read {when}'**
+  /// **'Last read: {when}'**
   String lastRead(String when);
 
   /// No description provided for @lastUpdate.
   ///
   /// In en, this message translates to:
-  /// **'Updated {when}'**
+  /// **'Updated: {when}'**
   String lastUpdate(String when);
 
   /// No description provided for @leaveReview.
@@ -3550,7 +3550,7 @@ abstract class AppLocalizations {
   /// No description provided for @pauseBook.
   ///
   /// In en, this message translates to:
-  /// **'Pause this book'**
+  /// **'Pause'**
   String get pauseBook;
 
   /// No description provided for @paymentHelp.
@@ -4072,7 +4072,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeFiltersButton.
   ///
   /// In en, this message translates to:
-  /// **'Filters: genre, condition & price'**
+  /// **'Filters · Genre, condition & price'**
   String get storeFiltersButton;
 
   /// No description provided for @storeOf.
@@ -4080,12 +4080,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}\'s Store'**
   String storeOf(String name);
-
-  /// No description provided for @storeOwnerKind.
-  ///
-  /// In en, this message translates to:
-  /// **'Reader and seller'**
-  String get storeOwnerKind;
 
   /// No description provided for @swapAccepted.
   ///
@@ -4368,6 +4362,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have an offer waiting for this book.'**
   String get errorOfferPending;
+
+  /// No description provided for @storeOwnerSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Store owner · Sale'**
+  String get storeOwnerSale;
+
+  /// No description provided for @storeOwnerExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Store owner · Exchange'**
+  String get storeOwnerExchange;
+
+  /// No description provided for @storeOwnerBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Store owner · Sale & exchange'**
+  String get storeOwnerBoth;
+
+  /// No description provided for @notRatedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not rated yet'**
+  String get notRatedYet;
 }
 
 class _AppLocalizationsDelegate

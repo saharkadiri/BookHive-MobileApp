@@ -239,50 +239,53 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _QuickNavTile(
-                    title: l10n.myGoals,
-                    metric: goals.yearlyTarget > 0
-                        ? '${libState.finishedIn(now.year)} / ${goals.yearlyTarget}'
-                        : '${libState.finishedIn(now.year)}',
-                    subtitle: l10n.booksThisYear,
-                    footer: goals.monthlyTarget > 0
-                        ? l10n.goalMonthProgress(
-                            libState.finishedIn(now.year, now.month),
-                            goals.monthlyTarget,
-                          )
-                        : '${libState.activeReading.length} ${l10n.currentlyReadingCount}',
-                    onTap: () => context.push(AppRoutes.myGoals),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickNavTile(
-                    title: l10n.myLibraryTitle,
-                    metric: '${libState.finished.length}',
-                    subtitle: l10n.finishedBooks,
-                    footer: l10n.libraryCounts(
-                      libState.reading.length,
-                      libState.wantToRead.length,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _QuickNavTile(
+                      title: l10n.myGoals,
+                      metric: goals.yearlyTarget > 0
+                          ? '${libState.finishedIn(now.year)} / ${goals.yearlyTarget}'
+                          : '${libState.finishedIn(now.year)}',
+                      subtitle: l10n.booksThisYear,
+                      footer: goals.monthlyTarget > 0
+                          ? l10n.goalMonthProgress(
+                              libState.finishedIn(now.year, now.month),
+                              goals.monthlyTarget,
+                            )
+                          : '${libState.activeReading.length} ${l10n.currentlyReadingCount}',
+                      onTap: () => context.push(AppRoutes.myGoals),
                     ),
-                    onTap: () => context.push(AppRoutes.myLibrary),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickNavTile(
-                    title: l10n.myShop,
-                    metric: '${myListings.length}',
-                    subtitle: l10n.activeListings,
-                    footer: (user?.sellerReviewCount ?? 0) > 0
-                        ? '${user!.sellerRating} ★ · ${l10n.storeReviewsCount(user.sellerReviewCount)}'
-                        : l10n.noSellerReviews,
-                    onTap: () => context.push(AppRoutes.myStore),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _QuickNavTile(
+                      title: l10n.myLibraryTitle,
+                      metric: '${libState.finished.length}',
+                      subtitle: l10n.finishedBooks,
+                      footer: l10n.libraryCounts(
+                        libState.reading.length,
+                        libState.wantToRead.length,
+                      ),
+                      onTap: () => context.push(AppRoutes.myLibrary),
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _QuickNavTile(
+                      title: l10n.myShop,
+                      metric: '${myListings.length}',
+                      subtitle: l10n.activeListings,
+                      footer: (user?.sellerReviewCount ?? 0) > 0
+                          ? '${user!.sellerRating} ★ · ${l10n.storeReviewsCount(user.sellerReviewCount)}'
+                          : l10n.noSellerReviews,
+                      onTap: () => context.push(AppRoutes.myStore),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -290,6 +293,7 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: HiveSectionHeader(
               title: l10n.postsLabel,
+              fontFamily: AppFonts.serif,
               actionLabel: l10n.seeAll,
               onActionTap: () => context.push(AppRoutes.yourPosts),
             ),
@@ -386,7 +390,7 @@ class _QuickNavTile extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             footer,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style:
                 Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
