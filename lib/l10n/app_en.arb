@@ -1037,7 +1037,7 @@
   "newToBookHive": "New to BookHive?",
   "nextChapterStarts": "Your book's next chapter starts here.",
   "nextPage": "Next page",
-  "noActiveListingsOf": "@{username} has no active listings right now.",
+  "noActiveListingsOf": "{username} has no active listings right now.",
   "@noActiveListingsOf": {
     "placeholders": {
       "username": {
@@ -1247,7 +1247,7 @@
   "postPublished": "Your post is in the hive.",
   "postTitle": "Post",
   "postUpdated": "Post updated.",
-  "prelovedFrom": "Pre-loved books from @{username}",
+  "prelovedFrom": "Pre-loved books from {username}",
   "@prelovedFrom": {
     "placeholders": {
       "username": {

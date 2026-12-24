@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/localization/genre_localization.dart';
 import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/localization/error_localization.dart';
@@ -160,7 +161,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(reader.fullName, style: text.titleLarge),
-                          Text('@${reader.username}', style: text.bodySmall),
+                          Text(leftToRight('@${reader.username}'),
+                              style: text.bodySmall),
                           const SizedBox(height: 2),
                           Text(
                             [

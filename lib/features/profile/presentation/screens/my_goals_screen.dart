@@ -285,6 +285,8 @@ class _GoalTargetCard extends StatelessWidget {
                     icon:
                         const Icon(Icons.keyboard_arrow_down_rounded, size: 16),
                     style: TextStyle(
+                      fontFamily: AppFonts.body,
+                      fontFamilyFallback: const [AppFonts.arabic],
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color:

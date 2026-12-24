@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
@@ -54,6 +55,8 @@ class _StorefrontScreenState extends State<StorefrontScreen> {
       );
     }
 
+    final handle = leftToRight('@${seller.username}');
+
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
       body: ListView(
@@ -62,8 +65,8 @@ class _StorefrontScreenState extends State<StorefrontScreen> {
           HivePageTitle(
             title: l10n.storeOf(seller.firstName),
             subtitle: all.isEmpty
-                ? l10n.noActiveListingsOf(seller.username)
-                : l10n.prelovedFrom(seller.username),
+                ? l10n.noActiveListingsOf(handle)
+                : l10n.prelovedFrom(handle),
           ),
           const SizedBox(height: 14),
           if (all.isEmpty)
@@ -98,7 +101,7 @@ class _StorefrontScreenState extends State<StorefrontScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${seller.fullName} · @${seller.username}',
+                        '${seller.fullName} · $handle',
                         style: text.titleSmall,
                       ),
                       Text(

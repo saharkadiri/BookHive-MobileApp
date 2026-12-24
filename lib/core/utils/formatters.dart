@@ -6,6 +6,9 @@ String initialsOf(String name) {
   return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
 }
 
+/// Keeps user names and phone numbers in reading order inside Arabic text.
+String leftToRight(String text) => '\u2066$text\u2069';
+
 String groupThousands(int value) => value.toString().replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (_) => ',',

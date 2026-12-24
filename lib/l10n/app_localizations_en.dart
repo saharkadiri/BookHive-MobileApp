@@ -1773,7 +1773,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String noActiveListingsOf(String username) {
-    return '@$username has no active listings right now.';
+    return '$username has no active listings right now.';
   }
 
   @override
@@ -2130,7 +2130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String prelovedFrom(String username) {
-    return 'Pre-loved books from @$username';
+    return 'Pre-loved books from $username';
   }
 
   @override

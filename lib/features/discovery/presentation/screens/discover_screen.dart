@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -250,7 +251,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                           Text(
                                             reader.bio.isNotEmpty
                                                 ? reader.bio
-                                                : '@${reader.username}',
+                                                : leftToRight(
+                                                    '@${reader.username}'),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: Theme.of(context)

@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show Bidi;
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../utils/spoiler_markup.dart';
@@ -73,6 +74,10 @@ class _SpoilerTextState extends State<SpoilerText> {
 
     final parts = parseSpoilers(widget.text);
     return Text.rich(
+      // Readers write in several languages, whatever the app is set to.
+      textDirection: Bidi.detectRtlDirectionality(widget.text)
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       TextSpan(
         style: style,
         children: [

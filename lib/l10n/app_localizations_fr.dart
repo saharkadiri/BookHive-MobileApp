@@ -1776,7 +1776,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String noActiveListingsOf(String username) {
-    return '@$username n’a aucune annonce active pour le moment.';
+    return '$username n’a aucune annonce active pour le moment.';
   }
 
   @override
@@ -2138,7 +2138,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String prelovedFrom(String username) {
-    return 'Les livres déjà aimés de @$username';
+    return 'Les livres déjà aimés de $username';
   }
 
   @override

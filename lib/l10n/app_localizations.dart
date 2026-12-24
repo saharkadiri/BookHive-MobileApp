@@ -3088,7 +3088,7 @@ abstract class AppLocalizations {
   /// No description provided for @noActiveListingsOf.
   ///
   /// In en, this message translates to:
-  /// **'@{username} has no active listings right now.'**
+  /// **'{username} has no active listings right now.'**
   String noActiveListingsOf(String username);
 
   /// No description provided for @noAvailableBooks.
@@ -3646,7 +3646,7 @@ abstract class AppLocalizations {
   /// No description provided for @prelovedFrom.
   ///
   /// In en, this message translates to:
-  /// **'Pre-loved books from @{username}'**
+  /// **'Pre-loved books from {username}'**
   String prelovedFrom(String username);
 
   /// No description provided for @previousPage.

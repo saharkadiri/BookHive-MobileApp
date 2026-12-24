@@ -312,7 +312,7 @@ class AuthHeroIllustration extends StatelessWidget {
             if (onBack != null)
               SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 12, top: 8),
+                  padding: const EdgeInsetsDirectional.only(start: 12, top: 8),
                   child: Material(
                     color: isDark
                         ? Colors.white.withAlpha(24)

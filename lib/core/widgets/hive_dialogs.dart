@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../utils/formatters.dart';
 import '../models/listing_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -66,7 +67,7 @@ Future<void> showSellerContactSheet(
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            listing.sellerPhone,
+                            leftToRight(listing.sellerPhone),
                             style:
                                 Theme.of(ctx).textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w800,
@@ -91,7 +92,7 @@ Future<void> showSellerContactSheet(
                   Navigator.of(ctx).pop();
                   MySnackBar.showSuccess(
                     context,
-                    l10n.phoneCopied(listing.sellerPhone),
+                    l10n.phoneCopied(leftToRight(listing.sellerPhone)),
                   );
                 },
               ),

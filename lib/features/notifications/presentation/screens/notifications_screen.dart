@@ -176,7 +176,7 @@ class _NotificationTile extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 4, 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -213,12 +213,12 @@ class _NotificationTile extends StatelessWidget {
                           onPressed: () async {
                             await Clipboard.setData(ClipboardData(text: phone));
                             if (context.mounted) {
-                              MySnackBar.showSuccess(
-                                  context, l10n.phoneCopied(phone));
+                              MySnackBar.showSuccess(context,
+                                  l10n.phoneCopied(leftToRight(phone)));
                             }
                           },
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: Text(l10n.contactThemAt(phone)),
+                          label: Text(l10n.contactThemAt(leftToRight(phone))),
                         ),
                       ],
                       if (item.type == NotificationType.exchangeProposal) ...[

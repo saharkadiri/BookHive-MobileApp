@@ -65,6 +65,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppFonts.serif,
+                fontFamilyFallback: const [AppFonts.arabic],
                 fontSize: 21,
                 fontWeight: FontWeight.w700,
                 color: context.textPrimary,
@@ -109,7 +110,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
             const SizedBox(width: 8),
           ],
           Padding(
-            padding: const EdgeInsets.only(right: 14),
+            padding: const EdgeInsetsDirectional.only(end: 14),
             child: Tooltip(
               message: context.isDark ? l10n.lightMode : l10n.darkMode,
               child: InkWell(
@@ -136,7 +137,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ] else
           Padding(
-            padding: const EdgeInsets.only(right: 14),
+            padding: const EdgeInsetsDirectional.only(end: 14),
             child: Tooltip(
               message: l10n.navProfile,
               child: InkWell(

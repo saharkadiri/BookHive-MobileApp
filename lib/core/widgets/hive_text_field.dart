@@ -148,7 +148,7 @@ class HiveSearchBar extends StatelessWidget {
           color: filledWarm ? Colors.transparent : context.borderColor,
         ),
       ),
-      padding: const EdgeInsets.only(left: 14, right: 6),
+      padding: const EdgeInsetsDirectional.only(start: 14, end: 6),
       child: Row(
         children: [
           Icon(Icons.search_rounded, color: context.textSecondary, size: 22),

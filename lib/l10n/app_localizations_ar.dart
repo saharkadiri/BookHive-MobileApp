@@ -1777,7 +1777,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String noActiveListingsOf(String username) {
-    return 'لا توجد إعلانات نشطة لدى @$username حاليًا.';
+    return 'لا توجد إعلانات نشطة لدى $username حاليًا.';
   }
 
   @override
@@ -2137,7 +2137,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String prelovedFrom(String username) {
-    return 'كتب محبوبة من @$username';
+    return 'كتب محبوبة من $username';
   }
 
   @override

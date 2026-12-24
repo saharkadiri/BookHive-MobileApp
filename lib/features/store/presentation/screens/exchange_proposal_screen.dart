@@ -380,13 +380,14 @@ class _ContactCardState extends State<_ContactCard> {
         final phone = snapshot.data ?? '';
         if (phone.isEmpty) return Text(l10n.noPhoneShared(widget.name));
         return HiveButton(
-          label: phone,
+          label: leftToRight(phone),
           leadingIcon: Icons.copy_rounded,
           borderRadius: 14,
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: phone));
             if (context.mounted) {
-              MySnackBar.showSuccess(context, l10n.phoneCopied(phone));
+              MySnackBar.showSuccess(
+                  context, l10n.phoneCopied(leftToRight(phone)));
             }
           },
         );

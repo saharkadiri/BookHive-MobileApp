@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/localization/date_localization.dart';
 import '../../../../core/models/exchange_proposal_model.dart';
@@ -112,7 +113,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             )
           else if (listings.isEmpty) ...[
             if (user != null) ...[
-              Text('${user.fullName} · @${user.username}',
+              Text('${user.fullName} · ${leftToRight('@${user.username}')}',
                   style: text.titleMedium),
               const SizedBox(height: 4),
               Text(
@@ -155,7 +156,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${user?.fullName ?? ''} · @${user?.username ?? ''}',
+                        '${user?.fullName ?? ''} · ${leftToRight('@${user?.username ?? ''}')}',
                         style: text.titleSmall,
                       ),
                       Text(

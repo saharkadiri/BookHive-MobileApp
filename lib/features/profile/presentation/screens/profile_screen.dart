@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/localization/genre_localization.dart';
 import '../../../../core/models/listing_model.dart';
@@ -129,7 +130,7 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     if (user?.username.isNotEmpty == true)
                       Text(
-                        '@${user!.username}',
+                        leftToRight('@${user!.username}'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     const SizedBox(height: 6),
@@ -197,7 +198,7 @@ class ProfileScreen extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    value,
+                                    leftToRight(value),
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                   ),

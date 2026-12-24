@@ -7,6 +7,7 @@ class AppFonts {
 
   static const String body = 'Inter';
   static const String rounded = 'Nunito'; // welcome, sign-in, goals, premium
+  static const String arabic = 'NotoSansArabic'; // the others have no Arabic
   static const String serif = 'Lora'; // library, store and profile titles
 }
 
@@ -47,6 +48,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       fontFamily: AppFonts.body,
+      fontFamilyFallback: const [AppFonts.arabic],
       colorScheme: colorScheme,
       scaffoldBackgroundColor: bg,
       dividerColor: border,
@@ -61,6 +63,7 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w700,
           fontFamily: AppFonts.serif,
+          fontFamilyFallback: const [AppFonts.arabic],
         ),
       ),
       textButtonTheme: TextButtonThemeData(
