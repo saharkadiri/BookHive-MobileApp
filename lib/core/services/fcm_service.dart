@@ -36,8 +36,17 @@ class FcmService {
   static StreamSubscription<String>? _registrationSub;
 
   static String? get registrationId => _registrationId;
-  static Stream<Map<String, dynamic>> get onNotificationTap =>
-      _notificationTapController.stream;
+
+  /// The alert that opened the app, read before anything listens.
+  static Map<String, dynamic>? _launchTap;
+
+  static Stream<Map<String, dynamic>> get onNotificationTap async* {
+    final launchTap = _launchTap;
+    _launchTap = null;
+    if (launchTap != null) yield launchTap;
+    yield* _notificationTapController.stream;
+  }
+
   static Stream<RemoteMessage> get onForegroundMessage =>
       _foregroundMessageController.stream;
 
@@ -114,7 +123,7 @@ class FcmService {
 
       final initialMessage = await messaging.getInitialMessage();
       if (initialMessage != null) {
-        _notificationTapController.add(initialMessage.data);
+        _launchTap = initialMessage.data;
       }
 
       try {
@@ -140,6 +149,10 @@ class FcmService {
         _notificationTapController.add(_decodePayload(response.payload));
       },
     );
+    final launch = await _localNotifications.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _launchTap = _decodePayload(launch?.notificationResponse?.payload);
+    }
     const channel = AndroidNotificationChannel(
       _channelId,
       _channelName,

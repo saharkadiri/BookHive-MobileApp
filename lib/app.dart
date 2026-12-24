@@ -46,7 +46,11 @@ class _BookHiveAppState extends State<BookHiveApp> {
       initiallyLoggedIn: ServiceLocator.isAuthenticated,
     );
     _pushTaps = FcmService.onNotificationTap.listen((data) {
-      if (ServiceLocator.isAuthenticated) _router.push(pushTarget(data));
+      if (!ServiceLocator.isAuthenticated) return;
+      // An alert can open the app before its first page is there.
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _router.push(pushTarget(data)))
+        ..ensureVisualUpdate();
     });
     _pushes = FcmService.onForegroundMessage.listen((_) => _refreshAlerts());
     _authEvents = sl<SupabaseClient>().auth.onAuthStateChange.listen(

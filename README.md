@@ -1,18 +1,69 @@
-# BookHive Flutter MVP & Sprint 1 Backend
+# BookHive
 
-Modular Flutter application built with `flutter_bloc`, `go_router`, `get_it`, `sqflite` offline-first local database, `AppLocalizations` (EN / FR / AR RTL), `firebase_messaging` + `flutter_local_notifications`, and Supabase for authentication and cloud data.
+A Flutter app for readers: track a library, review books, sell or exchange copies, and talk with other readers.
 
-## Project Structure
-- `lib/core/` — `config/`, `constants/`, `theme/`, `database/`, `widgets/`, `services/`, `router/`, `localization/`, `models/`, `bloc/`
-- `lib/features/<feature>/` — `data/` (repositories), `logic/` (BLoCs/Cubits), `presentation/` (`screens/`, `widgets/`)
-- `lib/l10n/` — `app_en.arb`, `app_fr.arb`, `app_ar.arb` and generated `app_localizations*.dart`
+It uses `flutter_bloc`, `go_router` and `get_it`, Supabase for accounts and data, a local copy of the library for offline use, and Firebase Cloud Messaging for push. The app is in English, French and Arabic.
 
-## Quick Start
-1. Generate localizations & run the Flutter app:
-   ```powershell
-   flutter pub get
-   flutter gen-l10n
-   flutter run
+## Project structure
+- `lib/core/`: configuration, theme, router, shared widgets, models, services, local database
+- `lib/features/<feature>/`: `data/` (repositories), `logic/` (blocs and cubits), `presentation/` (screens and widgets)
+- `lib/l10n/`: translations (`app_en.arb`, `app_fr.arb`, `app_ar.arb`) and the generated classes
+- `supabase/migrations/`: tables, rules, triggers and storage
+- `supabase/functions/send-push/`: sends alerts to phones
+- `supabase/tests/`: checks for the database rules
+
+## Run the app
+```
+flutter pub get
+flutter gen-l10n
+flutter run
+```
+To use another Supabase project, add `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`.
+
+## Set up the database
+The app needs the three files in `supabase/migrations/`, run in order.
+
+1. **Back up the database first.** The migrations keep existing rows, but they replace the access rules (RLS policies) of the app's tables.
+2. Run them with `supabase db push`, or paste them one by one in the SQL editor.
+3. In *Authentication > URL Configuration*, add `com.example.bookhive://login-callback` to the redirect URLs. Email confirmation and password reset need it.
+
+They can be run again safely.
+
+## Activate a package order
+The app takes no payment. An order waits until the team has received the money. Then, in the SQL editor:
+```sql
+select id, user_id, package, months, total_dzd from package_orders where status = 'pending';
+select public.activate_package_order('<order id>');
+```
+Readers cannot call this function. Prices are in the `package_prices` table.
+
+## Push notifications
+Alerts always appear inside the app. To also send them to Android phones:
+
+1. In the Firebase console, open *Project settings > Service accounts* and create a private key (a JSON file).
+2. Set the secrets and deploy the function:
    ```
-2. Run tests:
-   - Flutter: `flutter test`
+   supabase secrets set PUSH_WEBHOOK_SECRET=<a long random text>
+   supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat service-account.json)"
+   supabase functions deploy send-push --no-verify-jwt
+   ```
+3. In *Database > Webhooks*, call `send-push` on every insert in `public.notifications`, with the header `x-webhook-secret` set to the same text.
+
+Never commit the JSON file. Push on iOS still needs a Firebase iOS app and an Apple push key.
+
+## Tests
+```
+flutter test
+```
+`test/backend_test.dart` runs the real repositories against a database. Use a local one (`supabase start`), never production, because it creates accounts and books:
+```
+flutter test test/backend_test.dart \
+  --dart-define=RUN_BACKEND_TESTS=true \
+  --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<local publishable key>
+```
+`supabase/tests/bookhive_test.sql` checks the access rules on a local database.
+
+## Before publishing
+- Replace the `com.example.*` application ids and sign the release build with your own key.
+- Have the Terms of Service and Privacy Policy (`termsBody` and `privacyBody` in the translations) reviewed.
