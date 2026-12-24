@@ -1501,5 +1501,23 @@
   "storeOwnerSale": "Store owner · Sale",
   "storeOwnerExchange": "Store owner · Exchange",
   "storeOwnerBoth": "Store owner · Sale & exchange",
-  "notRatedYet": "Not rated yet"
+  "notRatedYet": "Not rated yet",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "starsCount": "{n, plural, =1{1 star} other{{n} stars}}",
+  "@starsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "likesCount": "{n, plural, =1{1 like} other{{n} likes}}",
+  "@likesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

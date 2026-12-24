@@ -18,6 +18,9 @@ Future<void> handlePostMenuAction(
   required PostModel post,
   required PostMenuAction action,
 }) async {
+  // Hiding or deleting removes the post card, and its context with it. The
+  // navigator stays, so messages and "Undo" still work.
+  context = Navigator.of(context).context;
   final l10n = AppLocalizations.of(context);
   switch (action) {
     case PostMenuAction.copyLink:
@@ -33,6 +36,7 @@ Future<void> handlePostMenuAction(
       MySnackBar.showInfo(
         context,
         l10n.postHidden,
+        duration: const Duration(seconds: 5),
         actionLabel: l10n.undo,
         onAction: () {
           context.read<CommunityBloc>().add(CommunityPostUnhidden(post.id));

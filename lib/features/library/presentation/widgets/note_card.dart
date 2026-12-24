@@ -74,7 +74,8 @@ class NoteCard extends StatelessWidget {
           context,
           title: l10n.deleteNoteQuestion,
           message: l10n.deleteNoteWarning,
-          highlightText: '${book.title} · ${l10n.privateNote}',
+          highlightText:
+              '${book.title} · ${note.isPrivate ? l10n.privateNote : l10n.sharedLabel}',
           confirmLabel: l10n.deleteNote,
         );
         if (!confirmed || !context.mounted) return;

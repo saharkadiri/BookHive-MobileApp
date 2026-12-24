@@ -110,9 +110,9 @@ class StoreState extends Equatable {
     this.lastResult,
   });
 
+  /// The listing type is not counted: its chips already show it.
   int get activeFilterCount {
     int count = 0;
-    if (activeFilter != 'All listings') count++;
     if (filterGenre != 'All genres') count++;
     if (filterCondition != 'Any') count++;
     if (minPriceDa != null || maxPriceDa != null) count++;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -48,6 +49,7 @@ class _HiveTextFieldState extends State<HiveTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -68,31 +70,37 @@ class _HiveTextFieldState extends State<HiveTextField> {
           ],
         ),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: widget.controller,
-          obscureText: _obscure,
-          maxLines: widget.isPassword ? 1 : widget.maxLines,
-          keyboardType: widget.keyboardType,
-          validator: widget.validator,
-          onChanged: widget.onChanged,
-          inputFormatters: widget.inputFormatters,
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            suffixIcon: widget.isPassword
-                ? IconButton(
-                    icon: Icon(
-                      _obscure
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 20,
-                      color: context.textSecondary,
-                    ),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  )
-                : (widget.suffixIcon != null
-                    ? Icon(widget.suffixIcon,
-                        size: 20, color: context.textSecondary)
-                    : null),
+        // Named after its label, also when the hint is gone.
+        Semantics(
+          label: widget.label,
+          child: TextFormField(
+            controller: widget.controller,
+            obscureText: _obscure,
+            maxLines: widget.isPassword ? 1 : widget.maxLines,
+            keyboardType: widget.keyboardType,
+            validator: widget.validator,
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+            onChanged: widget.onChanged,
+            inputFormatters: widget.inputFormatters,
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              suffixIcon: widget.isPassword
+                  ? IconButton(
+                      tooltip: _obscure ? l10n.showPassword : l10n.hidePassword,
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 20,
+                        color: context.textSecondary,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    )
+                  : (widget.suffixIcon != null
+                      ? Icon(widget.suffixIcon,
+                          size: 20, color: context.textSecondary)
+                      : null),
+            ),
           ),
         ),
         if (widget.helperText != null) ...[
@@ -164,20 +172,23 @@ class HiveSearchBar extends StatelessWidget {
             ),
           ),
           if (onFilterTap != null)
-            InkWell(
-              onTap: onFilterTap,
-              borderRadius: BorderRadius.circular(11),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: AppColors.espresso,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(
-                  Icons.filter_list_rounded,
-                  color: AppColors.honey,
-                  size: 20,
+            Tooltip(
+              message: AppLocalizations.of(context).filtersTitle,
+              child: InkWell(
+                onTap: onFilterTap,
+                borderRadius: BorderRadius.circular(11),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.espresso,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: const Icon(
+                    Icons.filter_list_rounded,
+                    color: AppColors.honey,
+                    size: 20,
+                  ),
                 ),
               ),
             ),

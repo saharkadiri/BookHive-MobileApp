@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -56,12 +57,15 @@ class InteractiveStarRating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: List.generate(5, (i) {
         final starVal = i + 1;
         final filled = starVal <= currentRating;
         return IconButton(
+          tooltip: l10n.starsCount(starVal),
+          isSelected: starVal == currentRating,
           onPressed: () => onRated(starVal),
           icon: Icon(
             filled ? Icons.star_rounded : Icons.star_border_rounded,

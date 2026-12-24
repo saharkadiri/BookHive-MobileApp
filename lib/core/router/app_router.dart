@@ -203,7 +203,10 @@ class AppRouter {
             ),
             GoRoute(
               path: AppRoutes.exchangeProposals,
-              builder: (_, __) => const ExchangeProposalsScreen(),
+              builder: (_, state) => ExchangeProposalsScreen(
+                showSent:
+                    state.uri.queryParameters['tab'] == 'sent' ? true : null,
+              ),
             ),
             GoRoute(
               path: AppRoutes.exchangeProposal,

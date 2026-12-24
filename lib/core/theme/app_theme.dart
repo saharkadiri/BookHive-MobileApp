@@ -70,6 +70,14 @@ class AppTheme {
               : AppColors.honeyDark,
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: brightness == Brightness.dark
+              ? AppColors.honey
+              : AppColors.honeyDark,
+          side: BorderSide(color: border),
+        ),
+      ),
       textTheme: TextTheme(
         headlineLarge: TextStyle(
           color: textPrimary,

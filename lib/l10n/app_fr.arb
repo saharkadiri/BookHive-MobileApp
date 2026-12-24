@@ -938,5 +938,9 @@
   "storeOwnerSale": "Propriétaire · Vente",
   "storeOwnerExchange": "Propriétaire · Échange",
   "storeOwnerBoth": "Propriétaire · Vente et échange",
-  "notRatedYet": "Pas encore noté"
+  "notRatedYet": "Pas encore noté",
+  "showPassword": "Afficher le mot de passe",
+  "hidePassword": "Masquer le mot de passe",
+  "starsCount": "{n, plural, =1{1 étoile} other{{n} étoiles}}",
+  "likesCount": "{n} j’aime"
 }

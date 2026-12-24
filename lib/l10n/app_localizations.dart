@@ -4386,6 +4386,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not rated yet'**
   String get notRatedYet;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @starsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 star} other{{n} stars}}'**
+  String starsCount(int n);
+
+  /// No description provided for @likesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 like} other{{n} likes}}'**
+  String likesCount(int n);
 }
 
 class _AppLocalizationsDelegate

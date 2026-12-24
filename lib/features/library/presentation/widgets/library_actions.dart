@@ -20,6 +20,8 @@ Future<bool> runLibraryAction(
   LibraryEvent event, {
   String? success,
 }) async {
+  // The card that asked may be gone afterwards; the navigator stays.
+  context = Navigator.of(context).context;
   final result = await addAndWait(
     context.read<LibraryBloc>(),
     event,

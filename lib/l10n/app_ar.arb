@@ -846,5 +846,9 @@
   "storeOwnerSale": "صاحب متجر · بيع",
   "storeOwnerExchange": "صاحب متجر · تبادل",
   "storeOwnerBoth": "صاحب متجر · بيع وتبادل",
-  "notRatedYet": "لا تقييم بعد"
+  "notRatedYet": "لا تقييم بعد",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "starsCount": "{n, plural, =1{نجمة واحدة} =2{نجمتان} other{{n} نجوم}}",
+  "likesCount": "{n, plural, =0{لا إعجابات} =1{إعجاب واحد} =2{إعجابان} few{{n} إعجابات} other{{n} إعجابًا}}"
 }

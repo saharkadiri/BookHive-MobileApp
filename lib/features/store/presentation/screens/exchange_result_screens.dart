@@ -106,7 +106,7 @@ class ProposalSentScreen extends StatelessWidget {
                   ),
             primaryLabel: l10n.viewExchangeProposals,
             onPrimaryTap: () =>
-                context.pushReplacement(AppRoutes.exchangeProposals),
+                context.pushReplacement(AppRoutes.sentProposals),
             secondaryLabel: l10n.keepBrowsing,
             onSecondaryTap: () => _browseExchanges(context),
           ),

@@ -2546,4 +2546,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notRatedYet => 'Not rated yet';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String starsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String likesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n likes',
+      one: '1 like',
+    );
+    return '$_temp0';
+  }
 }

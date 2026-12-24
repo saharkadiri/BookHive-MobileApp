@@ -204,16 +204,19 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
             borderRadius: BorderRadius.circular(14),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: TextField(
-            controller: _textCtrl,
-            maxLines: 5,
-            autofocus: true,
-            decoration: InputDecoration(
-              hintText: l10n.postWhatsMind,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              filled: false,
+          child: Semantics(
+            label: l10n.postWhatsMind,
+            child: TextField(
+              controller: _textCtrl,
+              maxLines: 5,
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: l10n.postWhatsMind,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+              ),
             ),
           ),
         ),

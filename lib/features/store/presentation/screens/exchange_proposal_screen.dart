@@ -48,7 +48,7 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
       title: accept ? l10n.acceptSwapQuestion : l10n.declineSwapQuestion,
       message: accept ? l10n.acceptSwapHelp : l10n.declineSwapHelp,
       highlightText:
-          '${proposal.offeredBook.title}  ⇄  ${proposal.wantedBook.title}',
+          '${proposal.offeredBook.title}  ↔  ${proposal.wantedBook.title}',
       confirmLabel: accept ? l10n.acceptSwap : l10n.declineSwap,
       isDestructive: !accept,
     );

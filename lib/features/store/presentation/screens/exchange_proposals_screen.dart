@@ -20,7 +20,9 @@ import '../../logic/exchange_cubit.dart';
 import '../../logic/store_bloc.dart';
 
 class ExchangeProposalsScreen extends StatefulWidget {
-  const ExchangeProposalsScreen({super.key});
+  /// Null opens the side that has something to see.
+  final bool? showSent;
+  const ExchangeProposalsScreen({super.key, this.showSent});
 
   @override
   State<ExchangeProposalsScreen> createState() =>
@@ -28,7 +30,7 @@ class ExchangeProposalsScreen extends StatefulWidget {
 }
 
 class _ExchangeProposalsScreenState extends State<ExchangeProposalsScreen> {
-  bool? _showSent;
+  late bool? _showSent = widget.showSent;
 
   @override
   void initState() {
@@ -43,7 +45,6 @@ class _ExchangeProposalsScreenState extends State<ExchangeProposalsScreen> {
     final userId = context.select((AuthBloc bloc) => bloc.state.user?.id ?? '');
     final received = state.received(userId);
     final sent = state.sent(userId);
-    // Opens on the side that has something to see.
     final showSent = _showSent ?? (received.isEmpty && sent.isNotEmpty);
     final proposals = showSent ? sent : received;
 

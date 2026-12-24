@@ -225,6 +225,6 @@ class BookCoverArt extends StatelessWidget {
     final longest = title
         .split(RegExp(r'\s+'))
         .fold<int>(1, (length, word) => max(length, word.length));
-    return min(preferred, width / (longest * 0.66));
+    return min(preferred, width / (longest * 0.74));
   }
 }

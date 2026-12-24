@@ -257,6 +257,7 @@ class PostCard extends StatelessWidget {
                       const SizedBox(width: 5),
                       Text(
                         '${post.likesCount}',
+                        semanticsLabel: l10n.likesCount(post.likesCount),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: context.textPrimary,
@@ -284,6 +285,8 @@ class PostCard extends StatelessWidget {
                       const SizedBox(width: 5),
                       Text(
                         '${post.comments.length}',
+                        semanticsLabel:
+                            l10n.commentsCount(post.comments.length),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: context.textPrimary,

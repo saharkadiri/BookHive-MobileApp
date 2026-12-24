@@ -319,6 +319,8 @@ class AuthHeroIllustration extends StatelessWidget {
                         : Colors.white.withAlpha(180),
                     shape: const CircleBorder(),
                     child: IconButton(
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
                       icon: Icon(
                         Icons.arrow_back_rounded,
                         color: context.textPrimary,

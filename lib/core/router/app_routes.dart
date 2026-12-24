@@ -80,6 +80,7 @@ class AppRoutes {
   static const String proposalSent = '/exchange/sent/:id';
   static String proposalSentPath(String id) => '/exchange/sent/$id';
   static const String exchangeProposals = '/exchange/proposals';
+  static const String sentProposals = '/exchange/proposals?tab=sent';
   static const String exchangeProposal = '/exchange/proposals/:id';
   static String exchangeProposalPath(String id) => '/exchange/proposals/$id';
 
