@@ -50,6 +50,8 @@ Alerts always appear inside the app. To also send them to Android phones:
    ```
 3. In *Database > Webhooks*, call `send-push` on every insert in `public.notifications`, with the header `x-webhook-secret` set to the same text.
 
+The function reads the readers' devices with the project's `default` secret key, which Supabase provides in `SUPABASE_SECRET_KEYS`. It uses the older `SUPABASE_SERVICE_ROLE_KEY` only when that key is missing.
+
 Never commit the JSON file. Push on iOS still needs a Firebase iOS app and an Apple push key.
 
 ## Tests
@@ -63,10 +65,30 @@ flutter test test/backend_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_PUBLISHABLE_KEY=<local publishable key>
 ```
+`node supabase/tests/send_push_test.mjs` checks the push function without contacting Supabase or Firebase.
+
 `supabase/tests/bookhive_test.sql` checks the access rules on a local database.
 
 To test an upgrade, run `supabase/tests/live_layout.sql` (the layout of the live project) on an empty local database, then the migrations, then `supabase/tests/after_live_layout_test.sql`. `old_layout.sql` and `after_old_layout_test.sql` do the same for an older, assumed layout.
 
+## Sign a release
+The Android app id is `com.bookhivedz.app`. Release builds need your own key:
+
+1. Create it once, outside the project, with the `keytool` that comes with Android Studio:
+   ```
+   keytool -genkeypair -v -keystore C:\BookHive-keys\bookhive-upload.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+2. Create `android/key.properties`. Git ignores it:
+   ```
+   storeFile=C:/BookHive-keys/bookhive-upload.jks
+   storePassword=<password>
+   keyAlias=upload
+   keyPassword=<the same password>
+   ```
+3. Build with `flutter build appbundle` for Google Play, or `flutter build apk` to install it yourself.
+
+Keep a copy of the key and its password somewhere safe. Never commit them.
+
 ## Before publishing
-- Replace the `com.example.*` application ids and sign the release build with your own key.
+- Replace the `com.example.*` ids of the iOS app. The `com.example.bookhive://` links stay as they are: the redirect URL in Supabase uses them.
 - Have the Terms of Service and Privacy Policy (`termsBody` and `privacyBody` in the translations) reviewed.

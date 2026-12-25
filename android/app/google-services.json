@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:151077244035:android:c3f37eb6246d76fa135fb6",
+        "android_client_info": {
+          "package_name": "com.bookhivedz.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzOqjnu9Wi4od0LagDzF10gm0-Jzq6fT8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:151077244035:android:ac785bc478ad4cff135fb6",
         "android_client_info": {
           "package_name": "com.example.bookhive_mvp"

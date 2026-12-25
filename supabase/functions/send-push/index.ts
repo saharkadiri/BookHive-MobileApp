@@ -25,6 +25,16 @@ const env = (name: string): string => {
   return value;
 };
 
+/** Headers that read and clean the devices of every reader. */
+const databaseHeaders = (): Record<string, string> => {
+  const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default;
+  // This key is not a JWT: Supabase refuses it in the Authorization header.
+  if (key) return { apikey: key };
+  // The old key, until Supabase retires it in 2027.
+  const oldKey = env("SUPABASE_SERVICE_ROLE_KEY");
+  return { apikey: oldKey, Authorization: `Bearer ${oldKey}` };
+};
+
 const base64Url = (data: string | Uint8Array): string => {
   const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
   return btoa(String.fromCharCode(...bytes))
@@ -100,12 +110,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const { record: alert } = await request.json() as { record: Alert };
   if (!alert?.recipient_id) return new Response("No alert", { status: 400 });
 
-  const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
   const tokens = `${env("SUPABASE_URL")}/rest/v1/user_fcm_tokens`;
-  const headers = {
-    apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
-  };
+  const headers = databaseHeaders();
   const found = await fetch(
     `${tokens}?select=token&user_id=eq.${alert.recipient_id}`,
     { headers },
