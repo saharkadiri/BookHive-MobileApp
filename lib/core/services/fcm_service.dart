@@ -1,11 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config/app_config.dart';
+import 'push_registration.dart';
 
 @pragma('vm:entry-point')
 Future<void> bookHiveFcmBackgroundHandler(RemoteMessage message) async {
@@ -18,157 +23,170 @@ Future<void> bookHiveFcmBackgroundHandler(RemoteMessage message) async {
   }
 }
 
+/// Push messages. Nothing here may hold up the first screen: Firebase and the
+/// permission question can take forever, so [start] runs after it.
 class FcmService {
   FcmService._();
 
-  static const _topic = 'bookhive-testers';
   static const _channelId = 'bookhive_notifications';
   static const _channelName = 'BookHive notifications';
   static final _localNotifications = FlutterLocalNotificationsPlugin();
-  static final _notificationTapController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  static final _foregroundMessageController =
+  static final _taps = StreamController<Map<String, dynamic>>.broadcast();
+  static final _foregroundMessages =
       StreamController<RemoteMessage>.broadcast();
 
-  static bool _initialized = false;
-  static bool _localNotificationsInitialized = false;
-  static String? _registrationId;
-  static StreamSubscription<String>? _registrationSub;
+  static final _registration = PushRegistration(
+    register: () => FirebaseMessaging.instance.register(),
+    save: _saveDevice,
+    isOnline: _isOnline,
+    currentUserId: () => Supabase.instance.client.auth.currentUser?.id,
+  );
 
-  static String? get registrationId => _registrationId;
+  static bool _starting = false;
+  static bool _listening = false;
+  static bool _localNotificationsReady = false;
+  static bool _allowed = false;
+  static AppLifecycleListener? _lifecycle;
 
-  /// The alert that opened the app, read before anything listens.
-  static Map<String, dynamic>? _launchTap;
+  /// A tapped alert nobody has opened yet.
+  static Map<String, dynamic>? _waitingTap;
 
-  static Stream<Map<String, dynamic>> get onNotificationTap async* {
-    final launchTap = _launchTap;
-    _launchTap = null;
-    if (launchTap != null) yield launchTap;
-    yield* _notificationTapController.stream;
-  }
+  static Stream<Map<String, dynamic>> get onNotificationTap =>
+      Stream.multi((listener) {
+        final waiting = _waitingTap;
+        _waitingTap = null;
+        if (waiting != null) listener.add(waiting);
+        listener.onCancel = _taps.stream.listen(listener.add).cancel;
+      });
 
   static Stream<RemoteMessage> get onForegroundMessage =>
-      _foregroundMessageController.stream;
+      _foregroundMessages.stream;
 
-  static Future<void> initialize() async {
-    if (_initialized) return;
+  static bool get _hasAlerts =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
+  static bool get _hasPush =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// Sets up push messages. Safe to call again when a part failed.
+  static Future<void> start() async {
+    if (_starting || !_hasAlerts) return;
+    _starting = true;
+    _lifecycle ??= AppLifecycleListener(
+      onResume: _onResume,
+      onHide: _registration.pause,
+    );
     try {
-      await initializeLocalNotifications();
-
-      FirebaseMessaging.onBackgroundMessage(bookHiveFcmBackgroundHandler);
-
-      final messaging = FirebaseMessaging.instance;
-      await messaging.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
-        debugPrint('FCM notification permission was denied.');
-        _initialized = true;
-        return;
-      }
-
-      _registrationSub?.cancel();
-      _registrationSub = messaging.onRegistered.listen((id) {
-        _registrationId = id;
-        final userId = Supabase.instance.client.auth.currentUser?.id;
-        if (userId != null) {
-          syncTokenForUser(Supabase.instance.client, userId);
-        }
-      });
-      try {
-        await messaging.register();
-      } catch (error) {
-        debugPrint('FCM registration failed: $error');
-      }
-
-      FirebaseMessaging.onMessage.listen((message) {
-        _foregroundMessageController.add(message);
-        final title = message.notification?.title ??
-            message.data['title']?.toString() ??
-            'BookHive';
-        final body = message.notification?.body ??
-            message.data['body']?.toString() ??
-            '';
-        if (message.notification == null && body.isEmpty) return;
-
-        _localNotifications.show(
-          id: _notificationId(),
-          title: title,
-          body: body,
-          notificationDetails: const NotificationDetails(
-            android: AndroidNotificationDetails(
-              _channelId,
-              _channelName,
-              importance: Importance.high,
-              priority: Priority.high,
-            ),
-          ),
-          payload: jsonEncode(message.data),
-        );
-      });
-
-      FirebaseMessaging.onMessageOpenedApp.listen((message) {
-        _notificationTapController.add(message.data);
-      });
-
-      final initialMessage = await messaging.getInitialMessage();
-      if (initialMessage != null) {
-        _launchTap = initialMessage.data;
-      }
-
-      try {
-        await messaging.subscribeToTopic(_topic);
-      } catch (error) {
-        debugPrint('FCM topic subscription failed: $error');
-      }
-      _initialized = true;
+      await _startLocalNotifications();
     } catch (error) {
-      debugPrint('FCM initialization failed: $error');
+      debugPrint('Local notification startup failed: $error');
+    }
+    try {
+      if (_hasPush) {
+        await _startMessaging();
+        final settings = await FirebaseMessaging.instance.requestPermission();
+        _allow(settings);
+      }
+    } catch (error) {
+      debugPrint('Firebase startup failed: $error');
+    }
+    _starting = false;
+  }
+
+  static Future<void> _onResume() async {
+    if (!_hasPush) return;
+    if (!_listening) return start();
+    try {
+      // The reader may have allowed alerts in the phone settings.
+      _allow(await FirebaseMessaging.instance.getNotificationSettings());
+    } catch (error) {
+      debugPrint('Push check skipped: $error');
     }
   }
 
-  static Future<void> initializeLocalNotifications() async {
-    if (_localNotificationsInitialized) return;
-    const initializationSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(),
+  static void _allow(NotificationSettings settings) {
+    _allowed = settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional;
+    if (_allowed) unawaited(_registration.resume());
+  }
+
+  static Future<void> _startMessaging() async {
+    if (_listening) return;
+    if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+    FirebaseMessaging.onBackgroundMessage(bookHiveFcmBackgroundHandler);
+
+    final messaging = FirebaseMessaging.instance;
+    _listening = true;
+    messaging.onRegistered.listen(_registration.registered);
+    FirebaseMessaging.onMessage.listen(_showMessage);
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => _opened(m.data));
+
+    final initialMessage = await messaging.getInitialMessage();
+    if (initialMessage != null) _opened(initialMessage.data);
+  }
+
+  static void _opened(Map<String, dynamic> data) {
+    if (_taps.hasListener) {
+      _taps.add(data);
+    } else {
+      _waitingTap = data;
+    }
+  }
+
+  static void _showMessage(RemoteMessage message) {
+    _foregroundMessages.add(message);
+    final title = message.notification?.title ??
+        message.data['title']?.toString() ??
+        'BookHive';
+    final body =
+        message.notification?.body ?? message.data['body']?.toString() ?? '';
+    if (message.notification == null && body.isEmpty) return;
+
+    _localNotifications.show(
+      id: _notificationId(),
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+      ),
+      payload: jsonEncode(message.data),
     );
+  }
+
+  static Future<void> _startLocalNotifications() async {
+    if (_localNotificationsReady) return;
     await _localNotifications.initialize(
-      settings: initializationSettings,
-      onDidReceiveNotificationResponse: (response) {
-        _notificationTapController.add(_decodePayload(response.payload));
-      },
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(),
+      ),
+      onDidReceiveNotificationResponse: (response) =>
+          _opened(_decodePayload(response.payload)),
     );
+    _localNotificationsReady = true;
     final launch = await _localNotifications.getNotificationAppLaunchDetails();
     if (launch?.didNotificationLaunchApp ?? false) {
-      _launchTap = _decodePayload(launch?.notificationResponse?.payload);
+      _opened(_decodePayload(launch?.notificationResponse?.payload));
     }
-    const channel = AndroidNotificationChannel(
-      _channelId,
-      _channelName,
-      description: 'BookHive updates and exchange proposal notifications.',
-      importance: Importance.high,
-    );
-    final androidNotifications =
-        _localNotifications.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
-    await androidNotifications?.createNotificationChannel(channel);
-    await androidNotifications?.requestNotificationsPermission();
     await _localNotifications
         .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
-    _localNotificationsInitialized = true;
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            _channelId,
+            _channelName,
+            description:
+                'BookHive updates and exchange proposal notifications.',
+            importance: Importance.high,
+          ),
+        );
   }
 
   // Android only accepts 32-bit ids.
@@ -185,38 +203,43 @@ class FcmService {
     return const {};
   }
 
-  static Future<void> syncTokenForUser(
-    SupabaseClient supabase,
-    String userId,
-  ) async {
-    if (userId.isEmpty) return;
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+  static Future<bool> _isOnline() async {
     try {
-      final registrationId = _registrationId;
-      if (registrationId == null || registrationId.isEmpty) return;
-      await supabase.from('user_fcm_tokens').upsert(
+      final host = Uri.parse(AppConfig.supabaseUrl).host;
+      final found = await InternetAddress.lookup(host)
+          .timeout(const Duration(seconds: 5));
+      return found.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Saves this phone for the reader who just signed in.
+  static void syncUser() {
+    if (_allowed) unawaited(_registration.run());
+  }
+
+  static Future<void> _saveDevice(String userId, String deviceId) =>
+      Supabase.instance.client.from('user_fcm_tokens').upsert(
         {
           'user_id': userId,
-          'token': registrationId,
+          'token': deviceId,
           'platform': 'android',
           'updated_at': DateTime.now().toUtc().toIso8601String(),
         },
         onConflict: 'user_id,token',
       );
-    } catch (error) {
-      debugPrint('FCM token sync skipped: $error');
-    }
-  }
 
   static Future<void> forgetUser(String userId) async {
-    final registrationId = _registrationId;
-    if (registrationId == null) return;
+    _registration.forgetSaved();
+    final deviceId = _registration.deviceId;
+    if (deviceId == null) return;
     try {
       await Supabase.instance.client
           .from('user_fcm_tokens')
           .delete()
           .eq('user_id', userId)
-          .eq('token', registrationId);
+          .eq('token', deviceId);
     } catch (error) {
       debugPrint('FCM token removal skipped: $error');
     }

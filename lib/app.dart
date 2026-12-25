@@ -196,7 +196,7 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     catalog.add(const BooksLoadRequested());
     store.add(const StoreLoadRequested());
     packages.load();
-    FcmService.syncTokenForUser(sl<SupabaseClient>(), user.id);
+    FcmService.syncUser();
     if (!accountChanged) {
       library.add(const LibraryLoadRequested());
       community.add(const CommunityLoadRequested());
