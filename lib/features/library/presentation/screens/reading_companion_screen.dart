@@ -89,22 +89,13 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
         children: [
           _BookSummary(entry: entry),
           const SizedBox(height: 14),
-          if (entry.status == ReadingStatus.reading) ...[
+          if (entry.status == ReadingStatus.reading)
             _ProgressCard(
               // A fresh card when the page changes somewhere else.
               key: ValueKey((entry.currentPage, entry.totalPages)),
               entry: entry,
-            ),
-            const SizedBox(height: 12),
-            HiveButton(
-              label: l10n.markAsFinished,
-              leadingIcon: Icons.done_all_rounded,
-              borderRadius: 14,
-              onPressed: () => showFinishBookSheet(context, entry.book),
-            ),
-            const SizedBox(height: 10),
-            _PaceButtons(entry: entry),
-          ] else
+            )
+          else
             HiveButton(
               label: entry.status == ReadingStatus.finished
                   ? l10n.readAgain
@@ -269,44 +260,6 @@ class _BookSummary extends StatelessWidget {
           Icon(Icons.chevron_right_rounded, color: context.textSecondary),
         ],
       ),
-    );
-  }
-}
-
-class _PaceButtons extends StatelessWidget {
-  final LibraryEntryModel entry;
-  const _PaceButtons({required this.entry});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    Widget button(String label, IconData icon, ReadingPace pace) => Expanded(
-          child: HiveButton(
-            label: label,
-            leadingIcon: icon,
-            variant: HiveButtonVariant.outlined,
-            height: 44,
-            borderRadius: 12,
-            onPressed: () => runLibraryAction(
-              context,
-              LibraryStatusUpdated(
-                book: entry.book,
-                status: ReadingStatus.reading,
-                pace: pace,
-              ),
-            ),
-          ),
-        );
-    return Row(
-      spacing: 10,
-      children: [
-        if (entry.pace == ReadingPace.active)
-          button(l10n.pauseBook, Icons.pause_rounded, ReadingPace.paused)
-        else
-          button(l10n.resumeBook, Icons.play_arrow_rounded, ReadingPace.active),
-        if (entry.pace != ReadingPace.abandoned)
-          button(l10n.abandonBook, Icons.close_rounded, ReadingPace.abandoned),
-      ],
     );
   }
 }

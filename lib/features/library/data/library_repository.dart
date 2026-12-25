@@ -56,7 +56,6 @@ class LibraryRepository {
   Future<LibraryResult> setBookStatus({
     required BookModel book,
     required ReadingStatus status,
-    ReadingPace pace = ReadingPace.active,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) return _signIn;
@@ -68,12 +67,13 @@ class LibraryRepository {
         );
     return _saveEntry(
       userId,
-      current.movedTo(status, nextPace: pace),
+      current.movedTo(status),
       message: 'Library updated.',
     );
   }
 
-  /// Reaching the last page finishes the book.
+  /// Reaching the last page finishes the book. Any other page makes a paused
+  /// or abandoned book active again.
   Future<LibraryResult> updateProgress({
     required String bookId,
     required int currentPage,

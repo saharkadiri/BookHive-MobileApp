@@ -179,34 +179,21 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 10),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 14,
-                      runSpacing: 4,
-                      children: [
-                        for (final (icon, value) in [
-                          (Icons.mail_outline_rounded, user?.email ?? ''),
-                          (Icons.phone_outlined, user?.phone ?? ''),
-                          (Icons.place_outlined, user?.city ?? ''),
-                        ])
-                          if (value.isNotEmpty)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(icon,
-                                    size: 14, color: context.textSecondary),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    leftToRight(value),
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
-                                  ),
-                                ),
-                              ],
+                    if (user != null && user.city.isNotEmpty)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.place_outlined,
+                              size: 14, color: context.textSecondary),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              user.city,
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                      ],
-                    ),
+                          ),
+                        ],
+                      ),
                     const SizedBox(height: 16),
                     HiveButton(
                       label: l10n.editProfile,

@@ -5,13 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
-import 'core/bloc/sync_cubit.dart';
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/services/fcm_service.dart';
 import 'core/services/service_locator.dart';
-import 'core/services/sync_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'features/auth/logic/auth_bloc.dart';
@@ -101,7 +99,6 @@ class _BookHiveAppState extends State<BookHiveApp> {
         BlocProvider(create: (_) => GoalsCubit(ServiceLocator.profiles)),
         BlocProvider(create: (_) => ExchangeCubit(ServiceLocator.exchanges)),
         BlocProvider(create: (_) => PackagesCubit(ServiceLocator.packages)),
-        BlocProvider(create: (_) => SyncCubit(ServiceLocator.sync)),
       ],
       child: _AccountDataLoader(
         child: BlocBuilder<ThemeCubit, ThemeMode>(
@@ -178,7 +175,6 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     final catalog = context.read<BookCatalogBloc>();
     final store = context.read<StoreBloc>();
     final goals = context.read<GoalsCubit>();
-    final sync = context.read<SyncCubit>();
 
     if (accountChanged) {
       library.add(const LibraryLoadRequested(reset: true));
@@ -192,7 +188,8 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     if (user == null) return;
 
     // Changes made offline must reach the server before it is read again.
-    if (sl<SyncService>().hasPendingChanges) {
+    final sync = ServiceLocator.sync;
+    if (sync.hasPendingChanges) {
       await sync.syncNow();
       library.add(const LibraryLoadRequested());
     }

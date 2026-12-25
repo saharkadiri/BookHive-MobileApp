@@ -100,12 +100,6 @@ abstract class AppLocalizations {
     Locale('fr')
   ];
 
-  /// No description provided for @appName.
-  ///
-  /// In en, this message translates to:
-  /// **'BookHive'**
-  String get appName;
-
   /// No description provided for @welcomeEyebrow.
   ///
   /// In en, this message translates to:
@@ -237,6 +231,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title, author, ISBN...'**
   String get searchBooksHint;
+
+  /// No description provided for @searchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in'**
+  String get searchIn;
+
+  /// No description provided for @isbnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ISBN'**
+  String get isbnLabel;
 
   /// No description provided for @searchReadersHint.
   ///
@@ -442,12 +448,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @confirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get confirm;
-
   /// No description provided for @deleteLabel.
   ///
   /// In en, this message translates to:
@@ -537,12 +537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Book details'**
   String get bookDetails;
-
-  /// No description provided for @readingStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading status'**
-  String get readingStatus;
 
   /// No description provided for @updateProgress.
   ///
@@ -640,66 +634,6 @@ abstract class AppLocalizations {
   /// **'Light mode'**
   String get lightMode;
 
-  /// No description provided for @syncWithCloud.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync with BookHive cloud'**
-  String get syncWithCloud;
-
-  /// No description provided for @syncing.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing...'**
-  String get syncing;
-
-  /// No description provided for @connected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get connected;
-
-  /// No description provided for @offlineOrPendingSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline or pending sync'**
-  String get offlineOrPendingSync;
-
-  /// No description provided for @syncButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync'**
-  String get syncButton;
-
-  /// No description provided for @testNotification.
-  ///
-  /// In en, this message translates to:
-  /// **'Send a test notification'**
-  String get testNotification;
-
-  /// No description provided for @testNotificationHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Check that notifications appear on this device.'**
-  String get testNotificationHelp;
-
-  /// No description provided for @testNotificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'BookHive test'**
-  String get testNotificationTitle;
-
-  /// No description provided for @testNotificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications are working on this device.'**
-  String get testNotificationBody;
-
-  /// No description provided for @notificationTestFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not show the test notification. Check notification permissions.'**
-  String get notificationTestFailed;
-
   /// No description provided for @currentlyReadingCount.
   ///
   /// In en, this message translates to:
@@ -777,18 +711,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'EARLIER'**
   String get earlierLabel;
-
-  /// No description provided for @tagBookOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Tag a book (optional)'**
-  String get tagBookOptional;
-
-  /// No description provided for @noBookTagged.
-  ///
-  /// In en, this message translates to:
-  /// **'No book tagged'**
-  String get noBookTagged;
 
   /// No description provided for @manageListing.
   ///
@@ -1005,18 +927,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What\'s on your mind?'**
   String get postWhatsMind;
-
-  /// No description provided for @postBlurSpoiler.
-  ///
-  /// In en, this message translates to:
-  /// **'Blur as spoiler'**
-  String get postBlurSpoiler;
-
-  /// No description provided for @postSpoilerHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep the hive spoiler-free — readers tap to reveal.'**
-  String get postSpoilerHelp;
 
   /// No description provided for @postSubmit.
   ///
@@ -1810,12 +1720,6 @@ abstract class AppLocalizations {
   /// **'Contact seller'**
   String get contactSeller;
 
-  /// No description provided for @buyBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy book'**
-  String get buyBook;
-
   /// No description provided for @removeNotification.
   ///
   /// In en, this message translates to:
@@ -1876,12 +1780,6 @@ abstract class AppLocalizations {
   /// **'Updated today'**
   String get updatedToday;
 
-  /// No description provided for @abandonBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Abandon'**
-  String get abandonBook;
-
   /// No description provided for @aboutThisCopy.
   ///
   /// In en, this message translates to:
@@ -1905,12 +1803,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accept this exchange?'**
   String get acceptSwapQuestion;
-
-  /// No description provided for @activeProposals.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =0{No active exchange proposals} =1{1 active exchange proposal} other{{n} active exchange proposals}}'**
-  String activeProposals(int n);
 
   /// No description provided for @addAnotherExchange.
   ///
@@ -2253,12 +2145,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'books this year'**
   String get booksThisYear;
-
-  /// No description provided for @browseExchangeBooks.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse exchange books'**
-  String get browseExchangeBooks;
 
   /// No description provided for @cancelOrder.
   ///
@@ -2619,12 +2505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This shelf is empty'**
   String get emptyShelfTitle;
-
-  /// No description provided for @emptyStoreCounts.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =0{No active listings or proposals yet} =1{No active listings · 1 active proposal} other{No active listings · {n} active proposals}}'**
-  String emptyStoreCounts(int n);
 
   /// No description provided for @enterPasswordHint.
   ///
@@ -3550,12 +3430,6 @@ abstract class AppLocalizations {
   /// **'The passwords do not match.'**
   String get passwordsDoNotMatch;
 
-  /// No description provided for @pauseBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get pauseBook;
-
   /// No description provided for @paymentHelp.
   ///
   /// In en, this message translates to:
@@ -3856,12 +3730,6 @@ abstract class AppLocalizations {
   /// **'Response rate'**
   String get responseRate;
 
-  /// No description provided for @resumeBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume reading'**
-  String get resumeBook;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -3873,12 +3741,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review posted.'**
   String get reviewPosted;
-
-  /// No description provided for @reviewProposal.
-  ///
-  /// In en, this message translates to:
-  /// **'Review proposal'**
-  String get reviewProposal;
 
   /// No description provided for @reviewReader.
   ///
@@ -3922,12 +3784,6 @@ abstract class AppLocalizations {
   /// **'Save Note'**
   String get saveNote;
 
-  /// No description provided for @savedListingsTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get savedListingsTab;
-
   /// No description provided for @searchFinishedHint.
   ///
   /// In en, this message translates to:
@@ -3969,12 +3825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected'**
   String get selectedLabel;
-
-  /// No description provided for @sellerRatingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{rating} seller rating'**
-  String sellerRatingLabel(String rating);
 
   /// No description provided for @sendLabel.
   ///
@@ -4078,12 +3928,6 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get statusLabel;
 
-  /// No description provided for @storeFiltersButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters · Genre, condition & price'**
-  String get storeFiltersButton;
-
   /// No description provided for @storeOf.
   ///
   /// In en, this message translates to:
@@ -4107,30 +3951,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms of Service'**
   String get termsOfService;
-
-  /// No description provided for @toSellEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'READY FOR A NEW HOME'**
-  String get toSellEyebrow;
-
-  /// No description provided for @toSellTabCount.
-  ///
-  /// In en, this message translates to:
-  /// **'To sell · {n}'**
-  String toSellTabCount(int n);
-
-  /// No description provided for @toSellTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'To Sell'**
-  String get toSellTitle;
-
-  /// No description provided for @todayWord.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get todayWord;
 
   /// No description provided for @typeBookDetails.
   ///
@@ -4195,7 +4015,7 @@ abstract class AppLocalizations {
   /// No description provided for @viewStoreOf.
   ///
   /// In en, this message translates to:
-  /// **'View {name}\'s Store >'**
+  /// **'View {name}\'s Store'**
   String viewStoreOf(String name);
 
   /// No description provided for @viewStoreShort.

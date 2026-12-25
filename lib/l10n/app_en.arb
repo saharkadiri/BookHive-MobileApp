@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "appName": "BookHive",
   "welcomeEyebrow": "A HOME FOR EVERY READER",
   "welcomeTitle": "Welcome to your\nhappy reading place.",
   "welcomeSubtitle": "Discover your next story, share your favorites, and find your hive.",
@@ -30,6 +29,8 @@
   "discoverTitle": "Discover",
   "discoverSubtitle": "Find books and fellow readers",
   "searchBooksHint": "Title, author, ISBN...",
+  "searchIn": "Search in",
+  "isbnLabel": "ISBN",
   "searchReadersHint": "Name or username...",
   "booksTab": "Books",
   "readersTab": "Readers",
@@ -64,7 +65,6 @@
   "disconnectTitle": "Disconnect from BookHive?",
   "disconnectMessage": "You can sign back in anytime to access your library and store.",
   "cancel": "Cancel",
-  "confirm": "Confirm",
   "deleteLabel": "Delete",
   "languageLabel": "Language",
   "languageEnglish": "English",
@@ -80,7 +80,6 @@
   "pagesLabel": "Pages",
   "avgRating": "Avg rating",
   "bookDetails": "Book details",
-  "readingStatus": "Reading status",
   "updateProgress": "Update progress",
   "myNotes": "My notes",
   "addNote": "Add note",
@@ -97,16 +96,6 @@
   "darkAppearance": "Dark appearance",
   "darkMode": "Dark mode",
   "lightMode": "Light mode",
-  "syncWithCloud": "Sync with BookHive cloud",
-  "syncing": "Syncing...",
-  "connected": "Connected",
-  "offlineOrPendingSync": "Offline or pending sync",
-  "syncButton": "Sync",
-  "testNotification": "Send a test notification",
-  "testNotificationHelp": "Check that notifications appear on this device.",
-  "testNotificationTitle": "BookHive test",
-  "testNotificationBody": "Notifications are working on this device.",
-  "notificationTestFailed": "Could not show the test notification. Check notification permissions.",
   "currentlyReadingCount": "currently reading",
   "finishedBooks": "finished books",
   "activeListings": "active listings",
@@ -120,8 +109,6 @@
   "profileImageUploadFailed": "Profile image upload failed.",
   "chooseImageFormat": "Choose a JPG, PNG, or WebP image.",
   "earlierLabel": "EARLIER",
-  "tagBookOptional": "Tag a book (optional)",
-  "noBookTagged": "No book tagged",
   "manageListing": "Manage listing",
   "listingNotFound": "Listing not found.",
   "storeFiltersTitle": "Store filters",
@@ -158,8 +145,6 @@
   "addPostTitle": "Add a post",
   "postSharingHive": "Sharing with the hive",
   "postWhatsMind": "What's on your mind?",
-  "postBlurSpoiler": "Blur as spoiler",
-  "postSpoilerHelp": "Keep the hive spoiler-free — readers tap to reveal.",
   "postSubmit": "Post to the hive",
   "postSaveChanges": "Save changes",
   "goalsHeadline": "A little closer, every chapter.",
@@ -488,7 +473,6 @@
   "sortRate": "Rate",
   "sortPrice": "Price",
   "contactSeller": "Contact seller",
-  "buyBook": "Buy book",
   "removeNotification": "Remove notification",
   "overviewTab": "Overview",
   "readingTabCount": "Reading · {count}",
@@ -527,19 +511,10 @@
     }
   },
   "updatedToday": "Updated today",
-  "abandonBook": "Abandon",
   "aboutThisCopy": "About this copy",
   "acceptSwap": "Accept exchange",
   "acceptSwapHelp": "Both listed copies will be reserved, and you will each see the other's phone number.",
   "acceptSwapQuestion": "Accept this exchange?",
-  "activeProposals": "{n, plural, =0{No active exchange proposals} =1{1 active exchange proposal} other{{n} active exchange proposals}}",
-  "@activeProposals": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "addAnotherExchange": "Add another exchange proposal",
   "addBookTo": "Add a book to {shelf}",
   "@addBookTo": {
@@ -749,7 +724,6 @@
   },
   "booksSold": "Books sold",
   "booksThisYear": "books this year",
-  "browseExchangeBooks": "Browse exchange books",
   "cancelOrder": "Cancel this order",
   "changeCover": "Change cover",
   "changeEmail": "Change email address",
@@ -862,14 +836,6 @@
   "emailSentSubtitle": "Check your inbox. The link is on its way.",
   "emailSentTitle": "Email sent!",
   "emptyShelfTitle": "This shelf is empty",
-  "emptyStoreCounts": "{n, plural, =0{No active listings or proposals yet} =1{No active listings · 1 active proposal} other{No active listings · {n} active proposals}}",
-  "@emptyStoreCounts": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "enterPasswordHint": "Enter your password",
   "enterValidEmail": "Enter a valid email address.",
   "enterValidNumber": "Enter a valid number.",
@@ -1210,7 +1176,6 @@
   "passwordLabel": "Password",
   "passwordRule": "Use at least 8 characters, with a number.",
   "passwordsDoNotMatch": "The passwords do not match.",
-  "pauseBook": "Pause",
   "paymentHelp": "Order here, then arrange the payment with the BookHive team. Nothing is charged in the app.",
   "percentOff": "{n}% off",
   "@percentOff": {
@@ -1333,10 +1298,8 @@
   "reportSent": "Report sent. This post is hidden from your feed.",
   "resendLink": "Resend link",
   "responseRate": "Response rate",
-  "resumeBook": "Resume reading",
   "retry": "Try again",
   "reviewPosted": "Review posted.",
-  "reviewProposal": "Review proposal",
   "reviewReader": "Review {name}",
   "@reviewReader": {
     "placeholders": {
@@ -1351,7 +1314,6 @@
   "saveListing": "Save this listing",
   "saveNewPassword": "Save new password",
   "saveNote": "Save Note",
-  "savedListingsTab": "Saved",
   "searchFinishedHint": "Search finished books",
   "searchNotesHint": "Search your notes",
   "searchOpenLibrary": "Search Open Library",
@@ -1359,14 +1321,6 @@
   "searchSavedHint": "Search saved books",
   "selectTextToBlur": "Select the words to blur first.",
   "selectedLabel": "Selected",
-  "sellerRatingLabel": "{rating} seller rating",
-  "@sellerRatingLabel": {
-    "placeholders": {
-      "rating": {
-        "type": "String"
-      }
-    }
-  },
   "sendLabel": "Send",
   "sendProposal": "Send exchange proposal",
   "sendVerificationLink": "Send verification link",
@@ -1405,7 +1359,6 @@
     }
   },
   "statusLabel": "Status",
-  "storeFiltersButton": "Filters · Genre, condition & price",
   "storeOf": "{name}'s Store",
   "@storeOf": {
     "placeholders": {
@@ -1417,17 +1370,6 @@
   "swapAccepted": "Exchange accepted",
   "swapDeclined": "Exchange declined",
   "termsOfService": "Terms of Service",
-  "toSellEyebrow": "READY FOR A NEW HOME",
-  "toSellTabCount": "To sell · {n}",
-  "@toSellTabCount": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "toSellTitle": "To Sell",
-  "todayWord": "Today",
   "typeBookDetails": "Type the details myself",
   "underOneHour": "<1 hr",
   "unreadLabel": "Unread",
@@ -1438,7 +1380,7 @@
   "viewExchangeProposals": "View exchange proposals",
   "viewProposal": "View proposal",
   "viewPublicProfile": "View public profile",
-  "viewStoreOf": "View {name}'s Store >",
+  "viewStoreOf": "View {name}'s Store",
   "@viewStoreOf": {
     "placeholders": {
       "name": {

@@ -9,9 +9,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'BookHive';
-
-  @override
   String get welcomeEyebrow => 'A HOME FOR EVERY READER';
 
   @override
@@ -80,6 +77,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchBooksHint => 'Title, author, ISBN...';
+
+  @override
+  String get searchIn => 'Search in';
+
+  @override
+  String get isbnLabel => 'ISBN';
 
   @override
   String get searchReadersHint => 'Name or username...';
@@ -185,9 +188,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get confirm => 'Confirm';
-
-  @override
   String get deleteLabel => 'Delete';
 
   @override
@@ -232,9 +232,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookDetails => 'Book details';
-
-  @override
-  String get readingStatus => 'Reading status';
 
   @override
   String get updateProgress => 'Update progress';
@@ -285,39 +282,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lightMode => 'Light mode';
 
   @override
-  String get syncWithCloud => 'Sync with BookHive cloud';
-
-  @override
-  String get syncing => 'Syncing...';
-
-  @override
-  String get connected => 'Connected';
-
-  @override
-  String get offlineOrPendingSync => 'Offline or pending sync';
-
-  @override
-  String get syncButton => 'Sync';
-
-  @override
-  String get testNotification => 'Send a test notification';
-
-  @override
-  String get testNotificationHelp =>
-      'Check that notifications appear on this device.';
-
-  @override
-  String get testNotificationTitle => 'BookHive test';
-
-  @override
-  String get testNotificationBody =>
-      'Notifications are working on this device.';
-
-  @override
-  String get notificationTestFailed =>
-      'Could not show the test notification. Check notification permissions.';
-
-  @override
   String get currentlyReadingCount => 'currently reading';
 
   @override
@@ -356,12 +320,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get earlierLabel => 'EARLIER';
-
-  @override
-  String get tagBookOptional => 'Tag a book (optional)';
-
-  @override
-  String get noBookTagged => 'No book tagged';
 
   @override
   String get manageListing => 'Manage listing';
@@ -474,13 +432,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postWhatsMind => 'What\'s on your mind?';
-
-  @override
-  String get postBlurSpoiler => 'Blur as spoiler';
-
-  @override
-  String get postSpoilerHelp =>
-      'Keep the hive spoiler-free — readers tap to reveal.';
 
   @override
   String get postSubmit => 'Post to the hive';
@@ -977,9 +928,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactSeller => 'Contact seller';
 
   @override
-  String get buyBook => 'Buy book';
-
-  @override
   String get removeNotification => 'Remove notification';
 
   @override
@@ -1019,9 +967,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatedToday => 'Updated today';
 
   @override
-  String get abandonBook => 'Abandon';
-
-  @override
   String get aboutThisCopy => 'About this copy';
 
   @override
@@ -1033,18 +978,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acceptSwapQuestion => 'Accept this exchange?';
-
-  @override
-  String activeProposals(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n active exchange proposals',
-      one: '1 active exchange proposal',
-      zero: 'No active exchange proposals',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get addAnotherExchange => 'Add another exchange proposal';
@@ -1264,9 +1197,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get booksThisYear => 'books this year';
-
-  @override
-  String get browseExchangeBooks => 'Browse exchange books';
 
   @override
   String get cancelOrder => 'Cancel this order';
@@ -1498,18 +1428,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyShelfTitle => 'This shelf is empty';
-
-  @override
-  String emptyStoreCounts(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: 'No active listings · $n active proposals',
-      one: 'No active listings · 1 active proposal',
-      zero: 'No active listings or proposals yet',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get enterPasswordHint => 'Enter your password';
@@ -2064,9 +1982,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordsDoNotMatch => 'The passwords do not match.';
 
   @override
-  String get pauseBook => 'Pause';
-
-  @override
   String get paymentHelp =>
       'Order here, then arrange the payment with the BookHive team. Nothing is charged in the app.';
 
@@ -2249,16 +2164,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get responseRate => 'Response rate';
 
   @override
-  String get resumeBook => 'Resume reading';
-
-  @override
   String get retry => 'Try again';
 
   @override
   String get reviewPosted => 'Review posted.';
-
-  @override
-  String get reviewProposal => 'Review proposal';
 
   @override
   String reviewReader(String name) {
@@ -2286,9 +2195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveNote => 'Save Note';
 
   @override
-  String get savedListingsTab => 'Saved';
-
-  @override
   String get searchFinishedHint => 'Search finished books';
 
   @override
@@ -2308,11 +2214,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectedLabel => 'Selected';
-
-  @override
-  String sellerRatingLabel(String rating) {
-    return '$rating seller rating';
-  }
 
   @override
   String get sendLabel => 'Send';
@@ -2372,9 +2273,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusLabel => 'Status';
 
   @override
-  String get storeFiltersButton => 'Filters · Genre, condition & price';
-
-  @override
   String storeOf(String name) {
     return '$name\'s Store';
   }
@@ -2387,20 +2285,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsOfService => 'Terms of Service';
-
-  @override
-  String get toSellEyebrow => 'READY FOR A NEW HOME';
-
-  @override
-  String toSellTabCount(int n) {
-    return 'To sell · $n';
-  }
-
-  @override
-  String get toSellTitle => 'To Sell';
-
-  @override
-  String get todayWord => 'Today';
 
   @override
   String get typeBookDetails => 'Type the details myself';
@@ -2435,7 +2319,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String viewStoreOf(String name) {
-    return 'View $name\'s Store >';
+    return 'View $name\'s Store';
   }
 
   @override

@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/config/app_config.dart';
-import '../../../../core/models/book_model.dart';
 import '../../../../core/models/post_model.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/bloc_result.dart';
 import '../../../../core/utils/spoiler_markup.dart';
 import '../../../../core/services/media_service.dart';
-import '../../../../core/widgets/book_picker_sheet.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../auth/logic/auth_bloc.dart';
-import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/community_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -39,23 +35,15 @@ class _PostComposerSheetBody extends StatefulWidget {
 
 class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
   late final TextEditingController _textCtrl;
-  BookModel? _taggedBook;
   PickedPhoto? _photo;
   bool _removePhoto = false;
-  late bool _isSpoiler;
 
   bool get _isEditing => widget.existingPost != null;
 
   @override
   void initState() {
     super.initState();
-    final p = widget.existingPost;
-    _textCtrl = TextEditingController(text: p?.text ?? '');
-    _isSpoiler = p?.isSpoiler ?? false;
-    if (p?.taggedBookId != null) {
-      _taggedBook =
-          context.read<BookCatalogBloc>().state.findById(p!.taggedBookId!);
-    }
+    _textCtrl = TextEditingController(text: widget.existingPost?.text ?? '');
   }
 
   @override
@@ -71,14 +59,6 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
       _photo = photo;
       _removePhoto = false;
     });
-  }
-
-  Future<void> _tagBook() async {
-    final book = await showBookPicker(
-      context,
-      title: AppLocalizations.of(context).tagBookOptional,
-    );
-    if (book != null && mounted) setState(() => _taggedBook = book);
   }
 
   void _toggleSpoiler() {
@@ -106,19 +86,12 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
     final result = await addAndWait(
       context.read<CommunityBloc>(),
       existing == null
-          ? CommunityPostCreated(
-              text: text,
-              taggedBookId: _taggedBook?.id,
-              photo: _photo,
-              isSpoiler: _isSpoiler,
-            )
+          ? CommunityPostCreated(text: text, photo: _photo)
           : CommunityPostEdited(
               post: existing,
               text: text,
-              taggedBookId: _taggedBook?.id,
               photo: _photo,
               removePhoto: _removePhoto,
-              isSpoiler: _isSpoiler,
             ),
       resultOf: (state) => state.lastResult,
     );
@@ -264,48 +237,12 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
               ],
             ),
           ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _tagBook,
-                icon: const Icon(Icons.menu_book_outlined),
-                label: Text(
-                  _taggedBook?.title ?? l10n.tagBookOptional,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-            if (_taggedBook != null)
-              IconButton(
-                tooltip: l10n.noBookTagged,
-                onPressed: () => setState(() => _taggedBook = null),
-                icon: const Icon(Icons.close_rounded),
-              ),
-          ],
-        ),
         if (AppConfig.enableSpoilerBlurInPosts) ...[
           const SizedBox(height: 6),
           OutlinedButton.icon(
             onPressed: _toggleSpoiler,
             icon: const Icon(Icons.blur_on_rounded),
             label: Text(l10n.blurSelectedText),
-          ),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              l10n.postBlurSpoiler,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            subtitle: Text(
-              l10n.postSpoilerHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            activeThumbColor: AppColors.honey,
-            value: _isSpoiler,
-            onChanged: (v) => setState(() => _isSpoiler = v),
           ),
         ],
         const SizedBox(height: 12),

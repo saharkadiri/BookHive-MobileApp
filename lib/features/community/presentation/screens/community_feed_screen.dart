@@ -27,6 +27,13 @@ class CommunityFeedScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: const HiveAppBar(),
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.addPostTitle,
+        backgroundColor: AppColors.honey,
+        foregroundColor: AppColors.espresso,
+        onPressed: () => showAddPostBottomSheet(context),
+        child: const Icon(Icons.add_rounded),
+      ),
       body: BlocBuilder<CommunityBloc, CommunityState>(
         builder: (context, state) {
           final posts = state.visiblePosts;
@@ -34,34 +41,12 @@ class CommunityFeedScreen extends StatelessWidget {
             onRefresh: () => _refresh(context),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+              // Leaves room for the button below the last post.
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.communityTitle, style: text.headlineMedium),
-                          const SizedBox(height: 2),
-                          Text(l10n.communitySubtitle, style: text.bodySmall),
-                        ],
-                      ),
-                    ),
-                    IconButton.filled(
-                      tooltip: l10n.addPostTitle,
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.honey,
-                        foregroundColor: AppColors.espresso,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () => showAddPostBottomSheet(context),
-                      icon: const Icon(Icons.add_rounded),
-                    ),
-                  ],
-                ),
+                Text(l10n.communityTitle, style: text.headlineMedium),
+                const SizedBox(height: 2),
+                Text(l10n.communitySubtitle, style: text.bodySmall),
                 const SizedBox(height: 14),
                 const PostComposerPrompt(),
                 const SizedBox(height: 14),

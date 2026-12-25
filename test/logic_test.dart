@@ -37,7 +37,6 @@ StoreListingModel _listing(
   ListingStatus status = ListingStatus.available,
   int? price = 1000,
   String seller = 'u1',
-  bool isSaved = false,
   bool isBoosted = false,
   bool isSponsored = false,
 }) =>
@@ -57,7 +56,6 @@ StoreListingModel _listing(
       sellerUsername: 'seller',
       sellerCity: '',
       sellerPhone: '',
-      isSaved: isSaved,
       isBoosted: isBoosted,
       isSponsored: isSponsored,
       coverStartColor: Colors.amber,
@@ -104,13 +102,17 @@ void main() {
       final reading = wanted.movedTo(ReadingStatus.reading, now: monday);
       expect(reading.startedAt, monday);
 
-      final paused = reading.copyWith(currentPage: 40).movedTo(
-            ReadingStatus.reading,
-            nextPace: ReadingPace.paused,
-            now: DateTime(2026, 3, 5),
-          );
-      expect(paused.currentPage, 40);
-      expect(paused.startedAt, monday);
+      // An older version of the app could pause a book.
+      final paused = LibraryEntryModel.fromJson({
+        ...reading.copyWith(currentPage: 40).toJson(),
+        'pace': 'paused',
+      });
+      expect(paused.pace, ReadingPace.paused);
+      final resumed =
+          paused.movedTo(ReadingStatus.reading, now: DateTime(2026, 3, 5));
+      expect(resumed.pace, ReadingPace.active);
+      expect(resumed.currentPage, 40);
+      expect(resumed.startedAt, monday);
 
       final finished =
           paused.movedTo(ReadingStatus.finished, now: DateTime(2026, 3, 9));
@@ -141,7 +143,7 @@ void main() {
   test('Store filters, boosted sellers and the sponsored slot', () {
     final state = StoreState(
       listings: [
-        _listing('cheap', price: 500, isSaved: true),
+        _listing('cheap', price: 500),
         _listing('boosted', price: 2000, isBoosted: true),
         _listing('swap', type: ListingType.exchange),
         _listing('sold', status: ListingStatus.sold),
@@ -152,10 +154,6 @@ void main() {
     expect(
       _ids(state.copyWith(activeFilter: 'For exchange').browseListings),
       ['swap'],
-    );
-    expect(
-      _ids(state.copyWith(activeFilter: 'Saved').browseListings),
-      ['cheap'],
     );
     expect(_ids(state.copyWith(maxPriceDa: 600).browseListings), ['cheap']);
     expect(_ids(state.sponsoredFor('u1')), ['ad']);

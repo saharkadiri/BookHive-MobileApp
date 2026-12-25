@@ -8,21 +8,17 @@ import '../utils/network_errors.dart';
 class SyncService {
   final DbHelper _db;
   final SupabaseClient _supabase;
-  DateTime? _lastSyncedAt;
-  bool _lastSyncOnline = false;
-  Future<ReturnResult<DateTime>>? _running;
+  Future<ReturnResult<void>>? _running;
 
   SyncService(this._db, this._supabase);
 
-  DateTime? get lastSyncedAt => _lastSyncedAt;
   bool get hasPendingChanges => _db.pendingMutations.isNotEmpty;
-  bool get isBackendReachable => _lastSyncOnline;
 
   /// Two syncs at once would send the same change twice, so callers share one.
-  Future<ReturnResult<DateTime>> syncNow() =>
+  Future<ReturnResult<void>> syncNow() =>
       _running ??= _sync().whenComplete(() => _running = null);
 
-  Future<ReturnResult<DateTime>> _sync() async {
+  Future<ReturnResult<void>> _sync() async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
       return ReturnResult.error(
@@ -41,7 +37,6 @@ class SyncService {
         await _applyMutation(mutation['type'] as String?, payload);
       } catch (error) {
         if (isOfflineError(error)) {
-          _lastSyncOnline = false;
           return ReturnResult.error(errorMessage(error));
         }
         // The server refused it, for example because the book is gone. Keeping
@@ -51,9 +46,7 @@ class SyncService {
       await _db.removePendingMutation(mutation['localId'] as int);
     }
 
-    _lastSyncOnline = true;
-    _lastSyncedAt = DateTime.now();
-    return ReturnResult.ok(message: 'Synced.', data: _lastSyncedAt);
+    return ReturnResult.ok(message: 'Synced.');
   }
 
   Future<void> _applyMutation(

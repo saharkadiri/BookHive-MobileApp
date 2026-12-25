@@ -10,6 +10,7 @@ import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/service_locator.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/network_errors.dart';
 import '../../../../core/widgets/book_cards.dart';
@@ -17,7 +18,6 @@ import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
-import '../../../../core/widgets/hive_dialogs.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/spoiler_text.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
@@ -121,9 +121,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
         .listingsForUser(widget.userId)
         .where((listing) => listing.status == ListingStatus.available)
         .toList();
-    final contact = listings
-        .where((l) => l.isForSale && l.sellerPhone.trim().isNotEmpty)
-        .firstOrNull;
     final posts =
         context.watch<CommunityBloc>().state.postsByUser(widget.userId);
     final finished = [
@@ -225,40 +222,14 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                 ),
                 if (!isMe) ...[
                   const SizedBox(height: 16),
-                  if (contact != null) ...[
-                    HiveButton(
-                      label: l10n.contactSeller,
-                      borderRadius: 12,
-                      height: 46,
-                      onPressed: () =>
-                          showSellerContactSheet(context, listing: contact),
+                  HiveButton(
+                    label: l10n.viewStoreShort,
+                    variant: HiveButtonVariant.outlined,
+                    borderRadius: 12,
+                    height: 44,
+                    onPressed: () => context.push(
+                      AppRoutes.storefrontPath(widget.userId),
                     ),
-                    const SizedBox(height: 10),
-                  ],
-                  Row(
-                    spacing: 10,
-                    children: [
-                      Expanded(
-                        child: HiveButton(
-                          label: l10n.viewStoreShort,
-                          variant: HiveButtonVariant.outlined,
-                          borderRadius: 12,
-                          height: 44,
-                          onPressed: () => context.push(
-                            AppRoutes.storefrontPath(widget.userId),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: HiveButton(
-                          label: l10n.leaveReview,
-                          variant: HiveButtonVariant.outlined,
-                          borderRadius: 12,
-                          height: 44,
-                          onPressed: () => _review(reader),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ],
@@ -291,7 +262,24 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
               ),
             ),
           ],
-          _section(l10n.recentFeedback),
+          _section(
+            l10n.recentFeedback,
+            action: isMe
+                ? null
+                : IconButton.filled(
+                    tooltip: l10n.leaveReview,
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.honey,
+                      foregroundColor: AppColors.espresso,
+                      fixedSize: const Size.square(36),
+                      minimumSize: Size.zero,
+                      padding: EdgeInsets.zero,
+                    ),
+                    iconSize: 20,
+                    onPressed: () => _review(reader),
+                    icon: const Icon(Icons.add_rounded),
+                  ),
+          ),
           if (reader.recentFeedback.isEmpty)
             HiveCard(
               child: Text(l10n.noFeedbackComments, style: text.bodySmall),
@@ -375,7 +363,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     );
   }
 
-  Widget _section(String title, {String? trailing}) {
+  Widget _section(String title, {String? trailing, Widget? action}) {
     final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
@@ -383,6 +371,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
         children: [
           Expanded(child: Text(title, style: text.titleMedium)),
           if (trailing != null) Text(trailing, style: text.bodySmall),
+          if (action != null) action,
         ],
       ),
     );

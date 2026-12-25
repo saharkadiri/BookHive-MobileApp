@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/models/library_entry_model.dart';
-import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
-import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/logic/auth_bloc.dart';
-import '../../../store/logic/store_bloc.dart';
 import '../../logic/library_bloc.dart';
 import '../widgets/library_actions.dart';
 import '../widgets/library_book_card.dart';
@@ -25,42 +21,22 @@ class MyLibraryScreen extends StatefulWidget {
 }
 
 class _MyLibraryScreenState extends State<MyLibraryScreen> {
-  /// Null is the overview; -1 is the "To sell" list.
-  static const _toSell = -1;
-  int? _tab;
+  /// Null is the overview.
+  ReadingStatus? _tab;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final library = context.watch<LibraryBloc>().state;
-    final userId = context.select((AuthBloc bloc) => bloc.state.user?.id);
-    final selling = userId == null
-        ? const <StoreListingModel>[]
-        : context
-            .watch<StoreBloc>()
-            .state
-            .listingsForUser(userId)
-            .where((l) => l.isForSale && l.status != ListingStatus.sold)
-            .toList();
     final notesCount =
         library.entries.fold<int>(0, (sum, entry) => sum + entry.notes.length);
 
-    final tabs = <(int?, String)>[
+    final tabs = <(ReadingStatus?, String)>[
       (null, l10n.overviewTab),
-      (
-        ReadingStatus.reading.index,
-        l10n.readingTabCount(library.reading.length)
-      ),
-      (
-        ReadingStatus.finished.index,
-        l10n.finishedTabCount(library.finished.length)
-      ),
-      (
-        ReadingStatus.wantToRead.index,
-        l10n.wantTabCount(library.wantToRead.length)
-      ),
-      (_toSell, l10n.toSellTabCount(selling.length)),
+      (ReadingStatus.reading, l10n.readingTabCount(library.reading.length)),
+      (ReadingStatus.finished, l10n.finishedTabCount(library.finished.length)),
+      (ReadingStatus.wantToRead, l10n.wantTabCount(library.wantToRead.length)),
     ];
 
     return Scaffold(
@@ -97,28 +73,8 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
           ),
           const SizedBox(height: 20),
           for (final shelf in ReadingStatus.values)
-            if (_tab == null || _tab == shelf.index)
+            if (_tab == null || _tab == shelf)
               ..._shelf(context, shelf, library.byStatus(shelf)),
-          if (_tab == null || _tab == _toSell) ...[
-            _header(
-              eyebrow: l10n.toSellEyebrow,
-              title: l10n.toSellTitle,
-              onSeeAll: () => context.push(AppRoutes.myStore),
-            ),
-            if (selling.isEmpty) _emptyCard(l10n.noSaleBooksSubtitle),
-            for (final listing in _tab == null ? selling.take(2) : selling)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: StoreListingCard(
-                  listing: listing,
-                  isOwnListing: true,
-                  actionLabel: l10n.manageListing,
-                  onActionTap: () =>
-                      context.push(AppRoutes.manageListingPath(listing.id)),
-                ),
-              ),
-            _addButton(() => context.push(AppRoutes.addListing)),
-          ],
         ],
       ),
     );

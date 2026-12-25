@@ -26,6 +26,11 @@ import '../../../profile/logic/goals_cubit.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  Future<void> _openFilters(BuildContext context) async {
+    final applied = await context.push<bool>(AppRoutes.discoverFilters);
+    if ((applied ?? false) && context.mounted) context.go(AppRoutes.discover);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -165,8 +170,7 @@ class HomeScreen extends StatelessWidget {
                                       filledWarm: false,
                                       onTap: () =>
                                           context.go(AppRoutes.discover),
-                                      onFilterTap: () => context
-                                          .push(AppRoutes.discoverFilters),
+                                      onFilterTap: () => _openFilters(context),
                                     ),
                                   ),
                                 ],

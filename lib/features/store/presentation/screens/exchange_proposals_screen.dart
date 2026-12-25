@@ -17,7 +17,6 @@ import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/exchange_cubit.dart';
-import '../../logic/store_bloc.dart';
 
 class ExchangeProposalsScreen extends StatefulWidget {
   /// Null opens the side that has something to see.
@@ -91,15 +90,6 @@ class _ExchangeProposalsScreenState extends State<ExchangeProposalsScreen> {
                 subtitle: state.status.isFailure
                     ? localizedError(l10n, state.errorMessage ?? '')
                     : l10n.noProposalsSubtitle,
-                primaryLabel: l10n.addExchangeProposal,
-                onPrimaryTap: () => context.push(AppRoutes.addExchangeListing),
-                secondaryLabel: l10n.browseExchangeBooks,
-                onSecondaryTap: () {
-                  context
-                      .read<StoreBloc>()
-                      .add(const StoreFilterChanged('For exchange'));
-                  context.go(AppRoutes.store);
-                },
               ),
             for (final proposal in proposals)
               _ProposalTile(proposal: proposal, isSent: showSent),

@@ -102,6 +102,8 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
               filledWarm: false,
               onChanged: (value) =>
                   context.read<StoreBloc>().add(StoreQueryChanged(value)),
+              onFilterTap: () => context.push(AppRoutes.storeFilters),
+              activeFilterCount: state.activeFilterCount,
             ),
             const SizedBox(height: 12),
             SingleChildScrollView(
@@ -113,7 +115,6 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                     ('All listings', l10n.allListings),
                     ('For sale', l10n.forSale),
                     ('For exchange', l10n.forExchange),
-                    ('Saved', l10n.savedListingsTab),
                   ])
                     HiveChip(
                       label: label,
@@ -124,16 +125,6 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
                     ),
                 ],
               ),
-            ),
-            const SizedBox(height: 12),
-            HiveButton(
-              label: state.activeFilterCount == 0
-                  ? l10n.storeFiltersButton
-                  : '${l10n.storeFiltersButton} (${state.activeFilterCount})',
-              variant: HiveButtonVariant.outlined,
-              height: 44,
-              borderRadius: 14,
-              onPressed: () => context.push(AppRoutes.storeFilters),
             ),
             const SizedBox(height: 18),
             if (sponsored != null) card(sponsored, isSponsored: true),

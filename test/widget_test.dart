@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bookhive_mvp/app.dart';
-import 'package:bookhive_mvp/core/bloc/sync_cubit.dart';
 import 'package:bookhive_mvp/core/database/db_helper.dart';
 import 'package:bookhive_mvp/core/localization/locale_cubit.dart';
 import 'package:bookhive_mvp/core/models/book_model.dart';
@@ -304,19 +303,19 @@ void main() {
               SellerRowCard(
                 listing: noPhoneSale,
                 onContactTap: () {},
-                onBuyTap: () {},
+                onTap: () {},
               ),
               SellerRowCard(
                 listing: withPhoneSale,
                 isOwnListing: true,
                 onContactTap: () {},
-                onBuyTap: () {},
+                onTap: () {},
               ),
               SellerRowCard(
                 listing: withPhoneSale,
                 isOwnListing: false,
                 onContactTap: () {},
-                onBuyTap: () {},
+                onTap: () {},
               ),
             ],
           ),
@@ -326,8 +325,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Contact seller'), findsOneWidget);
-    expect(find.text('Manage listing'), findsOneWidget);
-    expect(find.text('Buy book'), findsNWidgets(2));
+    expect(find.text('Buy book'), findsNothing);
   });
 
   testWidgets('DiscoverFiltersScreen omits Read/Readed and filters catalog',
@@ -475,7 +473,6 @@ void main() {
           BlocProvider(create: (_) => GoalsCubit()),
           BlocProvider(create: (_) => ThemeCubit()),
           BlocProvider.value(value: localeCubit),
-          BlocProvider(create: (_) => SyncCubit(ServiceLocator.sync)),
         ],
         child: BlocBuilder<LocaleCubit, Locale>(
           builder: (_, locale) => MaterialApp(
@@ -504,6 +501,8 @@ void main() {
 
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Français'), findsOneWidget);
+    expect(find.text('Send a test notification'), findsNothing);
+    expect(find.text('Sync with BookHive cloud'), findsNothing);
     await tester.tap(find.text('Français'));
     await tester.pumpAndSettle();
     expect(localeCubit.state.languageCode, 'fr');

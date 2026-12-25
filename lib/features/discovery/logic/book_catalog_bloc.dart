@@ -31,6 +31,24 @@ final class DiscoverQueryChanged extends BookCatalogEvent {
   List<Object?> get props => [query];
 }
 
+/// What the text in the search field is compared with.
+enum BookSearchField { all, title, author, isbn }
+
+final class DiscoverSearchFieldChanged extends BookCatalogEvent {
+  final BookSearchField field;
+  const DiscoverSearchFieldChanged(this.field);
+  @override
+  List<Object?> get props => [field];
+}
+
+/// Switches the Search page between books and readers.
+final class DiscoverTabChanged extends BookCatalogEvent {
+  final bool showReaders;
+  const DiscoverTabChanged({required this.showReaders});
+  @override
+  List<Object?> get props => [showReaders];
+}
+
 final class DiscoverSortChanged extends BookCatalogEvent {
   final String sortBy;
   const DiscoverSortChanged(this.sortBy);
@@ -121,6 +139,8 @@ class BookCatalogState extends Equatable {
   final List<UserModel> readers;
   final String selectedHomeGenre;
   final String searchQuery;
+  final BookSearchField searchField;
+  final bool showReaders;
   final String sortBy; // All, Name, Rate, Price, Date
   final String filterGenre;
   final String filterLanguage;
@@ -138,6 +158,8 @@ class BookCatalogState extends Equatable {
     this.readers = const [],
     this.selectedHomeGenre = 'For you',
     this.searchQuery = '',
+    this.searchField = BookSearchField.all,
+    this.showReaders = false,
     this.sortBy = 'All',
     this.filterGenre = 'All genres',
     this.filterLanguage = 'All languages',
@@ -172,17 +194,8 @@ class BookCatalogState extends Equatable {
   }
 
   List<BookModel> get discoverResults {
-    final q = searchQuery.trim().toLowerCase();
-    final isbn = q.replaceAll('-', '');
     final author = filterAuthor.trim().toLowerCase();
     final list = books.where((b) {
-      final queryOk = q.isEmpty ||
-          b.title.toLowerCase().contains(q) ||
-          b.author.toLowerCase().contains(q) ||
-          b.genre.toLowerCase().contains(q) ||
-          b.tags.any((t) => t.toLowerCase().contains(q)) ||
-          (isbn.length >= 4 && b.isbn.contains(isbn));
-
       final genreOk = filterGenre == 'All genres' ||
           b.genre.toLowerCase() == filterGenre.toLowerCase() ||
           b.tags.any((t) =>
@@ -203,7 +216,7 @@ class BookCatalogState extends Equatable {
       final maxOk = filterMaxPriceDa == null ||
           (price != null && price <= filterMaxPriceDa!);
 
-      return queryOk &&
+      return _matchesSearch(b) &&
           genreOk &&
           languageOk &&
           ratingOk &&
@@ -234,6 +247,49 @@ class BookCatalogState extends Equatable {
     return list;
   }
 
+  bool _matchesSearch(BookModel book) {
+    final query = searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return true;
+    final inTitle = book.title.toLowerCase().contains(query);
+    final inAuthor = book.author.toLowerCase().contains(query);
+    final isbn = _plainIsbn(query);
+    final inIsbn = isbn.isNotEmpty && _plainIsbn(book.isbn).contains(isbn);
+    return switch (searchField) {
+      BookSearchField.title => inTitle,
+      BookSearchField.author => inAuthor,
+      BookSearchField.isbn => inIsbn,
+      // A short number is more likely part of a title, such as "1984".
+      BookSearchField.all =>
+        inTitle || inAuthor || (isbn.length >= 4 && inIsbn),
+    };
+  }
+
+  /// ISBNs are written with and without dashes or spaces.
+  static String _plainIsbn(String value) =>
+      value.toLowerCase().replaceAll(RegExp(r'[\s-]'), '');
+
+  /// Readers matching the search. By rate, readers without ratings are last.
+  List<UserModel> readerResults(String sortBy) {
+    final query = searchQuery.trim().toLowerCase();
+    final list = readers
+        .where((r) =>
+            query.isEmpty ||
+            r.fullName.toLowerCase().contains(query) ||
+            r.username.toLowerCase().contains(query))
+        .toList();
+    switch (sortBy) {
+      case 'Name':
+        list.sort((a, b) => a.fullName.compareTo(b.fullName));
+      case 'Books read':
+        list.sort((a, b) => b.booksRead.compareTo(a.booksRead));
+      case 'Rate':
+        double rate(UserModel r) =>
+            r.sellerReviewCount == 0 ? -1 : r.sellerRating;
+        list.sort((a, b) => rate(b).compareTo(rate(a)));
+    }
+    return list;
+  }
+
   BookModel? findById(String bookId) {
     for (final book in books) {
       if (book.id == bookId) return book;
@@ -254,6 +310,8 @@ class BookCatalogState extends Equatable {
     List<UserModel>? readers,
     String? selectedHomeGenre,
     String? searchQuery,
+    BookSearchField? searchField,
+    bool? showReaders,
     String? sortBy,
     String? filterGenre,
     String? filterLanguage,
@@ -270,6 +328,8 @@ class BookCatalogState extends Equatable {
       readers: readers ?? this.readers,
       selectedHomeGenre: selectedHomeGenre ?? this.selectedHomeGenre,
       searchQuery: searchQuery ?? this.searchQuery,
+      searchField: searchField ?? this.searchField,
+      showReaders: showReaders ?? this.showReaders,
       sortBy: sortBy ?? this.sortBy,
       filterGenre: filterGenre ?? this.filterGenre,
       filterLanguage: filterLanguage ?? this.filterLanguage,
@@ -290,6 +350,8 @@ class BookCatalogState extends Equatable {
         readers,
         selectedHomeGenre,
         searchQuery,
+        searchField,
+        showReaders,
         sortBy,
         filterGenre,
         filterLanguage,
@@ -312,9 +374,15 @@ class BookCatalogBloc extends Bloc<BookCatalogEvent, BookCatalogState> {
         (e, emit) => emit(state.copyWith(selectedHomeGenre: e.genre)));
     on<DiscoverQueryChanged>(
         (e, emit) => emit(state.copyWith(searchQuery: e.query)));
+    on<DiscoverSearchFieldChanged>(
+        (e, emit) => emit(state.copyWith(searchField: e.field)));
+    on<DiscoverTabChanged>(
+        (e, emit) => emit(state.copyWith(showReaders: e.showReaders)));
     on<DiscoverSortChanged>(
         (e, emit) => emit(state.copyWith(sortBy: e.sortBy)));
     on<DiscoverFiltersApplied>((e, emit) => emit(state.copyWith(
+          // The filters are about books.
+          showReaders: false,
           filterGenre: e.genre,
           filterLanguage: e.language,
           filterMinRating: e.minRating,

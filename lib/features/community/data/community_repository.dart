@@ -98,7 +98,6 @@ class CommunityRepository {
     required String text,
     String? taggedBookId,
     PickedPhoto? photo,
-    bool isSpoiler = false,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
@@ -116,7 +115,6 @@ class CommunityRepository {
             'author_id': userId,
             'text': text.trim(),
             'tagged_book_id': taggedBookId,
-            'is_spoiler': isSpoiler,
             'photo_url': photoUrl,
           })
           .select('id')
@@ -131,13 +129,12 @@ class CommunityRepository {
     }
   }
 
+  /// Keeps the tagged book and the spoiler setting of the post.
   Future<ReturnResult<PostModel>> editPost({
     required PostModel post,
     required String text,
-    String? taggedBookId,
     PickedPhoto? photo,
     bool removePhoto = false,
-    bool isSpoiler = false,
   }) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
@@ -153,8 +150,6 @@ class CommunityRepository {
           .from('community_posts')
           .update({
             'text': text.trim(),
-            'tagged_book_id': taggedBookId,
-            'is_spoiler': isSpoiler,
             'photo_url': newPhotoUrl ?? (removePhoto ? null : post.photoUrl),
           })
           .eq('id', post.id)

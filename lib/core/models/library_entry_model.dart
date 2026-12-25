@@ -7,7 +7,8 @@ enum ReadingStatus {
   wantToRead,
 }
 
-/// Whether a book on the Reading shelf is moving, on hold or given up.
+/// Whether a book on the Reading shelf is moving, on hold or given up. The app
+/// no longer pauses or abandons books, but older ones keep their status.
 enum ReadingPace { active, paused, abandoned }
 
 class ReadingNote extends Equatable {
@@ -116,10 +117,9 @@ class LibraryEntryModel extends Equatable {
   // Rounded down, as in the design: page 120 of 320 is 37%.
   int get progressPercent => (progress * 100).floor();
 
-  /// Moves the book to [next] and keeps the dates and page consistent.
+  /// Moves the book to [next], active, with consistent dates and page.
   LibraryEntryModel movedTo(
     ReadingStatus next, {
-    ReadingPace nextPace = ReadingPace.active,
     DateTime? now,
   }) {
     final at = now ?? DateTime.now();
@@ -128,7 +128,6 @@ class LibraryEntryModel extends Equatable {
     return LibraryEntryModel(
       book: book,
       status: next,
-      pace: next == ReadingStatus.reading ? nextPace : ReadingPace.active,
       currentPage: switch (next) {
         ReadingStatus.finished => totalPages > 0 ? totalPages : currentPage,
         ReadingStatus.reading => rereading ? 0 : currentPage,

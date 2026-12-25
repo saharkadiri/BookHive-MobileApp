@@ -23,9 +23,6 @@ class ExchangeState extends Equatable {
   List<ExchangeProposalModel> sent(String userId) =>
       proposals.where((p) => p.proposerId == userId).toList();
 
-  List<ExchangeProposalModel> get active =>
-      proposals.where((p) => p.isPending).toList();
-
   ExchangeProposalModel? findById(String id) {
     for (final proposal in proposals) {
       if (proposal.id == id) return proposal;

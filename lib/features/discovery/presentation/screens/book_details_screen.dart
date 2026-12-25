@@ -372,24 +372,16 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       ),
                     )
                   else ...[
-                    ...sellers.map(
-                      (listing) {
-                        final isOwn = listing.sellerId == currentUserId;
-                        return SellerRowCard(
-                          listing: listing,
-                          isOwnListing: isOwn,
-                          onContactTap: () => showSellerContactSheet(
-                            context,
-                            listing: listing,
-                          ),
-                          onBuyTap: () => context.push(
-                            isOwn
-                                ? AppRoutes.manageListingPath(listing.id)
-                                : AppRoutes.listingDetailsPath(listing.id),
-                          ),
-                        );
-                      },
-                    ),
+                    for (final listing in sellers)
+                      SellerRowCard(
+                        listing: listing,
+                        isOwnListing: listing.sellerId == currentUserId,
+                        onContactTap: () =>
+                            showSellerContactSheet(context, listing: listing),
+                        onTap: () => context.push(
+                          AppRoutes.listingDetailsPath(listing.id),
+                        ),
+                      ),
                     const SizedBox(height: 6),
                     Text(
                       l10n.sellerDeliveryNote,

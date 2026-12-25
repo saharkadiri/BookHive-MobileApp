@@ -181,14 +181,18 @@ void main() {
     expect(entry.startedAt, isNotNull);
     expect(entry.notes.single.isPrivate, isTrue);
 
-    await library.setBookStatus(
-      book: ninaBook,
-      status: ReadingStatus.reading,
-      pace: ReadingPace.paused,
-    );
+    // An older version of the app could pause a book.
+    await sl<SupabaseClient>()
+        .from('library_entries')
+        .update({'status': 'paused'})
+        .eq('user_id', lina.id)
+        .eq('book_id', ninaBook.id);
     entry = entryOf(await library.fetchLibrary());
     expect(entry.pace, ReadingPace.paused);
     expect(entry.currentPage, 50);
+    await library.updateProgress(bookId: ninaBook.id, currentPage: 60);
+    entry = entryOf(await library.fetchLibrary());
+    expect(entry.pace, ReadingPace.active);
 
     final noteId = entry.notes.single.id;
     await library.editNote(
@@ -291,10 +295,14 @@ void main() {
       text: 'The end: ||she stays||',
       taggedBookId: ninaBook.id,
       photo: _png,
-      isSpoiler: true,
     );
     expect(created.success, isTrue, reason: created.message);
     final post = created.data!;
+    expect(post.isSpoiler, isFalse);
+    // An older version of the app could blur a whole post.
+    await sl<SupabaseClient>()
+        .from('community_posts')
+        .update({'is_spoiler': true}).eq('id', post.id);
     expect(post.photoUrl, isNotNull);
 
     nina = await _logIn('nina');
@@ -326,6 +334,8 @@ void main() {
     );
     expect(edited.data!.text, 'New text');
     expect(edited.data!.photoUrl, isNull);
+    expect(edited.data!.taggedBookId, ninaBook.id);
+    expect(edited.data!.isSpoiler, isTrue);
     expect((await community.deletePost(edited.data!)).success, isTrue);
     expect(await community.fetchPost(post.id), isNull);
   });

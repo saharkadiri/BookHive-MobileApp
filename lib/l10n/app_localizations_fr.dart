@@ -9,9 +9,6 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'BookHive';
-
-  @override
   String get welcomeEyebrow => 'UN FOYER POUR CHAQUE LECTEUR';
 
   @override
@@ -82,6 +79,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchBooksHint => 'Titre, auteur, ISBN...';
+
+  @override
+  String get searchIn => 'Rechercher dans';
+
+  @override
+  String get isbnLabel => 'ISBN';
 
   @override
   String get searchReadersHint => 'Nom ou pseudo...';
@@ -187,9 +190,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cancel => 'Annuler';
 
   @override
-  String get confirm => 'Confirmer';
-
-  @override
   String get deleteLabel => 'Supprimer';
 
   @override
@@ -234,9 +234,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookDetails => 'Détails du livre';
-
-  @override
-  String get readingStatus => 'Statut de lecture';
 
   @override
   String get updateProgress => 'Mettre à jour';
@@ -287,39 +284,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lightMode => 'Mode clair';
 
   @override
-  String get syncWithCloud => 'Synchroniser avec BookHive';
-
-  @override
-  String get syncing => 'Synchronisation...';
-
-  @override
-  String get connected => 'Connecté';
-
-  @override
-  String get offlineOrPendingSync => 'Hors ligne ou synchronisation en attente';
-
-  @override
-  String get syncButton => 'Synchroniser';
-
-  @override
-  String get testNotification => 'Envoyer une notification test';
-
-  @override
-  String get testNotificationHelp =>
-      'Vérifiez l’affichage des notifications sur cet appareil.';
-
-  @override
-  String get testNotificationTitle => 'Test BookHive';
-
-  @override
-  String get testNotificationBody =>
-      'Les notifications fonctionnent sur cet appareil.';
-
-  @override
-  String get notificationTestFailed =>
-      'Impossible d’afficher la notification. Vérifiez les autorisations.';
-
-  @override
   String get currentlyReadingCount => 'en cours de lecture';
 
   @override
@@ -359,12 +323,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get earlierLabel => 'PLUS TÔT';
-
-  @override
-  String get tagBookOptional => 'Associer un livre (facultatif)';
-
-  @override
-  String get noBookTagged => 'Aucun livre associé';
 
   @override
   String get manageListing => 'Gérer l’annonce';
@@ -480,13 +438,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get postWhatsMind => 'Qu’avez-vous en tête ?';
-
-  @override
-  String get postBlurSpoiler => 'Masquer comme spoiler';
-
-  @override
-  String get postSpoilerHelp =>
-      'Préservons la surprise : les lecteurs touchent pour révéler.';
 
   @override
   String get postSubmit => 'Publier dans la ruche';
@@ -974,9 +925,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contactSeller => 'Contacter le vendeur';
 
   @override
-  String get buyBook => 'Acheter le livre';
-
-  @override
   String get removeNotification => 'Supprimer la notification';
 
   @override
@@ -1016,9 +964,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updatedToday => 'Mis à jour aujourd’hui';
 
   @override
-  String get abandonBook => 'Abandonner';
-
-  @override
   String get aboutThisCopy => 'À propos de cet exemplaire';
 
   @override
@@ -1030,18 +975,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get acceptSwapQuestion => 'Accepter cet échange ?';
-
-  @override
-  String activeProposals(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n propositions d’échange actives',
-      one: '1 proposition d’échange active',
-      zero: 'Aucune proposition d’échange active',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get addAnotherExchange => 'Ajouter une autre proposition d’échange';
@@ -1262,9 +1195,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get booksThisYear => 'livres cette année';
-
-  @override
-  String get browseExchangeBooks => 'Voir les livres à échanger';
 
   @override
   String get cancelOrder => 'Annuler cette commande';
@@ -1497,18 +1427,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get emptyShelfTitle => 'Cette étagère est vide';
-
-  @override
-  String emptyStoreCounts(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: 'Aucune annonce · $n propositions actives',
-      one: 'Aucune annonce · 1 proposition active',
-      zero: 'Aucune annonce ni proposition active',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get enterPasswordHint => 'Entrez votre mot de passe';
@@ -2071,9 +1989,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas.';
 
   @override
-  String get pauseBook => 'En pause';
-
-  @override
   String get paymentHelp =>
       'Commandez ici, puis réglez avec l’équipe BookHive. Rien n’est débité dans l’application.';
 
@@ -2257,16 +2172,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get responseRate => 'Taux de réponse';
 
   @override
-  String get resumeBook => 'Reprendre la lecture';
-
-  @override
   String get retry => 'Réessayer';
 
   @override
   String get reviewPosted => 'Avis publié.';
-
-  @override
-  String get reviewProposal => 'Voir la proposition';
 
   @override
   String reviewReader(String name) {
@@ -2294,9 +2203,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveNote => 'Enregistrer la note';
 
   @override
-  String get savedListingsTab => 'Enregistrées';
-
-  @override
   String get searchFinishedHint => 'Chercher dans les livres terminés';
 
   @override
@@ -2316,11 +2222,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get selectedLabel => 'Sélectionné';
-
-  @override
-  String sellerRatingLabel(String rating) {
-    return 'Note vendeur $rating';
-  }
 
   @override
   String get sendLabel => 'Envoyer';
@@ -2380,9 +2281,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusLabel => 'Statut';
 
   @override
-  String get storeFiltersButton => 'Filtres · Genre, état et prix';
-
-  @override
   String storeOf(String name) {
     return 'La boutique de $name';
   }
@@ -2395,20 +2293,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get termsOfService => 'Conditions d’utilisation';
-
-  @override
-  String get toSellEyebrow => 'PRÊTS POUR UN NOUVEAU FOYER';
-
-  @override
-  String toSellTabCount(int n) {
-    return 'À vendre · $n';
-  }
-
-  @override
-  String get toSellTitle => 'À vendre';
-
-  @override
-  String get todayWord => 'Aujourd’hui';
 
   @override
   String get typeBookDetails => 'Saisir les informations';
@@ -2443,7 +2327,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String viewStoreOf(String name) {
-    return 'Voir la boutique de $name >';
+    return 'Voir la boutique de $name';
   }
 
   @override

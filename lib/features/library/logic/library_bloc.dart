@@ -24,14 +24,12 @@ final class LibraryLoadRequested extends LibraryEvent {
 final class LibraryStatusUpdated extends LibraryEvent {
   final BookModel book;
   final ReadingStatus status;
-  final ReadingPace pace;
   const LibraryStatusUpdated({
     required this.book,
     required this.status,
-    this.pace = ReadingPace.active,
   });
   @override
-  List<Object?> get props => [book, status, pace];
+  List<Object?> get props => [book, status];
 }
 
 final class LibraryProgressUpdated extends LibraryEvent {
@@ -215,7 +213,6 @@ class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
         await _repository.setBookStatus(
           book: event.book,
           status: event.status,
-          pace: event.pace,
         ),
       ),
     );

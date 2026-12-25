@@ -5,7 +5,6 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
-import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_chip.dart';
@@ -86,38 +85,6 @@ class _StorefrontScreenState extends State<StorefrontScreen> {
               listingsLabel: l10n.booksCount(all.length),
               reviewsLabel: l10n.storeReviewsCount(seller.sellerReviewCount),
               eyebrowLabel: l10n.storeAwningEyebrow,
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                ReaderCircleAvatar(
-                  initials: seller.initials,
-                  imageUrl: seller.avatarUrl,
-                  radius: 24,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${seller.fullName} · $handle',
-                        style: text.titleSmall,
-                      ),
-                      Text(
-                        [
-                          l10n.storeListingsCount(all.length),
-                          if (seller.sellerReviewCount > 0)
-                            l10n.sellerRatingLabel(
-                              seller.sellerRating.toStringAsFixed(1),
-                            ),
-                        ].join(' · '),
-                        style: text.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
             ),
             const SizedBox(height: 14),
             HiveButton(

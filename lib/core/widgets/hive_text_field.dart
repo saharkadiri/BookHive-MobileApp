@@ -119,6 +119,9 @@ class HiveSearchBar extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onTap;
   final VoidCallback? onFilterTap;
+
+  /// Shown on the filter button when it is more than zero.
+  final int activeFilterCount;
   final bool readOnly;
   final bool filledWarm;
 
@@ -129,6 +132,7 @@ class HiveSearchBar extends StatelessWidget {
     this.onChanged,
     this.onTap,
     this.onFilterTap,
+    this.activeFilterCount = 0,
     this.readOnly = false,
     this.filledWarm = true,
   });
@@ -139,7 +143,7 @@ class HiveSearchBar extends StatelessWidget {
         ? (context.isDark ? AppColors.darkSurfaceAlt : const Color(0xFFFAF3DD))
         : context.cardColor;
 
-    return Container(
+    final bar = Container(
       height: 50,
       decoration: BoxDecoration(
         color: bgColor,
@@ -194,6 +198,35 @@ class HiveSearchBar extends StatelessWidget {
             ),
         ],
       ),
+    );
+    if (onFilterTap == null || activeFilterCount == 0) return bar;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        bar,
+        PositionedDirectional(
+          end: 2,
+          top: -4,
+          child: IgnorePointer(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.honey,
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: AppColors.espresso, width: 1.2),
+              ),
+              child: Text(
+                '$activeFilterCount',
+                style: const TextStyle(
+                  color: AppColors.espresso,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

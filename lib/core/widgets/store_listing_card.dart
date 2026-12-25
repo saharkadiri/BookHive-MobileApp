@@ -11,16 +11,20 @@ import 'hive_card.dart';
 
 class StoreListingCard extends StatelessWidget {
   final StoreListingModel listing;
-  final String actionLabel;
-  final VoidCallback onActionTap;
+  final String? actionLabel;
+  final VoidCallback? onActionTap;
+
+  /// Shown in the top corner, such as a menu.
+  final Widget? trailing;
   final bool isOwnListing;
   final bool isSponsored;
 
   const StoreListingCard({
     super.key,
     required this.listing,
-    required this.actionLabel,
-    required this.onActionTap,
+    this.actionLabel,
+    this.onActionTap,
+    this.trailing,
     this.isOwnListing = false,
     this.isSponsored = false,
   });
@@ -108,126 +112,121 @@ class StoreListingCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (trailing != null) trailing!,
             ],
           ),
-          const SizedBox(height: 12),
-          HiveButton(
-            label: actionLabel,
-            variant: HiveButtonVariant.outlined,
-            height: 42,
-            borderRadius: 12,
-            onPressed: onActionTap,
-          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: 12),
+            HiveButton(
+              label: actionLabel!,
+              variant: HiveButtonVariant.outlined,
+              height: 42,
+              borderRadius: 12,
+              onPressed: onActionTap,
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
+/// A copy of a book for sale. Tapping it opens the listing.
 class SellerRowCard extends StatelessWidget {
   final StoreListingModel listing;
   final bool isOwnListing;
   final VoidCallback onContactTap;
-  final VoidCallback onBuyTap;
+  final VoidCallback onTap;
 
   const SellerRowCard({
     super.key,
     required this.listing,
     this.isOwnListing = false,
     required this.onContactTap,
-    required this.onBuyTap,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: context.borderColor)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              HexAvatar(initials: listing.sellerInitials, size: 36),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    final canContact = !isOwnListing &&
+        listing.isForSale &&
+        listing.status == ListingStatus.available &&
+        listing.sellerPhone.trim().isNotEmpty;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.borderColor)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                HexAvatar(initials: listing.sellerInitials, size: 36),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        listing.sellerName,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      Text(
+                        [
+                          if (listing.sellerCity.isNotEmpty) listing.sellerCity,
+                          localizedListingCondition(l10n, listing.condition),
+                        ].join(' · '),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      listing.sellerName,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                      listing.formattedPrice,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
                           ),
                     ),
-                    Text(
-                      [
-                        if (listing.sellerCity.isNotEmpty) listing.sellerCity,
-                        localizedListingCondition(l10n, listing.condition),
-                      ].join(' · '),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    if (listing.sellerReviewCount > 0)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star_rounded,
+                              size: 13, color: AppColors.star),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${listing.sellerRating} (${listing.sellerReviewCount})',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    listing.formattedPrice,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                  if (listing.sellerReviewCount > 0)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.star_rounded,
-                            size: 13, color: AppColors.star),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${listing.sellerRating} (${listing.sellerReviewCount})',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              if (!isOwnListing &&
-                  listing.isForSale &&
-                  listing.status == ListingStatus.available &&
-                  listing.sellerPhone.trim().isNotEmpty) ...[
-                Expanded(
-                  child: HiveButton(
-                    label: l10n.contactSeller,
-                    variant: HiveButtonVariant.outlined,
-                    height: 38,
-                    borderRadius: 10,
-                    onPressed: onContactTap,
-                  ),
-                ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right_rounded,
+                    size: 20, color: context.textSecondary),
               ],
-              Expanded(
-                child: HiveButton(
-                  label: isOwnListing ? l10n.manageListing : l10n.buyBook,
-                  variant: HiveButtonVariant.primary,
-                  height: 38,
-                  borderRadius: 10,
-                  onPressed: onBuyTap,
-                ),
+            ),
+            if (canContact) ...[
+              const SizedBox(height: 10),
+              HiveButton(
+                label: l10n.contactSeller,
+                variant: HiveButtonVariant.outlined,
+                height: 38,
+                borderRadius: 10,
+                onPressed: onContactTap,
               ),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

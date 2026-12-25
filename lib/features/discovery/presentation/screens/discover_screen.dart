@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/models/user_model.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cards.dart';
@@ -25,13 +26,13 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final _searchCtrl = TextEditingController();
-  int _activeTab = 0; // 0 = Books, 1 = Readers
   String _readerSort = 'All';
 
   void _clearSearch() {
     _searchCtrl.clear();
     context.read<BookCatalogBloc>()
       ..add(const DiscoverQueryChanged(''))
+      ..add(const DiscoverSearchFieldChanged(BookSearchField.all))
       ..add(const DiscoverFiltersReset());
   }
 
@@ -51,21 +52,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       appBar: const HiveAppBar(),
       body: BlocBuilder<BookCatalogBloc, BookCatalogState>(
         builder: (context, state) {
+          final showBooks = !state.showReaders;
           final books = state.discoverResults;
-          final q = state.searchQuery.trim().toLowerCase();
-          final readers = state.readers.where((r) {
-            if (q.isEmpty) return true;
-            return r.fullName.toLowerCase().contains(q) ||
-                r.username.toLowerCase().contains(q);
-          }).toList();
-          switch (_readerSort) {
-            case 'Name':
-              readers.sort((a, b) => a.fullName.compareTo(b.fullName));
-            case 'Books read':
-              readers.sort((a, b) => b.booksRead.compareTo(a.booksRead));
-            case 'Rate':
-              readers.sort((a, b) => b.sellerRating.compareTo(a.sellerRating));
-          }
+          final readers = state.readerResults(_readerSort);
+          final searchFields = {
+            BookSearchField.all: l10n.sortAll,
+            BookSearchField.title: l10n.sortTitle,
+            BookSearchField.author: l10n.authorLabel,
+            BookSearchField.isbn: l10n.isbnLabel,
+          };
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,49 +80,33 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 14),
-                    Stack(
-                      clipBehavior: Clip.none,
+                    Row(
                       children: [
-                        HiveSearchBar(
-                          controller: _searchCtrl,
-                          hint: _activeTab == 0
-                              ? l10n.searchBooksHint
-                              : l10n.searchReadersHint,
-                          onChanged: (v) => context
-                              .read<BookCatalogBloc>()
-                              .add(DiscoverQueryChanged(v)),
-                          // The filters are about books.
-                          onFilterTap: _activeTab == 0
-                              ? () => context.push(AppRoutes.discoverFilters)
-                              : null,
-                        ),
-                        if (_activeTab == 0 && state.activeFilterCount > 0)
-                          Positioned(
-                            right: 2,
-                            top: -4,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.honey,
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(
-                                  color: AppColors.espresso,
-                                  width: 1.2,
-                                ),
-                              ),
-                              child: Text(
-                                '${state.activeFilterCount}',
-                                style: const TextStyle(
-                                  color: AppColors.espresso,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
+                        Expanded(
+                          child: HiveSearchBar(
+                            controller: _searchCtrl,
+                            hint: !showBooks
+                                ? l10n.searchReadersHint
+                                : state.searchField == BookSearchField.all
+                                    ? l10n.searchBooksHint
+                                    : searchFields[state.searchField]!,
+                            onChanged: (v) => context
+                                .read<BookCatalogBloc>()
+                                .add(DiscoverQueryChanged(v)),
+                            // The filters are about books.
+                            onFilterTap: showBooks
+                                ? () => context.push(AppRoutes.discoverFilters)
+                                : null,
+                            activeFilterCount: state.activeFilterCount,
                           ),
+                        ),
+                        if (showBooks) ...[
+                          const SizedBox(width: 8),
+                          _SearchFieldMenu(
+                            value: state.searchField,
+                            labels: searchFields,
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -136,8 +115,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         (l10n.booksTab, Icons.menu_book_outlined),
                         (l10n.readersTab, Icons.people_outline_rounded),
                       ],
-                      selectedIndex: _activeTab,
-                      onChanged: (i) => setState(() => _activeTab = i),
+                      selectedIndex: showBooks ? 0 : 1,
+                      onChanged: (i) => context
+                          .read<BookCatalogBloc>()
+                          .add(DiscoverTabChanged(showReaders: i == 1)),
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -145,7 +126,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            _activeTab == 0
+                            showBooks
                                 ? l10n.trendingNearYou
                                 : l10n.suggestedReaders,
                             maxLines: 1,
@@ -154,8 +135,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                         ),
                         SortMenu(
-                          value: _activeTab == 0 ? state.sortBy : _readerSort,
-                          options: _activeTab == 0
+                          value: showBooks ? state.sortBy : _readerSort,
+                          options: showBooks
                               ? {
                                   'All': l10n.sortAll,
                                   'Date': l10n.sortDate,
@@ -169,7 +150,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                   'Books read': l10n.booksRead,
                                   'Rate': l10n.sortRate,
                                 },
-                          onSelected: (value) => _activeTab == 0
+                          onSelected: (value) => showBooks
                               ? context
                                   .read<BookCatalogBloc>()
                                   .add(DiscoverSortChanged(value))
@@ -182,7 +163,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 ),
               ),
               Expanded(
-                child: _activeTab == 0
+                child: showBooks
                     ? (books.isEmpty
                         ? _emptyList(
                             HiveEmptyState(
@@ -259,6 +240,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                                 .textTheme
                                                 .bodySmall,
                                           ),
+                                          const SizedBox(height: 4),
+                                          _ReaderRating(reader: reader),
                                         ],
                                       ),
                                     ),
@@ -276,6 +259,75 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Chooses what the search looks at.
+class _SearchFieldMenu extends StatelessWidget {
+  final BookSearchField value;
+  final Map<BookSearchField, String> labels;
+  const _SearchFieldMenu({required this.value, required this.labels});
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<BookSearchField>(
+      tooltip: AppLocalizations.of(context).searchIn,
+      initialValue: value,
+      onSelected: (field) => context
+          .read<BookCatalogBloc>()
+          .add(DiscoverSearchFieldChanged(field)),
+      itemBuilder: (_) => [
+        for (final MapEntry(key: field, value: label) in labels.entries)
+          PopupMenuItem(value: field, child: Text(label)),
+      ],
+      child: Container(
+        height: 50,
+        padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
+        decoration: BoxDecoration(
+          color: context.cardColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: context.borderColor),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(labels[value]!, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(width: 2),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 18,
+              color: context.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReaderRating extends StatelessWidget {
+  final UserModel reader;
+  const _ReaderRating({required this.reader});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    if (reader.sellerReviewCount == 0) {
+      return Text(AppLocalizations.of(context).notRatedYet, style: style);
+    }
+    return Row(
+      children: [
+        const Icon(Icons.star_rounded, size: 15, color: AppColors.star),
+        const SizedBox(width: 4),
+        Text(
+          reader.sellerRating.toStringAsFixed(1),
+          style: style?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: context.textPrimary,
+          ),
+        ),
+      ],
     );
   }
 }

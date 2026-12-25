@@ -30,6 +30,17 @@ class GoalsState extends Equatable {
 
   DateTime? deadlineFor(String bookId) => bookDeadlines[bookId];
 
+  /// The nearest finish date from [today] on among [bookIds], if any.
+  DateTime? nextDeadline(Iterable<String> bookIds, DateTime today) {
+    final start = DateTime(today.year, today.month, today.day);
+    DateTime? next;
+    for (final date in bookIds.map(deadlineFor).nonNulls) {
+      if (date.isBefore(start)) continue;
+      if (next == null || date.isBefore(next)) next = date;
+    }
+    return next;
+  }
+
   GoalsState copyWith({
     int? yearlyTarget,
     int? monthlyTarget,

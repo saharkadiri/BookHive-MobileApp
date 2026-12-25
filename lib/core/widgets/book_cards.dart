@@ -94,23 +94,42 @@ class BookCoverCard extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 2),
-            Row(
-              children: [
-                const Icon(Icons.star_rounded, size: 13, color: AppColors.star),
-                const SizedBox(width: 2),
-                Text(
-                  book.averageRating.toStringAsFixed(1),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: context.textPrimary,
-                      ),
-                ),
-              ],
-            ),
+            _BookRating(book: book, iconSize: 13, fontSize: 11.5),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The average, or "Not rated yet" for a book without ratings.
+class _BookRating extends StatelessWidget {
+  final BookModel book;
+  final double iconSize;
+  final double? fontSize;
+  const _BookRating({required this.book, this.iconSize = 15, this.fontSize});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(Icons.star_rounded, size: iconSize, color: AppColors.star),
+        const SizedBox(width: 3),
+        Flexible(
+          child: Text(
+            book.ratingCount == 0
+                ? AppLocalizations.of(context).notRatedYet
+                : book.averageRating.toStringAsFixed(1),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w700,
+                  color: context.textPrimary,
+                ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -192,22 +211,7 @@ class BookListCard extends StatelessWidget {
                         ),
                   )
                 else
-                  Row(
-                    children: [
-                      const Icon(Icons.star_rounded,
-                          size: 15, color: AppColors.star),
-                      const SizedBox(width: 4),
-                      Text(
-                        book.ratingCount == 0
-                            ? l10n.notRatedYet
-                            : '${book.averageRating.toStringAsFixed(1)} (${book.ratingCount})',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: context.textPrimary,
-                            ),
-                      ),
-                    ],
-                  ),
+                  _BookRating(book: book),
                 const SizedBox(height: 6),
                 if (metaFooter != null)
                   Text(metaFooter!,

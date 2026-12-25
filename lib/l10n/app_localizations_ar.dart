@@ -9,9 +9,6 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'BookHive';
-
-  @override
   String get welcomeEyebrow => 'بيت لكل قارئ';
 
   @override
@@ -79,6 +76,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchBooksHint => 'العنوان، المؤلف، ISBN...';
+
+  @override
+  String get searchIn => 'البحث في';
+
+  @override
+  String get isbnLabel => 'ISBN';
 
   @override
   String get searchReadersHint => 'الاسم أو اسم المستخدم...';
@@ -184,9 +187,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get confirm => 'تأكيد';
-
-  @override
   String get deleteLabel => 'حذف';
 
   @override
@@ -231,9 +231,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bookDetails => 'تفاصيل الكتاب';
-
-  @override
-  String get readingStatus => 'حالة القراءة';
 
   @override
   String get updateProgress => 'تحديث التقدم';
@@ -284,37 +281,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lightMode => 'الوضع الفاتح';
 
   @override
-  String get syncWithCloud => 'المزامنة مع BookHive';
-
-  @override
-  String get syncing => 'جارٍ المزامنة...';
-
-  @override
-  String get connected => 'متصل';
-
-  @override
-  String get offlineOrPendingSync => 'غير متصل أو مزامنة معلقة';
-
-  @override
-  String get syncButton => 'مزامنة';
-
-  @override
-  String get testNotification => 'إرسال إشعار تجريبي';
-
-  @override
-  String get testNotificationHelp => 'تحقق من ظهور الإشعارات على هذا الجهاز.';
-
-  @override
-  String get testNotificationTitle => 'اختبار BookHive';
-
-  @override
-  String get testNotificationBody => 'الإشعارات تعمل على هذا الجهاز.';
-
-  @override
-  String get notificationTestFailed =>
-      'تعذر عرض الإشعار. تحقق من أذونات الإشعارات.';
-
-  @override
   String get currentlyReadingCount => 'تُقرأ حالياً';
 
   @override
@@ -353,12 +319,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get earlierLabel => 'سابقاً';
-
-  @override
-  String get tagBookOptional => 'أضف كتاباً (اختياري)';
-
-  @override
-  String get noBookTagged => 'لم يتم تحديد كتاب';
 
   @override
   String get manageListing => 'إدارة الإعلان';
@@ -469,12 +429,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get postWhatsMind => 'بماذا تفكر؟';
-
-  @override
-  String get postBlurSpoiler => 'إخفاء كحرق للأحداث';
-
-  @override
-  String get postSpoilerHelp => 'حافظ على متعة القراءة — يضغط القراء للكشف.';
 
   @override
   String get postSubmit => 'نشر في الخلية';
@@ -960,9 +914,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contactSeller => 'تواصل مع البائع';
 
   @override
-  String get buyBook => 'شراء الكتاب';
-
-  @override
   String get removeNotification => 'إزالة الإشعار';
 
   @override
@@ -1002,9 +953,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updatedToday => 'تم التحديث اليوم';
 
   @override
-  String get abandonBook => 'التخلي عنه';
-
-  @override
   String get aboutThisCopy => 'عن هذه النسخة';
 
   @override
@@ -1016,20 +964,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get acceptSwapQuestion => 'هل تقبل هذا التبادل؟';
-
-  @override
-  String activeProposals(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n عرض تبادل نشط',
-      few: '$n عروض تبادل نشطة',
-      two: 'عرضا تبادل نشطان',
-      one: 'عرض تبادل نشط واحد',
-      zero: 'لا توجد عروض تبادل نشطة',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get addAnotherExchange => 'إضافة عرض تبادل آخر';
@@ -1253,9 +1187,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get booksThisYear => 'كتب هذا العام';
-
-  @override
-  String get browseExchangeBooks => 'تصفح كتب التبادل';
 
   @override
   String get cancelOrder => 'إلغاء هذا الطلب';
@@ -1502,20 +1433,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emptyShelfTitle => 'هذا الرف فارغ';
-
-  @override
-  String emptyStoreCounts(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: 'لا إعلانات · $n عرضًا نشطًا',
-      few: 'لا إعلانات · $n عروض نشطة',
-      two: 'لا إعلانات · عرضان نشطان',
-      one: 'لا إعلانات · عرض نشط واحد',
-      zero: 'لا توجد إعلانات أو عروض نشطة بعد',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get enterPasswordHint => 'أدخل كلمة المرور';
@@ -2070,9 +1987,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين.';
 
   @override
-  String get pauseBook => 'إيقاف مؤقت';
-
-  @override
   String get paymentHelp =>
       'اطلب من هنا ثم رتّب الدفع مع فريق BookHive. لا يُخصم أي مبلغ داخل التطبيق.';
 
@@ -2255,16 +2169,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get responseRate => 'معدل الرد';
 
   @override
-  String get resumeBook => 'استئناف القراءة';
-
-  @override
   String get retry => 'إعادة المحاولة';
 
   @override
   String get reviewPosted => 'تم نشر رأيك.';
-
-  @override
-  String get reviewProposal => 'مراجعة العرض';
 
   @override
   String reviewReader(String name) {
@@ -2291,9 +2199,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveNote => 'حفظ الملاحظة';
 
   @override
-  String get savedListingsTab => 'المحفوظة';
-
-  @override
   String get searchFinishedHint => 'ابحث في الكتب المنتهية';
 
   @override
@@ -2313,11 +2218,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get selectedLabel => 'محدد';
-
-  @override
-  String sellerRatingLabel(String rating) {
-    return 'تقييم البائع $rating';
-  }
 
   @override
   String get sendLabel => 'إرسال';
@@ -2377,9 +2277,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusLabel => 'الحالة';
 
   @override
-  String get storeFiltersButton => 'تصفية · النوع والحالة والسعر';
-
-  @override
   String storeOf(String name) {
     return 'متجر $name';
   }
@@ -2392,20 +2289,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get termsOfService => 'شروط الاستخدام';
-
-  @override
-  String get toSellEyebrow => 'جاهزة لبيت جديد';
-
-  @override
-  String toSellTabCount(int n) {
-    return 'للبيع · $n';
-  }
-
-  @override
-  String get toSellTitle => 'للبيع';
-
-  @override
-  String get todayWord => 'اليوم';
 
   @override
   String get typeBookDetails => 'كتابة التفاصيل بنفسي';
@@ -2440,7 +2323,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String viewStoreOf(String name) {
-    return 'عرض متجر $name >';
+    return 'عرض متجر $name';
   }
 
   @override

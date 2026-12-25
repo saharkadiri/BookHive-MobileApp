@@ -15,12 +15,12 @@ import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_text_field.dart';
-import '../../../../core/widgets/confirmation_dialog.dart';
 import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/store_bloc.dart';
+import '../widgets/listing_actions.dart';
 
 class ManageListingScreen extends StatefulWidget {
   final String listingId;
@@ -96,29 +96,8 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
   Future<void> _confirmRemove() async {
     final listing = _listing;
     if (listing == null) return;
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await MyConfirmationDialog.show(
-      context,
-      title: l10n.removeListingQuestion,
-      message: l10n.removeListingWarning,
-      highlightText:
-          '${listing.title} · ${localizedListingPrice(l10n, listing)}',
-      confirmLabel: l10n.removeListing,
-    );
-    if (!confirmed || !mounted) return;
-    final result = await addAndWait(
-      context.read<StoreBloc>(),
-      StoreListingRemoved(listing),
-      resultOf: (state) => state.lastResult,
-    );
-    if (!mounted) return;
-    if (result.success) {
-      context.read<BookCatalogBloc>().add(const BooksLoadRequested());
-      MySnackBar.showSuccess(context, l10n.listingRemoved);
-      _leave();
-    } else {
-      MySnackBar.showError(context, result.message);
-    }
+    final removed = await confirmRemoveListing(context, listing);
+    if (removed && mounted) _leave();
   }
 
   void _leave() =>

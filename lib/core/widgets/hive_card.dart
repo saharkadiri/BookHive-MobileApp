@@ -122,8 +122,8 @@ class HiveStatsCard extends StatelessWidget {
             child: Container(
               decoration: i < items.length - 1
                   ? BoxDecoration(
-                      border: Border(
-                        right: BorderSide(color: context.borderColor),
+                      border: BorderDirectional(
+                        end: BorderSide(color: context.borderColor),
                       ),
                     )
                   : null,

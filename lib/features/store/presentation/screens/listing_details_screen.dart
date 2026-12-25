@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/bloc/async_status.dart';
 import '../../../../core/localization/genre_localization.dart';
 import '../../../../core/localization/listing_localization.dart';
@@ -167,7 +166,7 @@ class ListingDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${listing.sellerName} · ${leftToRight('@${listing.sellerUsername}')}',
+                        listing.sellerName,
                         style: text.titleSmall,
                       ),
                       const SizedBox(height: 3),

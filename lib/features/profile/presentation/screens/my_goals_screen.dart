@@ -26,9 +26,6 @@ class MyGoalsScreen extends StatelessWidget {
               .format(DateTime(2026, month)),
       ];
 
-  String _formatToday(DateTime now, List<String> months, String todayLabel) =>
-      '$todayLabel, ${now.day} ${months[now.month - 1]}';
-
   int _daysInMonth(int year, int month) => DateTime(year, month + 1, 0).day;
 
   Future<void> _confirmDelete(
@@ -69,6 +66,10 @@ class MyGoalsScreen extends StatelessWidget {
 
     final yearOptions = [now.year - 1, now.year, now.year + 1];
     final currentReads = libState.activeReading;
+    final nextDeadline = goalsState.nextDeadline(
+      currentReads.map((entry) => entry.book.id),
+      now,
+    );
     final lastMonthDay =
         _daysInMonth(goalsState.selectedYear, goalsState.selectedMonth);
     final selectedMonthName = months[goalsState.selectedMonth - 1];
@@ -155,11 +156,13 @@ class MyGoalsScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                _formatToday(now, months, l10n.todayWord),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              if (nextDeadline != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  fullDate(context, nextDeadline),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 4),
@@ -606,31 +609,6 @@ class _BookDeadlineGoalCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: HiveButton(
-                    label: l10n.editLabel,
-                    variant: HiveButtonVariant.outlined,
-                    height: 40,
-                    borderRadius: 10,
-                    onPressed: onEditTap,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: HiveButton(
-                    label: l10n.deleteLabel,
-                    variant: HiveButtonVariant.outlined,
-                    height: 40,
-                    borderRadius: 10,
-                    foregroundColor: AppColors.danger,
-                    onPressed: onDeleteTap,
-                  ),
-                ),
-              ],
-            ),
           ],
         ],
       ),

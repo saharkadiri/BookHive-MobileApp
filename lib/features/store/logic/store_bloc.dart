@@ -124,7 +124,6 @@ class StoreState extends Equatable {
     final visible = listings.where((l) {
       if (l.status != ListingStatus.available) return false;
       final typeOk = activeFilter == 'All listings' ||
-          (activeFilter == 'Saved' && l.isSaved) ||
           (activeFilter == 'For sale' && l.isForSale) ||
           (activeFilter == 'For exchange' && l.isForExchange);
 

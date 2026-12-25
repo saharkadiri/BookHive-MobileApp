@@ -33,39 +33,33 @@ final class CommunityPostCreated extends CommunityEvent {
   final String text;
   final String? taggedBookId;
   final PickedPhoto? photo;
-  final bool isSpoiler;
 
   const CommunityPostCreated({
     required this.text,
     this.taggedBookId,
     this.photo,
-    this.isSpoiler = false,
   });
 
   @override
-  List<Object?> get props => [text, taggedBookId, photo, isSpoiler];
+  List<Object?> get props => [text, taggedBookId, photo];
 }
 
+/// The tagged book and the spoiler setting of the post stay as they are.
 final class CommunityPostEdited extends CommunityEvent {
   final PostModel post;
   final String text;
-  final String? taggedBookId;
   final PickedPhoto? photo;
   final bool removePhoto;
-  final bool isSpoiler;
 
   const CommunityPostEdited({
     required this.post,
     required this.text,
-    this.taggedBookId,
     this.photo,
     this.removePhoto = false,
-    this.isSpoiler = false,
   });
 
   @override
-  List<Object?> get props =>
-      [post, text, taggedBookId, photo, removePhoto, isSpoiler];
+  List<Object?> get props => [post, text, photo, removePhoto];
 }
 
 final class CommunityPostDeleted extends CommunityEvent {
@@ -267,7 +261,6 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
       text: event.text,
       taggedBookId: event.taggedBookId,
       photo: event.photo,
-      isSpoiler: event.isSpoiler,
     );
     _emitResult(
       emit,
@@ -286,10 +279,8 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
       await _repository.editPost(
         post: event.post,
         text: event.text,
-        taggedBookId: event.taggedBookId,
         photo: event.photo,
         removePhoto: event.removePhoto,
-        isSpoiler: event.isSpoiler,
       ),
     );
   }

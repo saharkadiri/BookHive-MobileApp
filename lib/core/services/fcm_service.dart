@@ -180,32 +180,9 @@ class FcmService {
       final data = jsonDecode(payload ?? '');
       if (data is Map<String, dynamic>) return data;
     } on FormatException {
-      // The test notification has no target.
+      // An alert without data has no target.
     }
     return const {};
-  }
-
-  static Future<void> showTestNotification({
-    required String title,
-    required String body,
-  }) async {
-    await _localNotifications.show(
-      id: _notificationId(),
-      title: title,
-      body: body,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription:
-              'BookHive updates and exchange proposal notifications.',
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-        iOS: DarwinNotificationDetails(),
-      ),
-      payload: 'test',
-    );
   }
 
   static Future<void> syncTokenForUser(
