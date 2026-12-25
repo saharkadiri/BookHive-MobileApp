@@ -78,13 +78,6 @@ final class StoreListingRemoved extends StoreEvent {
   List<Object?> get props => [listing];
 }
 
-final class StoreListingSaveToggled extends StoreEvent {
-  final StoreListingModel listing;
-  const StoreListingSaveToggled(this.listing);
-  @override
-  List<Object?> get props => [listing];
-}
-
 class StoreState extends Equatable {
   final AsyncStatus status;
   final List<StoreListingModel> listings;
@@ -269,7 +262,6 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
     on<StoreListingAdded>(_onAdd);
     on<StoreListingUpdated>(_onUpdate);
     on<StoreListingRemoved>(_onRemove);
-    on<StoreListingSaveToggled>(_onToggleSaved);
   }
 
   Future<void> _onLoad(
@@ -344,21 +336,6 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
     emit(state.copyWith(
       status: res.success ? AsyncStatus.success : AsyncStatus.failure,
       listings: next,
-      errorMessage: res.success ? null : res.message,
-      lastResult: res,
-    ));
-  }
-
-  Future<void> _onToggleSaved(
-    StoreListingSaveToggled event,
-    Emitter<StoreState> emit,
-  ) async {
-    final res = await _storeRepository.toggleSaved(event.listing);
-    emit(state.copyWith(
-      listings: [
-        for (final listing in state.listings)
-          listing.id == event.listing.id ? res.data ?? listing : listing,
-      ],
       errorMessage: res.success ? null : res.message,
       lastResult: res,
     ));

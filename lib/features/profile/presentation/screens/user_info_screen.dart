@@ -3,9 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/localization/genre_localization.dart';
-import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/localization/error_localization.dart';
-import '../../../../core/models/book_model.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/router/app_routes.dart';
@@ -19,7 +17,6 @@ import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
-import '../../../../core/widgets/spoiler_text.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -85,13 +82,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     if (saved && mounted) await _load();
   }
 
-  String _replyTime(AppLocalizations l10n, int? minutes) => switch (minutes) {
-        null => '–',
-        < 60 => l10n.underOneHour,
-        < 1440 => l10n.hoursShort((minutes / 60).round()),
-        _ => l10n.daysShort((minutes / 1440).round()),
-      };
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -127,14 +117,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
       for (final id in _details?.finishedBookIds ?? const <String>[])
         if (catalog.findById(id) case final book?) book,
     ];
-    final reviews = <(BookModel, BookReview)>[
-      for (final book in catalog.books)
-        for (final review in book.reviews)
-          if (review.authorId == widget.userId &&
-              review.comment.trim().isNotEmpty)
-            (book, review),
-    ];
-
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
       body: ListView(
@@ -202,24 +184,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                     style: text.titleSmall?.copyWith(color: context.accentText),
                   ),
                 ],
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _metric('${reader.booksRead}', l10n.booksRead),
-                    _metric('${reader.booksSold}', l10n.booksSold),
-                    _metric(
-                      reader.responseRate == null
-                          ? '–'
-                          : '${reader.responseRate}%',
-                      l10n.responseRate,
-                    ),
-                    _metric(
-                      _replyTime(l10n, reader.replyMinutes),
-                      l10n.averageReply,
-                    ),
-                  ],
-                ),
                 if (!isMe) ...[
                   const SizedBox(height: 16),
                   HiveButton(
@@ -306,39 +270,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
               ),
             ),
           ],
-          if (reviews.isNotEmpty) ...[
-            _section(l10n.bookReviewsTitle),
-            for (final (book, review) in reviews.take(5))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: HiveCard(
-                  onTap: () => context.push(AppRoutes.bookDetailsPath(book.id)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(book.title, style: text.titleSmall),
-                          ),
-                          StarRatingDisplay(
-                            rating: review.rating.toDouble(),
-                            iconSize: 13,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      SpoilerText(text: review.comment),
-                      const SizedBox(height: 6),
-                      Text(
-                        localizedRelativeTime(l10n, review.timeAgo),
-                        style: text.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
           if (listings.isNotEmpty) ...[
             _section(l10n.booksFrom(reader.firstName)),
             for (final listing in listings)
@@ -372,19 +303,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
           Expanded(child: Text(title, style: text.titleMedium)),
           if (trailing != null) Text(trailing, style: text.bodySmall),
           if (action != null) action,
-        ],
-      ),
-    );
-  }
-
-  Widget _metric(String value, String label) {
-    final text = Theme.of(context).textTheme;
-    return Expanded(
-      child: Column(
-        children: [
-          Text(value, style: text.titleMedium),
-          const SizedBox(height: 2),
-          Text(label, textAlign: TextAlign.center, style: text.bodySmall),
         ],
       ),
     );

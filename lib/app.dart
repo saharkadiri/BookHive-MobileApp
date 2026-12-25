@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'core/localization/locale_cubit.dart';
+import 'core/bloc/async_status.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/services/fcm_service.dart';
@@ -57,6 +58,7 @@ class _BookHiveAppState extends State<BookHiveApp> {
           case AuthChangeEvent.passwordRecovery:
             _router.go(AppRoutes.resetPassword);
           case AuthChangeEvent.signedOut:
+            unawaited(ServiceLocator.reminders.cancelAll());
             _router.go(AppRoutes.welcome);
           default:
         }
@@ -146,6 +148,9 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
   late final AppLifecycleListener _lifecycle;
   DateTime _loadedAt = DateTime.now();
 
+  /// The books in the library when it was last read or changed.
+  Set<String>? _libraryBooks;
+
   @override
   void initState() {
     super.initState();
@@ -181,11 +186,13 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
       community.add(const CommunityLoadRequested(reset: true));
       exchanges.load(reset: true);
       packages.clear();
-      goals.loadForUser(userId: user?.id);
-      notifications
-          .add(NotificationsLoadRequested(withReminders: user != null));
+      notifications.add(const NotificationsLoadRequested());
+      _libraryBooks = null;
     }
+    final goalsLoaded =
+        accountChanged ? goals.loadForUser(userId: user?.id) : goals.refresh();
     if (user == null) return;
+    unawaited(goalsLoaded.then((_) => _askForReminders(user.id)));
 
     // Changes made offline must reach the server before it is read again.
     final sync = ServiceLocator.sync;
@@ -201,15 +208,91 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
       library.add(const LibraryLoadRequested());
       community.add(const CommunityLoadRequested());
       exchanges.load();
-      notifications.add(const NotificationsLoadRequested(withReminders: true));
+      notifications.add(const NotificationsLoadRequested());
     }
+  }
+
+  /// Asks the server for reminders, except on a day the phone gives one itself:
+  /// a book must not get two.
+  Future<void> _askForReminders(String userId) async {
+    if (!mounted) return;
+    final today = DateUtils.dateOnly(DateTime.now());
+    final goals = context.read<GoalsCubit>();
+    final notifications = context.read<NotificationsBloc>();
+    if (goals.state.bookDeadlines.containsValue(today) ||
+        await ServiceLocator.reminders.hasOneToday(userId)) {
+      return;
+    }
+    if (!mounted || context.read<AuthBloc>().state.user?.id != userId) return;
+    notifications.add(const NotificationsLoadRequested(withReminders: true));
+  }
+
+  void _onLibraryChanged(LibraryState library) {
+    if (library.status != AsyncStatus.success) return;
+    final before = _libraryBooks;
+    final books = {for (final entry in library.entries) entry.book.id};
+    _libraryBooks = books;
+    final changedHere = library.lastResult != null;
+    // Until changes made offline are sent, the server can be behind.
+    if (!changedHere && ServiceLocator.sync.hasPendingChanges) return;
+    unawaited(context.read<GoalsCubit>().followLibrary(
+      finished: {for (final entry in library.finished) entry.book.id},
+      addedOrRemoved: changedHere && before != null
+          ? before.difference(books).union(books.difference(before))
+          : const {},
+    ));
+  }
+
+  /// Keeps the reminders on the phone the same as the dates in My Goals.
+  void _planReminders() {
+    final auth = context.read<AuthBloc>().state;
+    final user = auth.user;
+    if (user == null) {
+      if (auth.status == AsyncStatus.success) {
+        unawaited(ServiceLocator.reminders.cancelAll());
+      }
+      return;
+    }
+    final goals = context.read<GoalsCubit>().state;
+    final library = context.read<LibraryBloc>().state;
+    final isLoaded = goals.userId == user.id &&
+        (library.status == AsyncStatus.success || library.entries.isNotEmpty);
+    if (!isLoaded || !ServiceLocator.isAuthenticated) return;
+    final l10n = lookupAppLocalizations(context.read<LocaleCubit>().state);
+    unawaited(ServiceLocator.reminders.plan(user.id, [
+      for (final entry in goals.booksToFinish(library))
+        if (goals.deadlineFor(entry.book.id) case final day?)
+          (
+            bookId: entry.book.id,
+            day: day,
+            text: l10n.finishDayReminder(entry.book.title),
+          ),
+    ]));
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (previous, current) => previous.user?.id != current.user?.id,
-      listener: (_, __) => _load(accountChanged: true),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) =>
+              previous.user?.id != current.user?.id,
+          listener: (_, __) => _load(accountChanged: true),
+        ),
+        BlocListener<LibraryBloc, LibraryState>(
+          listener: (_, library) => _onLibraryChanged(library),
+        ),
+        BlocListener<AuthBloc, AuthState>(
+            listener: (_, __) => _planReminders()),
+        BlocListener<LibraryBloc, LibraryState>(
+          listener: (_, __) => _planReminders(),
+        ),
+        BlocListener<GoalsCubit, GoalsState>(
+          listener: (_, __) => _planReminders(),
+        ),
+        BlocListener<LocaleCubit, Locale>(
+            listener: (_, __) => _planReminders()),
+      ],
       child: widget.child,
     );
   }

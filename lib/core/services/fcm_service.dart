@@ -8,9 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../config/app_config.dart';
 import 'push_registration.dart';
+import 'reading_reminders.dart';
+import 'service_locator.dart';
 
 @pragma('vm:entry-point')
 Future<void> bookHiveFcmBackgroundHandler(RemoteMessage message) async {
@@ -30,6 +33,12 @@ class FcmService {
 
   static const _channelId = 'bookhive_notifications';
   static const _channelName = 'BookHive notifications';
+  static const _alertDetails = AndroidNotificationDetails(
+    _channelId,
+    _channelName,
+    importance: Importance.high,
+    priority: Priority.high,
+  );
   static final _localNotifications = FlutterLocalNotificationsPlugin();
   static final _taps = StreamController<Map<String, dynamic>>.broadcast();
   static final _foregroundMessages =
@@ -44,7 +53,7 @@ class FcmService {
 
   static bool _starting = false;
   static bool _listening = false;
-  static bool _localNotificationsReady = false;
+  static Future<void>? _localNotificationsReady;
   static bool _allowed = false;
   static AppLifecycleListener? _lifecycle;
 
@@ -135,8 +144,9 @@ class FcmService {
     }
   }
 
-  static void _showMessage(RemoteMessage message) {
+  static Future<void> _showMessage(RemoteMessage message) async {
     _foregroundMessages.add(message);
+    if (await _isSecondReminder(message.data)) return;
     final title = message.notification?.title ??
         message.data['title']?.toString() ??
         'BookHive';
@@ -144,24 +154,37 @@ class FcmService {
         message.notification?.body ?? message.data['body']?.toString() ?? '';
     if (message.notification == null && body.isEmpty) return;
 
-    _localNotifications.show(
+    await _localNotifications.show(
       id: _notificationId(),
       title: title,
       body: body,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-      ),
+      notificationDetails: const NotificationDetails(android: _alertDetails),
       payload: jsonEncode(message.data),
     );
   }
 
+  /// True for a reading reminder when the phone reminds of that book itself.
+  static Future<bool> _isSecondReminder(Map<String, dynamic> data) async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    final bookId = data['target_book_id'];
+    if (data['type'] != 'readingReminder' ||
+        userId == null ||
+        bookId is! String) {
+      return false;
+    }
+    return !await sl<ReadingReminders>().claimToday(userId, bookId);
+  }
+
   static Future<void> _startLocalNotifications() async {
-    if (_localNotificationsReady) return;
+    try {
+      await (_localNotificationsReady ??= _setUpLocalNotifications());
+    } catch (_) {
+      _localNotificationsReady = null;
+      rethrow;
+    }
+  }
+
+  static Future<void> _setUpLocalNotifications() async {
     await _localNotifications.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -170,7 +193,6 @@ class FcmService {
       onDidReceiveNotificationResponse: (response) =>
           _opened(_decodePayload(response.payload)),
     );
-    _localNotificationsReady = true;
     final launch = await _localNotifications.getNotificationAppLaunchDetails();
     if (launch?.didNotificationLaunchApp ?? false) {
       _opened(_decodePayload(launch?.notificationResponse?.payload));
@@ -201,6 +223,40 @@ class FcmService {
       // An alert without data has no target.
     }
     return const {};
+  }
+
+  static Future<bool> _alertsAllowed() async {
+    if (!_hasAlerts) return false;
+    final android = _localNotifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    return await android?.areNotificationsEnabled() ?? true;
+  }
+
+  static Future<void> _scheduleAlert({
+    required int id,
+    required DateTime at,
+    required String text,
+    required Map<String, dynamic> data,
+  }) async {
+    if (!_hasAlerts) return;
+    await _startLocalNotifications();
+    await _localNotifications.zonedSchedule(
+      id: id,
+      title: 'BookHive',
+      body: text,
+      // A moment in time, so it does not matter which zone names it.
+      scheduledDate: tz.TZDateTime.from(at, tz.UTC),
+      notificationDetails: const NotificationDetails(android: _alertDetails),
+      // Exact alarms would need another permission.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: jsonEncode(data),
+    );
+  }
+
+  static Future<void> _cancelAlert(int id) async {
+    if (!_hasAlerts) return;
+    await _startLocalNotifications();
+    await _localNotifications.cancel(id: id);
   }
 
   static Future<bool> _isOnline() async {
@@ -244,4 +300,24 @@ class FcmService {
       debugPrint('FCM token removal skipped: $error');
     }
   }
+}
+
+/// The alarms of this phone.
+class LocalAlarms implements PhoneAlarms {
+  const LocalAlarms();
+
+  @override
+  Future<bool> isAllowed() => FcmService._alertsAllowed();
+
+  @override
+  Future<void> schedule({
+    required int id,
+    required DateTime at,
+    required String text,
+    required Map<String, dynamic> data,
+  }) =>
+      FcmService._scheduleAlert(id: id, at: at, text: text, data: data);
+
+  @override
+  Future<void> cancel(int id) => FcmService._cancelAlert(id);
 }

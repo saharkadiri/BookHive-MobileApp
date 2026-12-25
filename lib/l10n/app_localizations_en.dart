@@ -456,14 +456,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalsFinishBy => 'Finish a book by...';
 
   @override
-  String get goalsFinishLine => 'Give your current reads a little finish line.';
+  String get goalsFinishLine => 'Give your books a little finish line.';
 
   @override
-  String get goalsNoCurrentBooks => 'No books currently reading';
+  String get goalsNoCurrentBooks => 'No books here yet';
 
   @override
   String get goalsMarkReading =>
-      'Mark a book as Currently Reading in Discover or My Library to give it a finish-by date.';
+      'Start reading a book, or add one you want to read, to give it a finish-by date.';
 
   @override
   String get goalsOpenLibrary => 'Open My Library';
@@ -1102,9 +1102,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorLabel => 'Author';
 
   @override
-  String get averageReply => 'Avg. reply';
-
-  @override
   String awaitingReply(String name) {
     return 'Awaiting $name\'s reply';
   }
@@ -1165,9 +1162,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookRemoved => 'Book removed from your library.';
 
   @override
-  String get bookReviewsTitle => 'Book reviews';
-
-  @override
   String get bookStaysYours => 'Your book stays yours until you both agree.';
 
   @override
@@ -1191,9 +1185,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String booksFrom(String name) {
     return 'Books from $name';
   }
-
-  @override
-  String get booksSold => 'Books sold';
 
   @override
   String get booksThisYear => 'books this year';
@@ -1342,11 +1333,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String daysShort(int n) {
-    return '$n d';
-  }
-
-  @override
   String get declineSwap => 'Decline';
 
   @override
@@ -1363,7 +1349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteGoalWarning =>
-      'Remove this finishing goal? Your book and reading history will stay in My Library.';
+      'This takes the book out of this section and deletes its finish-by date. The book and your progress stay in My Library.';
 
   @override
   String get deleteNote => 'Delete note';
@@ -1398,9 +1384,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get durationYearly => 'Yearly';
-
-  @override
-  String get editDeadline => 'Edit deadline';
 
   @override
   String get editGoalTitle => 'Edit Goal';
@@ -1589,11 +1572,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSearchHint => 'Search books, authors...';
 
   @override
-  String hoursShort(int n) {
-    return '$n hr';
-  }
-
-  @override
   String get keepBrowsing => 'Keep browsing';
 
   @override
@@ -1639,9 +1617,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingSavedChanges => 'Listing updated.';
-
-  @override
-  String get listingUnsaved => 'Removed from your saved listings.';
 
   @override
   String get makePrivate => 'Make private';
@@ -2161,9 +2136,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendLink => 'Resend link';
 
   @override
-  String get responseRate => 'Response rate';
-
-  @override
   String get retry => 'Try again';
 
   @override
@@ -2184,9 +2156,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveChanges => 'Save Changes';
-
-  @override
-  String get saveListing => 'Save this listing';
 
   @override
   String get saveNewPassword => 'Save new password';
@@ -2290,13 +2259,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeBookDetails => 'Type the details myself';
 
   @override
-  String get underOneHour => '<1 hr';
-
-  @override
   String get unreadLabel => 'Unread';
-
-  @override
-  String get unsaveListing => 'Remove from saved';
 
   @override
   String get usernameLabel => 'Username';
@@ -2468,5 +2431,17 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 like',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get addGoalBook => 'Add a book';
+
+  @override
+  String get noGoalBooksToAdd =>
+      'No books to add. Save a book as Want to Read, and it will appear here.';
+
+  @override
+  String finishDayReminder(String book) {
+    return 'Today is the day you planned to finish $book.';
   }
 }

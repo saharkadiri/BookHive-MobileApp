@@ -152,9 +152,9 @@
   "goalsThisYear": "This year",
   "goalsThisMonth": "This month",
   "goalsFinishBy": "Finish a book by...",
-  "goalsFinishLine": "Give your current reads a little finish line.",
-  "goalsNoCurrentBooks": "No books currently reading",
-  "goalsMarkReading": "Mark a book as Currently Reading in Discover or My Library to give it a finish-by date.",
+  "goalsFinishLine": "Give your books a little finish line.",
+  "goalsNoCurrentBooks": "No books here yet",
+  "goalsMarkReading": "Start reading a book, or add one you want to read, to give it a finish-by date.",
   "goalsOpenLibrary": "Open My Library",
   "goalsSavedNote": "Saves your book targets and finish-by dates.",
   "goalsReadBooks": "I want to read\nbooks",
@@ -675,7 +675,6 @@
   "anyLabel": "Any",
   "arrangeHandover": "Agree on the handover together",
   "authorLabel": "Author",
-  "averageReply": "Avg. reply",
   "awaitingReply": "Awaiting {name}'s reply",
   "@awaitingReply": {
     "placeholders": {
@@ -702,7 +701,6 @@
   "bookLanguageLabel": "Book language",
   "bookPaused": "Paused",
   "bookRemoved": "Book removed from your library.",
-  "bookReviewsTitle": "Book reviews",
   "bookStaysYours": "Your book stays yours until you both agree.",
   "bookTitleLabel": "Book title",
   "booksCount": "{n, plural, =1{1 book} other{{n} books}}",
@@ -722,7 +720,6 @@
       }
     }
   },
-  "booksSold": "Books sold",
   "booksThisYear": "books this year",
   "cancelOrder": "Cancel this order",
   "changeCover": "Change cover",
@@ -795,20 +792,12 @@
       }
     }
   },
-  "daysShort": "{n} d",
-  "@daysShort": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "declineSwap": "Decline",
   "declineSwapHelp": "The reader will be told that you declined.",
   "declineSwapQuestion": "Decline this exchange?",
   "deleteGoal": "Delete goal",
   "deleteGoalQuestion": "Delete goal?",
-  "deleteGoalWarning": "Remove this finishing goal? Your book and reading history will stay in My Library.",
+  "deleteGoalWarning": "This takes the book out of this section and deletes its finish-by date. The book and your progress stay in My Library.",
   "deleteNote": "Delete note",
   "deleteNoteQuestion": "Delete note?",
   "deleteNoteWarning": "This removes the note from your reading journal. Your book and any shared posts stay unchanged.",
@@ -826,7 +815,6 @@
     }
   },
   "durationYearly": "Yearly",
-  "editDeadline": "Edit deadline",
   "editGoalTitle": "Edit Goal",
   "editLabel": "Edit",
   "editList": "Edit list",
@@ -929,14 +917,6 @@
   "handoverLabel": "Handover preference",
   "homeNoBooks": "There are no books in this category yet.",
   "homeSearchHint": "Search books, authors...",
-  "hoursShort": "{n} hr",
-  "@hoursShort": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "keepBrowsing": "Keep browsing",
   "lastRead": "Last read: {when}",
   "@lastRead": {
@@ -974,7 +954,6 @@
   "listingRemoved": "Listing removed.",
   "listingSaved": "Listing saved.",
   "listingSavedChanges": "Listing updated.",
-  "listingUnsaved": "Removed from your saved listings.",
   "makePrivate": "Make private",
   "markAsFinished": "Mark as finished",
   "memberSince": "Member since {year}",
@@ -1297,7 +1276,6 @@
   "removePicture": "Remove picture",
   "reportSent": "Report sent. This post is hidden from your feed.",
   "resendLink": "Resend link",
-  "responseRate": "Response rate",
   "retry": "Try again",
   "reviewPosted": "Review posted.",
   "reviewReader": "Review {name}",
@@ -1311,7 +1289,6 @@
   "reviewReaderHelp": "Share your experience after a purchase or an exchange.",
   "reviewReaderHint": "Was the book as described? Was the reader easy to reach?",
   "saveChanges": "Save Changes",
-  "saveListing": "Save this listing",
   "saveNewPassword": "Save new password",
   "saveNote": "Save Note",
   "searchFinishedHint": "Search finished books",
@@ -1371,9 +1348,7 @@
   "swapDeclined": "Exchange declined",
   "termsOfService": "Terms of Service",
   "typeBookDetails": "Type the details myself",
-  "underOneHour": "<1 hr",
   "unreadLabel": "Unread",
-  "unsaveListing": "Remove from saved",
   "usernameLabel": "Username",
   "usernameRule": "Use 3 to 30 letters, numbers, dots or underscores.",
   "verificationSentTo": "Link sent to",
@@ -1462,6 +1437,16 @@
     "placeholders": {
       "n": {
         "type": "int"
+      }
+    }
+  },
+  "addGoalBook": "Add a book",
+  "noGoalBooksToAdd": "No books to add. Save a book as Want to Read, and it will appear here.",
+  "finishDayReminder": "Today is the day you planned to finish {book}.",
+  "@finishDayReminder": {
+    "placeholders": {
+      "book": {
+        "type": "String"
       }
     }
   }

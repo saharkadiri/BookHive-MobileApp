@@ -462,15 +462,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goalsFinishBy => 'Terminer un livre avant…';
 
   @override
-  String get goalsFinishLine =>
-      'Fixez une date d’échéance à vos lectures en cours.';
+  String get goalsFinishLine => 'Fixez une date d’échéance à vos livres.';
 
   @override
-  String get goalsNoCurrentBooks => 'Aucun livre en cours de lecture';
+  String get goalsNoCurrentBooks => 'Aucun livre ici pour le moment';
 
   @override
   String get goalsMarkReading =>
-      'Indiquez « En cours de lecture » dans Découvrir ou Ma bibliothèque pour fixer une date d’échéance.';
+      'Commencez un livre, ou ajoutez-en un que vous voulez lire, pour lui fixer une date d’échéance.';
 
   @override
   String get goalsOpenLibrary => 'Ouvrir ma bibliothèque';
@@ -1099,9 +1098,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authorLabel => 'Auteur';
 
   @override
-  String get averageReply => 'Réponse moy.';
-
-  @override
   String awaitingReply(String name) {
     return 'En attente de la réponse de $name';
   }
@@ -1162,9 +1158,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookRemoved => 'Livre retiré de votre bibliothèque.';
 
   @override
-  String get bookReviewsTitle => 'Avis sur des livres';
-
-  @override
   String get bookStaysYours =>
       'Votre livre reste à vous tant que vous n’êtes pas d’accord tous les deux.';
 
@@ -1189,9 +1182,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String booksFrom(String name) {
     return 'Les livres de $name';
   }
-
-  @override
-  String get booksSold => 'Livres vendus';
 
   @override
   String get booksThisYear => 'livres cette année';
@@ -1340,11 +1330,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String daysShort(int n) {
-    return '$n j';
-  }
-
-  @override
   String get declineSwap => 'Refuser';
 
   @override
@@ -1361,7 +1346,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteGoalWarning =>
-      'Retirer cette date de fin ? Votre livre et votre historique restent dans Ma bibliothèque.';
+      'Le livre sera retiré de cette section et sa date de fin supprimée. Le livre et votre progression restent dans Ma bibliothèque.';
 
   @override
   String get deleteNote => 'Supprimer la note';
@@ -1396,9 +1381,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get durationYearly => 'Annuel';
-
-  @override
-  String get editDeadline => 'Modifier la date';
 
   @override
   String get editGoalTitle => 'Modifier l’objectif';
@@ -1590,11 +1572,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeSearchHint => 'Livres, auteurs...';
 
   @override
-  String hoursShort(int n) {
-    return '$n h';
-  }
-
-  @override
   String get keepBrowsing => 'Continuer à parcourir';
 
   @override
@@ -1640,9 +1617,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listingSavedChanges => 'Annonce mise à jour.';
-
-  @override
-  String get listingUnsaved => 'Retirée de vos annonces enregistrées.';
 
   @override
   String get makePrivate => 'Rendre privée';
@@ -2169,9 +2143,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resendLink => 'Renvoyer le lien';
 
   @override
-  String get responseRate => 'Taux de réponse';
-
-  @override
   String get retry => 'Réessayer';
 
   @override
@@ -2192,9 +2163,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get saveChanges => 'Enregistrer';
-
-  @override
-  String get saveListing => 'Enregistrer cette annonce';
 
   @override
   String get saveNewPassword => 'Enregistrer le mot de passe';
@@ -2298,13 +2266,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get typeBookDetails => 'Saisir les informations';
 
   @override
-  String get underOneHour => '<1 h';
-
-  @override
   String get unreadLabel => 'Non lu';
-
-  @override
-  String get unsaveListing => 'Retirer des enregistrées';
 
   @override
   String get usernameLabel => 'Nom d’utilisateur';
@@ -2472,5 +2434,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String likesCount(int n) {
     return '$n j’aime';
+  }
+
+  @override
+  String get addGoalBook => 'Ajouter un livre';
+
+  @override
+  String get noGoalBooksToAdd =>
+      'Aucun livre à ajouter. Mettez un livre dans « À lire » et il apparaîtra ici.';
+
+  @override
+  String finishDayReminder(String book) {
+    return 'C’est aujourd’hui que vous aviez prévu de finir $book.';
   }
 }

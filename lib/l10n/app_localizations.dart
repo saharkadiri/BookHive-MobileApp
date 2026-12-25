@@ -973,19 +973,19 @@ abstract class AppLocalizations {
   /// No description provided for @goalsFinishLine.
   ///
   /// In en, this message translates to:
-  /// **'Give your current reads a little finish line.'**
+  /// **'Give your books a little finish line.'**
   String get goalsFinishLine;
 
   /// No description provided for @goalsNoCurrentBooks.
   ///
   /// In en, this message translates to:
-  /// **'No books currently reading'**
+  /// **'No books here yet'**
   String get goalsNoCurrentBooks;
 
   /// No description provided for @goalsMarkReading.
   ///
   /// In en, this message translates to:
-  /// **'Mark a book as Currently Reading in Discover or My Library to give it a finish-by date.'**
+  /// **'Start reading a book, or add one you want to read, to give it a finish-by date.'**
   String get goalsMarkReading;
 
   /// No description provided for @goalsOpenLibrary.
@@ -1978,12 +1978,6 @@ abstract class AppLocalizations {
   /// **'Author'**
   String get authorLabel;
 
-  /// No description provided for @averageReply.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg. reply'**
-  String get averageReply;
-
   /// No description provided for @awaitingReply.
   ///
   /// In en, this message translates to:
@@ -2098,12 +2092,6 @@ abstract class AppLocalizations {
   /// **'Book removed from your library.'**
   String get bookRemoved;
 
-  /// No description provided for @bookReviewsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Book reviews'**
-  String get bookReviewsTitle;
-
   /// No description provided for @bookStaysYours.
   ///
   /// In en, this message translates to:
@@ -2133,12 +2121,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Books from {name}'**
   String booksFrom(String name);
-
-  /// No description provided for @booksSold.
-  ///
-  /// In en, this message translates to:
-  /// **'Books sold'**
-  String get booksSold;
 
   /// No description provided for @booksThisYear.
   ///
@@ -2344,12 +2326,6 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{1 day overdue} other{{n} days overdue}}'**
   String daysOverdue(int n);
 
-  /// No description provided for @daysShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} d'**
-  String daysShort(int n);
-
   /// No description provided for @declineSwap.
   ///
   /// In en, this message translates to:
@@ -2383,7 +2359,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteGoalWarning.
   ///
   /// In en, this message translates to:
-  /// **'Remove this finishing goal? Your book and reading history will stay in My Library.'**
+  /// **'This takes the book out of this section and deletes its finish-by date. The book and your progress stay in My Library.'**
   String get deleteGoalWarning;
 
   /// No description provided for @deleteNote.
@@ -2445,12 +2421,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yearly'**
   String get durationYearly;
-
-  /// No description provided for @editDeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit deadline'**
-  String get editDeadline;
 
   /// No description provided for @editGoalTitle.
   ///
@@ -2794,12 +2764,6 @@ abstract class AppLocalizations {
   /// **'Search books, authors...'**
   String get homeSearchHint;
 
-  /// No description provided for @hoursShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} hr'**
-  String hoursShort(int n);
-
   /// No description provided for @keepBrowsing.
   ///
   /// In en, this message translates to:
@@ -2877,12 +2841,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listing updated.'**
   String get listingSavedChanges;
-
-  /// No description provided for @listingUnsaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Removed from your saved listings.'**
-  String get listingUnsaved;
 
   /// No description provided for @makePrivate.
   ///
@@ -3724,12 +3682,6 @@ abstract class AppLocalizations {
   /// **'Resend link'**
   String get resendLink;
 
-  /// No description provided for @responseRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Response rate'**
-  String get responseRate;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -3765,12 +3717,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Changes'**
   String get saveChanges;
-
-  /// No description provided for @saveListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Save this listing'**
-  String get saveListing;
 
   /// No description provided for @saveNewPassword.
   ///
@@ -3958,23 +3904,11 @@ abstract class AppLocalizations {
   /// **'Type the details myself'**
   String get typeBookDetails;
 
-  /// No description provided for @underOneHour.
-  ///
-  /// In en, this message translates to:
-  /// **'<1 hr'**
-  String get underOneHour;
-
   /// No description provided for @unreadLabel.
   ///
   /// In en, this message translates to:
   /// **'Unread'**
   String get unreadLabel;
-
-  /// No description provided for @unsaveListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from saved'**
-  String get unsaveListing;
 
   /// No description provided for @usernameLabel.
   ///
@@ -4251,6 +4185,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, =1{1 like} other{{n} likes}}'**
   String likesCount(int n);
+
+  /// No description provided for @addGoalBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a book'**
+  String get addGoalBook;
+
+  /// No description provided for @noGoalBooksToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'No books to add. Save a book as Want to Read, and it will appear here.'**
+  String get noGoalBooksToAdd;
+
+  /// No description provided for @finishDayReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is the day you planned to finish {book}.'**
+  String finishDayReminder(String book);
 }
 
 class _AppLocalizationsDelegate

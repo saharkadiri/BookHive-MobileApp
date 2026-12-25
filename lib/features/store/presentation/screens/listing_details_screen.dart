@@ -8,7 +8,6 @@ import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/bloc_result.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
@@ -16,7 +15,6 @@ import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_dialogs.dart';
 import '../../../../core/widgets/hive_sheet.dart';
-import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/exchange_cubit.dart';
@@ -25,27 +23,6 @@ import '../../logic/store_bloc.dart';
 class ListingDetailsScreen extends StatelessWidget {
   final String listingId;
   const ListingDetailsScreen({super.key, required this.listingId});
-
-  Future<void> _toggleSaved(
-    BuildContext context,
-    StoreListingModel listing,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final result = await addAndWait(
-      context.read<StoreBloc>(),
-      StoreListingSaveToggled(listing),
-      resultOf: (state) => state.lastResult,
-    );
-    if (!context.mounted) return;
-    if (result.success) {
-      MySnackBar.showSuccess(
-        context,
-        listing.isSaved ? l10n.listingUnsaved : l10n.listingSaved,
-      );
-    } else {
-      MySnackBar.showError(context, result.message);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,22 +47,7 @@ class ListingDetailsScreen extends StatelessWidget {
     final isOwn = listing.sellerId == userId;
 
     return Scaffold(
-      appBar: HiveAppBar(
-        showBack: true,
-        extraActions: [
-          if (!isOwn)
-            IconButton(
-              tooltip: listing.isSaved ? l10n.unsaveListing : l10n.saveListing,
-              onPressed: () => _toggleSaved(context, listing),
-              icon: Icon(
-                listing.isSaved
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                color: listing.isSaved ? AppColors.honey : null,
-              ),
-            ),
-        ],
-      ),
+      appBar: const HiveAppBar(showBack: true),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),

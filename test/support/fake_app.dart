@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bookhive_mvp/app.dart';
 import 'package:bookhive_mvp/core/database/db_helper.dart';
 import 'package:bookhive_mvp/core/services/media_service.dart';
+import 'package:bookhive_mvp/core/services/reading_reminders.dart';
 import 'package:bookhive_mvp/core/services/service_locator.dart';
 import 'package:bookhive_mvp/core/services/sync_service.dart';
 import 'package:bookhive_mvp/features/auth/data/auth_repository.dart';
@@ -100,6 +101,34 @@ Row shelfRow(Row book, String status, {int page = 0}) => {
       'reading_notes': const <Row>[],
     };
 
+/// The alarms of a phone, without the phone.
+class FakeAlarms implements PhoneAlarms {
+  final Map<int, ({DateTime at, String text, Map<String, dynamic> data})>
+      planned = {};
+  bool allowed = true;
+
+  /// The planned time of each book.
+  Map<String, DateTime> get times => {
+        for (final alarm in planned.values)
+          alarm.data['target_book_id'] as String: alarm.at,
+      };
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<void> schedule({
+    required int id,
+    required DateTime at,
+    required String text,
+    required Map<String, dynamic> data,
+  }) async =>
+      planned[id] = (at: at, text: text, data: data);
+
+  @override
+  Future<void> cancel(int id) async => planned.remove(id);
+}
+
 /// Answers the app like the database: it keeps rows and changes them.
 class FakeServer {
   final Map<String, List<Row>> tables;
@@ -107,11 +136,21 @@ class FakeServer {
   /// Every change the app asked for, as "METHOD table" and the values sent.
   final List<(String, Object?)> changes = [];
 
+  /// Fails every request, like a phone without internet.
+  bool isOffline = false;
+
   FakeServer(this.tables);
 
   List<Row> rows(String table) => tables.putIfAbsent(table, () => []);
 
+  static const _keys = {
+    'library_entries': ['user_id', 'book_id'],
+    'book_deadlines': ['user_id', 'book_id'],
+    'reading_goals': ['user_id'],
+  };
+
   Future<http.Response> answer(http.Request request) async {
+    if (isOffline) throw http.ClientException('No internet');
     final table = request.url.pathSegments.last;
     final body = request.body.isEmpty ? null : jsonDecode(request.body);
     var result = rows(table)
@@ -134,9 +173,7 @@ class FakeServer {
         for (final row in result) {
           final old = rows(table)
               .where((r) =>
-                  table == 'library_entries' &&
-                  r['user_id'] == row['user_id'] &&
-                  r['book_id'] == row['book_id'])
+                  _keys[table]?.every((key) => r[key] == row[key]) ?? false)
               .firstOrNull;
           if (old != null) {
             old.addAll(row);
@@ -219,6 +256,10 @@ Future<void> startApp(
   String? route,
   String language = 'en',
   bool dark = false,
+  FakeAlarms? alarms,
+
+  /// Opens the app again with what it kept on the phone.
+  bool restart = false,
 }) async {
   // The sign-in link plugin has no phone to talk to here.
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -229,15 +270,21 @@ Future<void> startApp(
     ..physicalSize = const Size(412, 915)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({
-    'bookhive_locale_code': language,
-    if (dark) 'bookhive_theme_mode': 'dark',
-  });
+  if (restart) {
+    await tester.pumpWidget(const SizedBox());
+  } else {
+    SharedPreferences.setMockInitialValues({
+      'bookhive_locale_code': language,
+      if (dark) 'bookhive_theme_mode': 'dark',
+    });
+  }
   await tester.runAsync(() async {
     await ServiceLocator.setup();
     final client = await server.signedInClient();
     await sl.unregister<SupabaseClient>();
     sl.registerSingleton<SupabaseClient>(client);
+    await sl.unregister<ReadingReminders>();
+    sl.registerSingleton(ReadingReminders(alarms ?? FakeAlarms()));
     await sl.resetLazySingleton<SyncService>();
     await sl.resetLazySingleton<MediaService>();
     await sl.resetLazySingleton<AuthRepository>();
@@ -249,7 +296,9 @@ Future<void> startApp(
     await sl.resetLazySingleton<ExchangeRepository>();
     await sl.resetLazySingleton<ProfileRepository>();
     await sl.resetLazySingleton<PackageRepository>();
+    if (restart) return;
     DbHelper.instance
+      ..pendingMutations.clear()
       ..books.clear()
       ..readers.clear()
       ..listings.clear()

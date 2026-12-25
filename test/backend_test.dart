@@ -340,7 +340,7 @@ void main() {
     expect(await community.fetchPost(post.id), isNull);
   });
 
-  test('A book is listed for sale, saved, changed and removed', () async {
+  test('A book is listed for sale, changed and removed', () async {
     lina = await _logIn('lina');
     await ServiceLocator.library
         .setBookStatus(book: ninaBook, status: ReadingStatus.wantToRead);
@@ -360,7 +360,6 @@ void main() {
     final seen = (await store.fetchListings())
         .firstWhere((item) => item.id == listing.id);
     expect(seen.sellerPhone, '0555 11 22 33');
-    expect((await store.toggleSaved(seen)).data!.isSaved, isTrue);
     expect((await store.updateListing(seen.copyWith(priceDa: 1))).success,
         isFalse);
     final review = await ServiceLocator.profiles.reviewSeller(
@@ -374,13 +373,7 @@ void main() {
     expect(reader.reader.recentFeedback.single.comment, 'Fast and kind.');
 
     await _logIn('nina');
-    expect(
-      await _alerts(),
-      containsAll([
-        NotificationType.listingSaved,
-        NotificationType.sellerReviewed,
-      ]),
-    );
+    expect(await _alerts(), contains(NotificationType.sellerReviewed));
     final changed = await store.updateListing(
       listing.copyWith(priceDa: 1200, status: ListingStatus.sold),
     );

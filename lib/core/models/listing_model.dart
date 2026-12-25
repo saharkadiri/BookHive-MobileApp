@@ -30,7 +30,6 @@ class StoreListingModel extends Equatable {
   final String? sellerAvatarUrl;
   final String? photoUrl;
   final String? coverUrl;
-  final bool isSaved;
   final bool isBoosted; // seller has Premium Plus
   final bool isSponsored; // seller has the Advertising package
   final Color coverStartColor;
@@ -61,7 +60,6 @@ class StoreListingModel extends Equatable {
     this.sellerAvatarUrl,
     this.photoUrl,
     this.coverUrl,
-    this.isSaved = false,
     this.isBoosted = false,
     this.isSponsored = false,
     required this.coverStartColor,
@@ -95,7 +93,6 @@ class StoreListingModel extends Equatable {
     String? exchangeNote,
     ListingStatus? status,
     String? photoUrl,
-    bool? isSaved,
   }) {
     return StoreListingModel(
       id: id,
@@ -121,7 +118,6 @@ class StoreListingModel extends Equatable {
       sellerAvatarUrl: sellerAvatarUrl,
       photoUrl: photoUrl ?? this.photoUrl,
       coverUrl: coverUrl,
-      isSaved: isSaved ?? this.isSaved,
       isBoosted: isBoosted,
       isSponsored: isSponsored,
       coverStartColor: coverStartColor,
@@ -161,7 +157,6 @@ class StoreListingModel extends Equatable {
       sellerAvatarUrl: json['sellerAvatarUrl'] as String?,
       photoUrl: json['photoUrl'] as String?,
       coverUrl: json['coverUrl'] as String?,
-      isSaved: json['isSaved'] as bool? ?? false,
       isBoosted: json['isBoosted'] as bool? ?? false,
       isSponsored: json['isSponsored'] as bool? ?? false,
       coverStartColor:
@@ -197,7 +192,6 @@ class StoreListingModel extends Equatable {
         'sellerAvatarUrl': sellerAvatarUrl,
         'photoUrl': photoUrl,
         'coverUrl': coverUrl,
-        'isSaved': isSaved,
         'isBoosted': isBoosted,
         'isSponsored': isSponsored,
         'coverStartColor': coverStartColor.toARGB32(),
@@ -221,6 +215,5 @@ class StoreListingModel extends Equatable {
         sellerId,
         sellerPhone,
         photoUrl,
-        isSaved,
       ];
 }

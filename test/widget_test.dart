@@ -195,7 +195,7 @@ void main() {
     expect(reloaded.state.monthlyTarget, 3);
     expect(reloaded.state.deadlineFor('book_1'), DateTime(2026, 11, 20));
 
-    await reloaded.removeBookDeadline('book_1');
+    await reloaded.removeBook('book_1');
     expect(reloaded.state.deadlineFor('book_1'), isNull);
     await reloaded.close();
   });

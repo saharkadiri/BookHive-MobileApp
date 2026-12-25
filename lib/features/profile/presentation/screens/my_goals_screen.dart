@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/localization/date_localization.dart';
+import '../../../../core/localization/reading_status_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -12,6 +13,7 @@ import '../../../../core/widgets/confirmation_dialog.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
+import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../logic/goals_cubit.dart';
@@ -41,10 +43,23 @@ class MyGoalsScreen extends StatelessWidget {
       confirmLabel: l10n.deleteGoal,
     );
     if (!confirmed || !context.mounted) return;
-    await context.read<GoalsCubit>().removeBookDeadline(entry.book.id);
+    await context.read<GoalsCubit>().removeBook(entry.book.id);
     if (context.mounted) {
       MySnackBar.showInfo(context, l10n.goalDeleted(entry.book.title));
     }
+  }
+
+  /// The date page adds the book, once a date is saved.
+  Future<void> _addBook(
+    BuildContext context,
+    List<LibraryEntryModel> books,
+  ) async {
+    final bookId = await showHiveSheet<String>(
+      context,
+      builder: (_) => _GoalBookPicker(books: books),
+    );
+    if (bookId == null || !context.mounted) return;
+    context.push(AppRoutes.editGoalPath(bookId));
   }
 
   @override
@@ -65,9 +80,9 @@ class MyGoalsScreen extends StatelessWidget {
     );
 
     final yearOptions = [now.year - 1, now.year, now.year + 1];
-    final currentReads = libState.activeReading;
+    final booksToFinish = goalsState.booksToFinish(libState);
     final nextDeadline = goalsState.nextDeadline(
-      currentReads.map((entry) => entry.book.id),
+      booksToFinish.map((entry) => entry.book.id),
       now,
     );
     final lastMonthDay =
@@ -171,7 +186,7 @@ class MyGoalsScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-          if (currentReads.isEmpty)
+          if (booksToFinish.isEmpty)
             HiveCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,9 +212,10 @@ class MyGoalsScreen extends StatelessWidget {
               ),
             )
           else
-            ...currentReads.map((entry) {
+            ...booksToFinish.map((entry) {
               final deadline = goalsState.deadlineFor(entry.book.id);
               return Padding(
+                key: ValueKey(entry.book.id),
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _BookDeadlineGoalCard(
                   entry: entry,
@@ -208,13 +224,20 @@ class MyGoalsScreen extends StatelessWidget {
                       deadline == null ? null : fullDate(context, deadline),
                   onEditTap: () =>
                       context.push(AppRoutes.editGoalPath(entry.book.id)),
-                  onDeleteTap: deadline == null
-                      ? null
-                      : () => _confirmDelete(context, entry),
+                  onDeleteTap: () => _confirmDelete(context, entry),
                 ),
               );
             }),
-          const SizedBox(height: 8),
+          if (booksToFinish.isEmpty) const SizedBox(height: 12),
+          HiveButton(
+            label: l10n.addGoalBook,
+            leadingIcon: Icons.add_rounded,
+            variant: HiveButtonVariant.outlined,
+            height: 46,
+            borderRadius: 12,
+            onPressed: () => _addBook(context, goalsState.booksToAdd(libState)),
+          ),
+          const SizedBox(height: 16),
           Center(
             child: Text(
               l10n.goalsSavedNote,
@@ -426,14 +449,14 @@ class _BookDeadlineGoalCard extends StatelessWidget {
   final DateTime? deadline;
   final String? formattedDate;
   final VoidCallback onEditTap;
-  final VoidCallback? onDeleteTap;
+  final VoidCallback onDeleteTap;
 
   const _BookDeadlineGoalCard({
     required this.entry,
     required this.deadline,
     required this.formattedDate,
     required this.onEditTap,
-    this.onDeleteTap,
+    required this.onDeleteTap,
   });
 
   @override
@@ -516,20 +539,19 @@ class _BookDeadlineGoalCard extends StatelessWidget {
                   onSelected: (value) {
                     if (value == 'edit') {
                       onEditTap();
-                    } else if (value == 'delete' && onDeleteTap != null) {
-                      onDeleteTap!();
+                    } else {
+                      onDeleteTap();
                     }
                   },
                   itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'edit',
-                      child: Text(l10n.editDeadline),
+                      child: Text(l10n.editLabel),
                     ),
-                    if (onDeleteTap != null)
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text(l10n.deleteGoal),
-                      ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l10n.deleteLabel),
+                    ),
                   ],
                 ),
               ],
@@ -612,6 +634,54 @@ class _BookDeadlineGoalCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Gives the id of the book the reader wants to finish by a date.
+class _GoalBookPicker extends StatelessWidget {
+  final List<LibraryEntryModel> books;
+  const _GoalBookPicker({required this.books});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HiveSheetHeader(title: l10n.addGoalBook),
+        const SizedBox(height: 8),
+        if (books.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Text(
+              l10n.noGoalBooksToAdd,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        for (final LibraryEntryModel(:book, :status) in books)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: BookCoverArt.book(
+              book,
+              width: 38,
+              height: 56,
+              borderRadius: 6,
+            ),
+            title:
+                Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+              '${book.author} · ${localizedReadingShelf(l10n, status)}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: Icon(
+              Icons.add_circle_outline_rounded,
+              color: context.accentText,
+            ),
+            onTap: () => Navigator.of(context).pop(book.id),
+          ),
+      ],
     );
   }
 }

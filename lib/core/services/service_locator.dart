@@ -11,7 +11,9 @@ import '../../features/store/data/exchange_repository.dart';
 import '../../features/store/data/store_repository.dart';
 import '../database/db_helper.dart';
 import '../config/app_config.dart';
+import 'fcm_service.dart';
 import 'media_service.dart';
+import 'reading_reminders.dart';
 import 'sync_service.dart';
 
 final GetIt sl = GetIt.instance;
@@ -41,6 +43,9 @@ class ServiceLocator {
       ..registerSingleton<SupabaseClient>(supabase)
       ..registerLazySingleton<SyncService>(
         () => SyncService(sl<DbHelper>(), sl<SupabaseClient>()),
+      )
+      ..registerLazySingleton<ReadingReminders>(
+        () => ReadingReminders(const LocalAlarms()),
       )
       ..registerLazySingleton<MediaService>(
         () => MediaService(sl<SupabaseClient>()),
@@ -93,5 +98,6 @@ class ServiceLocator {
   static ExchangeRepository get exchanges => sl<ExchangeRepository>();
   static ProfileRepository get profiles => sl<ProfileRepository>();
   static PackageRepository get packages => sl<PackageRepository>();
+  static ReadingReminders get reminders => sl<ReadingReminders>();
   static SyncService get sync => sl<SyncService>();
 }

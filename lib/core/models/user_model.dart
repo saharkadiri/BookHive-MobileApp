@@ -63,10 +63,7 @@ class UserModel extends Equatable {
   final List<String> favoriteGenres;
   final double sellerRating;
   final int sellerReviewCount;
-  final int booksSold;
   final int booksRead;
-  final int? responseRate; // percent of exchange offers answered
-  final int? replyMinutes; // average time to answer one
   final Map<int, int> ratingBreakdown;
   final List<UserFeedback> recentFeedback;
 
@@ -83,10 +80,7 @@ class UserModel extends Equatable {
     this.favoriteGenres = const [],
     this.sellerRating = 0,
     this.sellerReviewCount = 0,
-    this.booksSold = 0,
     this.booksRead = 0,
-    this.responseRate,
-    this.replyMinutes,
     this.ratingBreakdown = const {},
     this.recentFeedback = const [],
   });
@@ -120,10 +114,7 @@ class UserModel extends Equatable {
       favoriteGenres: favoriteGenres ?? this.favoriteGenres,
       sellerRating: sellerRating,
       sellerReviewCount: sellerReviewCount,
-      booksSold: booksSold,
       booksRead: booksRead,
-      responseRate: responseRate,
-      replyMinutes: replyMinutes,
       ratingBreakdown: ratingBreakdown ?? this.ratingBreakdown,
       recentFeedback: recentFeedback ?? this.recentFeedback,
     );
@@ -147,10 +138,7 @@ class UserModel extends Equatable {
           .toList(),
       sellerRating: (row['seller_rating'] as num?)?.toDouble() ?? 0,
       sellerReviewCount: (row['seller_review_count'] as num?)?.toInt() ?? 0,
-      booksSold: (row['books_sold'] as num?)?.toInt() ?? 0,
       booksRead: (row['books_read'] as num?)?.toInt() ?? 0,
-      responseRate: (row['response_rate'] as num?)?.toInt(),
-      replyMinutes: (row['reply_minutes'] as num?)?.toInt(),
     );
   }
 
@@ -176,10 +164,7 @@ class UserModel extends Equatable {
           .toList(),
       sellerRating: (json['sellerRating'] as num?)?.toDouble() ?? 0,
       sellerReviewCount: (json['sellerReviewCount'] as num?)?.toInt() ?? 0,
-      booksSold: (json['booksSold'] as num?)?.toInt() ?? 0,
       booksRead: (json['booksRead'] as num?)?.toInt() ?? 0,
-      responseRate: (json['responseRate'] as num?)?.toInt(),
-      replyMinutes: (json['replyMinutes'] as num?)?.toInt(),
       ratingBreakdown: breakdown,
       recentFeedback: (json['recentFeedback'] as List<dynamic>? ?? [])
           .map((e) => UserFeedback.fromJson(e as Map<String, dynamic>))
@@ -200,10 +185,7 @@ class UserModel extends Equatable {
         'favoriteGenres': favoriteGenres,
         'sellerRating': sellerRating,
         'sellerReviewCount': sellerReviewCount,
-        'booksSold': booksSold,
         'booksRead': booksRead,
-        'responseRate': responseRate,
-        'replyMinutes': replyMinutes,
         'ratingBreakdown':
             ratingBreakdown.map((k, v) => MapEntry(k.toString(), v)),
         'recentFeedback': recentFeedback.map((f) => f.toJson()).toList(),
@@ -223,7 +205,6 @@ class UserModel extends Equatable {
         favoriteGenres,
         sellerRating,
         sellerReviewCount,
-        booksSold,
         booksRead,
         ratingBreakdown,
         recentFeedback,

@@ -453,14 +453,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goalsFinishBy => 'إنهاء كتاب قبل...';
 
   @override
-  String get goalsFinishLine => 'حدد خط نهاية صغيرًا لقراءاتك الحالية.';
+  String get goalsFinishLine => 'حدد خط نهاية صغيرًا لكتبك.';
 
   @override
-  String get goalsNoCurrentBooks => 'لا توجد كتب قيد القراءة';
+  String get goalsNoCurrentBooks => 'لا توجد كتب هنا بعد';
 
   @override
   String get goalsMarkReading =>
-      'ضع كتابًا في «قيد القراءة» من صفحة الاكتشاف أو مكتبتي لتحديد موعد إنهائه.';
+      'ابدأ قراءة كتاب، أو أضف كتابًا تريد قراءته، لتحديد موعد إنهائه.';
 
   @override
   String get goalsOpenLibrary => 'فتح مكتبتي';
@@ -1090,9 +1090,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authorLabel => 'المؤلف';
 
   @override
-  String get averageReply => 'متوسط الرد';
-
-  @override
   String awaitingReply(String name) {
     return 'بانتظار رد $name';
   }
@@ -1152,9 +1149,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookRemoved => 'تمت إزالة الكتاب من مكتبتك.';
 
   @override
-  String get bookReviewsTitle => 'آراء حول الكتب';
-
-  @override
   String get bookStaysYours => 'يبقى كتابك لك حتى تتفقا معًا.';
 
   @override
@@ -1181,9 +1175,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String booksFrom(String name) {
     return 'كتب $name';
   }
-
-  @override
-  String get booksSold => 'كتب مباعة';
 
   @override
   String get booksThisYear => 'كتب هذا العام';
@@ -1340,11 +1331,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String daysShort(int n) {
-    return '$n ي';
-  }
-
-  @override
   String get declineSwap => 'رفض';
 
   @override
@@ -1361,7 +1347,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteGoalWarning =>
-      'إزالة هدف الإنهاء هذا؟ سيبقى كتابك وسجل قراءتك في مكتبتي.';
+      'سيُزال الكتاب من هذا القسم ويُحذف موعد إنهائه. سيبقى الكتاب وتقدمك في مكتبتي.';
 
   @override
   String get deleteNote => 'حذف الملاحظة';
@@ -1403,9 +1389,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get durationYearly => 'سنوي';
-
-  @override
-  String get editDeadline => 'تعديل الموعد';
 
   @override
   String get editGoalTitle => 'تعديل الهدف';
@@ -1593,11 +1576,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeSearchHint => 'ابحث عن كتب أو مؤلفين...';
 
   @override
-  String hoursShort(int n) {
-    return '$n س';
-  }
-
-  @override
   String get keepBrowsing => 'متابعة التصفح';
 
   @override
@@ -1642,9 +1620,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get listingSavedChanges => 'تم تحديث الإعلان.';
-
-  @override
-  String get listingUnsaved => 'تمت الإزالة من إعلاناتك المحفوظة.';
 
   @override
   String get makePrivate => 'جعلها خاصة';
@@ -2166,9 +2141,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resendLink => 'إعادة إرسال الرابط';
 
   @override
-  String get responseRate => 'معدل الرد';
-
-  @override
   String get retry => 'إعادة المحاولة';
 
   @override
@@ -2188,9 +2160,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveChanges => 'حفظ التغييرات';
-
-  @override
-  String get saveListing => 'حفظ هذا الإعلان';
 
   @override
   String get saveNewPassword => 'حفظ كلمة المرور الجديدة';
@@ -2294,13 +2263,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get typeBookDetails => 'كتابة التفاصيل بنفسي';
 
   @override
-  String get underOneHour => '<1 س';
-
-  @override
   String get unreadLabel => 'غير مقروء';
-
-  @override
-  String get unsaveListing => 'إزالة من المحفوظة';
 
   @override
   String get usernameLabel => 'اسم المستخدم';
@@ -2472,5 +2435,17 @@ class AppLocalizationsAr extends AppLocalizations {
       zero: 'لا إعجابات',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get addGoalBook => 'إضافة كتاب';
+
+  @override
+  String get noGoalBooksToAdd =>
+      'لا توجد كتب لإضافتها. ضع كتابًا في «أريد قراءتها» وسيظهر هنا.';
+
+  @override
+  String finishDayReminder(String book) {
+    return 'اليوم هو الموعد الذي خططت فيه لإنهاء $book.';
   }
 }

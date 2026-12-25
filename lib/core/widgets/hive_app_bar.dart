@@ -18,7 +18,6 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool isNotificationsPage;
   final VoidCallback? onBack;
   final VoidCallback? onSettingsTap;
-  final List<Widget>? extraActions;
 
   const HiveAppBar({
     super.key,
@@ -29,7 +28,6 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.isNotificationsPage = false,
     this.onBack,
     this.onSettingsTap,
-    this.extraActions,
   });
 
   @override
@@ -73,7 +71,6 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : (showBrand && !showBack ? const BookHiveBrandMark() : null),
       actions: [
-        if (extraActions != null) ...extraActions!,
         _NotificationBellButton(
           unreadCount: unreadCount,
           isActive: isNotificationsPage,

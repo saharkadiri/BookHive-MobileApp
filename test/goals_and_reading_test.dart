@@ -82,13 +82,11 @@ void main() {
     // Each card keeps its own date.
     expect(find.text(label(inDays(5))), findsNWidgets(2));
     expect(find.textContaining('Today'), findsNothing);
-    expect(find.text('Edit'), findsNothing);
-    expect(find.text('Delete'), findsNothing);
 
     await tester.tap(find.byIcon(Icons.more_horiz_rounded).first);
     await settle(tester);
-    expect(find.text('Edit deadline'), findsOneWidget);
-    expect(find.text('Delete goal'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
   });
 
   testWidgets('My Goals should show no date when no book has one',

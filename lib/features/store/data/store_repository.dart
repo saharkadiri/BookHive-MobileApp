@@ -36,7 +36,7 @@ class StoreRepository {
     final rows = await query.order('created_at', ascending: false);
     if (rows.isEmpty) return const [];
 
-    final [books, sellers, contacts, packages, saved] = await Future.wait([
+    final [books, sellers, contacts, packages] = await Future.wait([
       _supabase
           .from('books')
           .select()
@@ -47,7 +47,6 @@ class StoreRepository {
           .inFilter('id', {for (final row in rows) row['seller_id']}.toList()),
       _supabase.from('marketplace_seller_contacts').select('listing_id, phone'),
       _supabase.from('seller_packages').select(),
-      _supabase.from('saved_listings').select('listing_id'),
     ]);
 
     final booksById = {for (final row in books) row['id']: row};
@@ -56,7 +55,6 @@ class StoreRepository {
     final phones = {
       for (final row in contacts) row['listing_id']: row['phone'] as String,
     };
-    final savedIds = {for (final row in saved) row['listing_id']};
 
     final listings = <StoreListingModel>[];
     for (final row in rows) {
@@ -97,7 +95,6 @@ class StoreRepository {
           sellerReviewCount:
               (seller['seller_review_count'] as num?)?.toInt() ?? 0,
           sellerAvatarUrl: seller['avatar_url'] as String?,
-          isSaved: savedIds.contains(row['id']),
           isBoosted: package['is_boosted'] as bool? ?? false,
           isSponsored: package['is_advertiser'] as bool? ?? false,
           coverStartColor: book.coverStartColor,
@@ -222,29 +219,6 @@ class StoreRepository {
       _db.listings.removeWhere((item) => item.id == listing.id);
       await _db.persistAll();
       return ReturnResult.ok(message: 'Listing removed.');
-    } on Exception catch (error) {
-      return ReturnResult.error(errorMessage(error));
-    }
-  }
-
-  Future<ReturnResult<StoreListingModel>> toggleSaved(
-    StoreListingModel listing,
-  ) async {
-    final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) {
-      return ReturnResult.error('Sign in to save a listing.');
-    }
-    try {
-      final saved = _supabase.from('saved_listings');
-      if (listing.isSaved) {
-        await saved.delete().eq('user_id', userId).eq('listing_id', listing.id);
-      } else {
-        await saved.insert({'user_id': userId, 'listing_id': listing.id});
-      }
-      return ReturnResult.ok(
-        message: listing.isSaved ? 'Listing unsaved.' : 'Listing saved.',
-        data: listing.copyWith(isSaved: !listing.isSaved),
-      );
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }
