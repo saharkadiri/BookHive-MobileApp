@@ -72,7 +72,9 @@ flutter test test/backend_test.dart \
 To test an upgrade, run `supabase/tests/live_layout.sql` (the layout of the live project) on an empty local database, then the migrations, then `supabase/tests/after_live_layout_test.sql`. `old_layout.sql` and `after_old_layout_test.sql` do the same for an older, assumed layout.
 
 ## Sign a release
-The Android app id is `com.bookhivedz.app`. Release builds need your own key:
+The Android app id is `com.bookhivedz.app`. Release builds need your own key, and stop with an error when `android/key.properties` is missing.
+
+On the main PC, double-click `C:\BookHive-keys\make-key.bat` once: it does steps 1 and 2. By hand:
 
 1. Create it once, outside the project, with the `keytool` that comes with Android Studio:
    ```

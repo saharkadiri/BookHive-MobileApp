@@ -8,9 +8,9 @@ plugins {
 }
 
 // Your signing key. This file is ignored by git; the README explains how to fill it in.
+val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties().apply {
-    val file = rootProject.file("key.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
+    if (keyPropertiesFile.exists()) keyPropertiesFile.inputStream().use { load(it) }
 }
 
 android {
@@ -42,8 +42,7 @@ android {
 
     signingConfigs {
         create("release") {
-            // Without key.properties the build stops here instead of making an unsigned app.
-            storeFile = file(keyProperties.getProperty("storeFile") ?: "key.properties-is-missing")
+            storeFile = keyProperties.getProperty("storeFile")?.let { file(it) }
             storePassword = keyProperties.getProperty("storePassword")
             keyAlias = keyProperties.getProperty("keyAlias")
             keyPassword = keyProperties.getProperty("keyPassword")
@@ -60,6 +59,18 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// Stops an APK or app bundle early instead of leaving it unsigned.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        if (!keyPropertiesFile.exists()) {
+            throw GradleException(
+                "Your signing key is not set up: $keyPropertiesFile is missing. " +
+                    "See \"Sign a release\" in README.md.",
+            )
+        }
     }
 }
 
