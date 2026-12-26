@@ -9,12 +9,12 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/bloc_result.dart';
-import '../../../../core/widgets/bookhive_artwork.dart';
 import '../../../../core/widgets/confirmation_dialog.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
+import '../../../../core/widgets/paper.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -95,120 +95,48 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          Stack(
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: HoneycombPatternPainter(
-                    lineColor: context.borderColor.withAlpha(110),
-                    hexRadius: 24,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+            child: Column(
+              children: [
+                ReaderCard(
+                  code: user?.id ?? '',
+                  avatar: GestureDetector(
+                    onTap: () => _pickProfileImage(context),
+                    child: ReaderCircleAvatar(
+                      initials: user?.initials ?? 'BH',
+                      radius: 38,
+                      showEditBadge: true,
+                      badgeIcon: Icons.add_a_photo_outlined,
+                      imageUrl: user?.avatarUrl,
+                    ),
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                child: Column(
-                  children: [
-                    GestureDetector(
-                      onTap: () => _pickProfileImage(context),
-                      child: ReaderCircleAvatar(
-                        initials: user?.initials ?? 'BH',
-                        radius: 42,
-                        showEditBadge: true,
-                        badgeIcon: Icons.add_a_photo_outlined,
-                        imageUrl: user?.avatarUrl,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      user?.fullName ?? '',
-                      style:
-                          Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                fontFamily: AppFonts.serif,
-                              ),
-                    ),
-                    const SizedBox(height: 4),
+                  name: user?.fullName ?? '',
+                  facts: [
                     if (user?.username.isNotEmpty == true)
-                      Text(
-                        leftToRight('@${user!.username}'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    const SizedBox(height: 6),
-                    if (user?.bio.isNotEmpty == true)
-                      Text(
-                        '“${user!.bio}”',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontStyle: FontStyle.italic,
-                              fontFamily: AppFonts.serif,
-                            ),
-                      ),
-                    if (user?.favoriteGenres.isNotEmpty == true) ...[
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        alignment: WrapAlignment.center,
-                        children:
-                            user!.favoriteGenres.asMap().entries.map((entry) {
-                          final isFirst = entry.key == 0;
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isFirst
-                                  ? AppColors.honeySoft
-                                  : context.cardColor,
-                              borderRadius: BorderRadius.circular(99),
-                              border: Border.all(color: context.borderColor),
-                            ),
-                            child: Text(
-                              localizedGenre(l10n, entry.value),
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: isFirst
-                                    ? AppColors.espresso
-                                    : context.textPrimary,
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    if (user != null && user.city.isNotEmpty)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.place_outlined,
-                              size: 14, color: context.textSecondary),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              user.city,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    const SizedBox(height: 16),
-                    HiveButton(
-                      label: l10n.editProfile,
-                      leadingIcon: Icons.edit_outlined,
-                      variant: HiveButtonVariant.secondary,
-                      borderRadius: 14,
-                      height: 46,
-                      onPressed: user == null
-                          ? null
-                          : () => showEditProfileSheet(context, user),
-                    ),
+                      leftToRight('@${user!.username}'),
+                    if (user?.city.isNotEmpty == true) user!.city,
+                  ],
+                  bio: user?.bio ?? '',
+                  genres: [
+                    for (final genre
+                        in user?.favoriteGenres ?? const <String>[])
+                      localizedGenre(l10n, genre),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                HiveButton(
+                  label: l10n.editProfile,
+                  leadingIcon: Icons.edit_outlined,
+                  variant: HiveButtonVariant.secondary,
+                  borderRadius: 14,
+                  height: 46,
+                  onPressed: user == null
+                      ? null
+                      : () => showEditProfileSheet(context, user),
+                ),
+              ],
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -233,6 +161,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _QuickNavTile(
+                      icon: Icons.flag_rounded,
                       title: l10n.myGoals,
                       metric: goals.yearlyTarget > 0
                           ? '${libState.finishedIn(now.year)} / ${goals.yearlyTarget}'
@@ -250,6 +179,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _QuickNavTile(
+                      icon: Icons.auto_stories_rounded,
                       title: l10n.myLibraryTitle,
                       metric: '${libState.finished.length}',
                       subtitle: l10n.finishedBooks,
@@ -263,6 +193,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _QuickNavTile(
+                      icon: Icons.storefront_rounded,
                       title: l10n.myShop,
                       metric: '${myListings.length}',
                       subtitle: l10n.activeListings,
@@ -281,7 +212,6 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: HiveSectionHeader(
               title: l10n.postsLabel,
-              fontFamily: AppFonts.serif,
               actionLabel: l10n.seeAll,
               onActionTap: () => context.push(AppRoutes.yourPosts),
             ),
@@ -321,6 +251,7 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _QuickNavTile extends StatelessWidget {
+  final IconData icon;
   final String title;
   final String metric;
   final String subtitle;
@@ -328,6 +259,7 @@ class _QuickNavTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const _QuickNavTile({
+    required this.icon,
     required this.title,
     required this.metric,
     required this.subtitle,
@@ -344,33 +276,30 @@ class _QuickNavTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded,
-                  size: 14, color: context.textSecondary),
-            ],
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: context.woodColor,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 20, color: AppColors.honeySoft),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
           Text(
             metric,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(
             subtitle,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style:
                 Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
@@ -381,7 +310,7 @@ class _QuickNavTile extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style:
-                Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
+                Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
           ),
         ],
       ),

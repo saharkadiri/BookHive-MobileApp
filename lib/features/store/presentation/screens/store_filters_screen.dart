@@ -103,9 +103,7 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
         children: [
           Text(
             l10n.storeFiltersTitle,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontFamily: AppFonts.serif,
-                ),
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 4),
           Text(

@@ -154,6 +154,25 @@ String notificationSentence(AppLocalizations l10n, NotificationModel item) {
   };
 }
 
+IconData _iconOf(NotificationType type) => switch (type) {
+      NotificationType.exchangeAccepted ||
+      NotificationType.exchangeProposal ||
+      NotificationType.exchangeDeclined =>
+        Icons.swap_horiz_rounded,
+      NotificationType.reviewLiked ||
+      NotificationType.postLiked =>
+        Icons.favorite_rounded,
+      NotificationType.postCommented ||
+      NotificationType.bookCommented =>
+        Icons.chat_bubble_rounded,
+      NotificationType.listingSaved ||
+      NotificationType.wishlistForSale =>
+        Icons.storefront_rounded,
+      NotificationType.readingReminder => Icons.auto_stories_rounded,
+      NotificationType.sellerReviewed => Icons.star_rounded,
+      NotificationType.packageActivated => Icons.workspace_premium_rounded,
+    };
+
 class _NotificationTile extends StatelessWidget {
   final NotificationModel item;
   final VoidCallback onTap;
@@ -170,8 +189,11 @@ class _NotificationTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: item.isRead ? Colors.transparent : context.surfaceAltColor,
-        borderRadius: BorderRadius.circular(14),
+        color: item.isRead ? context.cardColor : context.surfaceAltColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: context.borderColor),
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
@@ -180,11 +202,33 @@ class _NotificationTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                HexAvatar(
-                  initials: item.actorName.isEmpty
-                      ? 'HB'
-                      : initialsOf(item.actorName),
-                  size: 42,
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    HexAvatar(
+                      initials: item.actorName.isEmpty
+                          ? 'HB'
+                          : initialsOf(item.actorName),
+                      size: 42,
+                    ),
+                    PositionedDirectional(
+                      end: -5,
+                      bottom: -3,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.honey,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: context.cardColor),
+                        ),
+                        child: Icon(
+                          _iconOf(item.type),
+                          size: 12,
+                          color: AppColors.espresso,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(width: 12),
                 Expanded(

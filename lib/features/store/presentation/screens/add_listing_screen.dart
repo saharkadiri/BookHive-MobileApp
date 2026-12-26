@@ -252,6 +252,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
               Text('${l10n.filterCategoryGenre} *', style: text.titleSmall),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 initialValue: _genre,
                 items: [
                   for (final genre in AppGenres.bookCategories)

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/book_model.dart';
 import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
@@ -15,6 +14,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/book_cover_art.dart';
+import '../../../../core/widgets/cover_stage.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_card.dart';
@@ -508,12 +508,7 @@ class _BookHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final cloth = BookCloth.of(
-      book.title,
-      book.coverStartColor,
-      book.coverEndColor,
-      book.coverTextColor,
-    );
+    final cover = BookCoverArt.book(book, width: 140, height: 210);
     final facts = [
       if (book.year > 0) '${book.year}',
       if (book.genre.isNotEmpty) localizedGenre(l10n, book.genre),
@@ -522,69 +517,53 @@ class _BookHero extends StatelessWidget {
     return Stack(
       alignment: Alignment.topCenter,
       children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 150,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(AppDimensions.radiusLg),
-              ),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.alphaBlend(
-                      cloth.start.withAlpha(150), context.cardColor),
-                  context.cardColor,
-                ],
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
-          child: Column(
-            children: [
-              BookCoverArt.book(book, width: 140, height: 210),
-              const SizedBox(height: 18),
-              Text(
-                book.title,
-                textAlign: TextAlign.center,
-                style: text.headlineMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.byAuthor(book.author),
-                textAlign: TextAlign.center,
-                style: text.bodyMedium?.copyWith(color: context.textSecondary),
-              ),
-              const SizedBox(height: 10),
-              StarRatingDisplay(
-                rating: book.averageRating,
-                iconSize: 19,
-                suffixText:
-                    '${book.averageRating.toStringAsFixed(1)} (${book.ratingCount})',
-              ),
-              if (facts.isNotEmpty) ...[
-                const SizedBox(height: 10),
+        CoverStage(
+          cloth: cover.cloth,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+            child: Column(
+              children: [
+                cover,
+                const SizedBox(height: 18),
                 Text(
-                  facts.join(' · '),
+                  book.title,
                   textAlign: TextAlign.center,
-                  style: text.bodySmall,
+                  style: text.headlineMedium,
                 ),
-              ],
-              if (book.tags.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  book.tags.map((tag) => localizedGenre(l10n, tag)).join(' · '),
+                  l10n.byAuthor(book.author),
                   textAlign: TextAlign.center,
-                  style: text.titleSmall?.copyWith(color: context.accentText),
+                  style:
+                      text.bodyMedium?.copyWith(color: context.textSecondary),
                 ),
+                const SizedBox(height: 10),
+                StarRatingDisplay(
+                  rating: book.averageRating,
+                  iconSize: 19,
+                  suffixText:
+                      '${book.averageRating.toStringAsFixed(1)} (${book.ratingCount})',
+                ),
+                if (facts.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    facts.join(' · '),
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall,
+                  ),
+                ],
+                if (book.tags.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    book.tags
+                        .map((tag) => localizedGenre(l10n, tag))
+                        .join(' · '),
+                    textAlign: TextAlign.center,
+                    style: text.titleSmall?.copyWith(color: context.accentText),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         PositionedDirectional(

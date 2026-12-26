@@ -10,6 +10,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/confirmation_dialog.dart';
+import '../../../../core/widgets/book_progress.dart';
+import '../../../../core/widgets/goal_shelf.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
@@ -96,9 +98,7 @@ class MyGoalsScreen extends StatelessWidget {
         children: [
           Text(
             l10n.goalsHeadline,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontFamily: AppFonts.rounded,
-                ),
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 4),
           Text(
@@ -278,7 +278,6 @@ class _GoalTargetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final progress = target <= 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
     final pillBg =
         context.isDark ? const Color(0xFF2B2314) : const Color(0xFFF6E7BD);
 
@@ -394,15 +393,7 @@ class _GoalTargetCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 7,
-              backgroundColor: context.borderColor.withAlpha(110),
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.honey),
-            ),
-          ),
+          GoalShelf(completed: completed, target: target),
           const SizedBox(height: 10),
           Text(
             footerText,
@@ -492,70 +483,62 @@ class _BookDeadlineGoalCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.surfaceAltColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.borderColor),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BookCoverArt.book(book, width: 58, height: 82),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        book.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.byAuthor(book.author),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        deadline == null
-                            ? l10n.percentReadNoDeadline(entry.progressPercent)
-                            : l10n.readingDeadline,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  icon: Icon(
-                    Icons.more_horiz_rounded,
-                    color: context.textSecondary,
-                  ),
-                  onSelected: (value) {
-                    if (value == 'edit') {
-                      onEditTap();
-                    } else {
-                      onDeleteTap();
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Text(l10n.editLabel),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BookCoverArt.book(book, width: 72, height: 108),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      book.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Text(l10n.deleteLabel),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.byAuthor(book.author),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      deadline == null
+                          ? l10n.percentReadNoDeadline(entry.progressPercent)
+                          : l10n.readingDeadline,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    BookProgress(value: entry.progress),
                   ],
                 ),
-              ],
-            ),
+              ),
+              PopupMenuButton<String>(
+                icon: Icon(
+                  Icons.more_horiz_rounded,
+                  color: context.textSecondary,
+                ),
+                onSelected: (value) {
+                  if (value == 'edit') {
+                    onEditTap();
+                  } else {
+                    onDeleteTap();
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Text(l10n.editLabel),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(l10n.deleteLabel),
+                  ),
+                ],
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           if (deadline == null)

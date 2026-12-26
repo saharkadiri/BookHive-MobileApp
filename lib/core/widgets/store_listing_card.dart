@@ -8,6 +8,7 @@ import 'book_cover_art.dart';
 import 'hex_avatar.dart';
 import 'hive_button.dart';
 import 'hive_card.dart';
+import 'paper.dart';
 
 class StoreListingCard extends StatelessWidget {
   final StoreListingModel listing;
@@ -46,10 +47,10 @@ class StoreListingCard extends StatelessWidget {
             children: [
               BookCoverArt.listing(
                 listing,
-                width: 68,
-                height: 98,
+                width: 84,
+                height: 126,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +80,7 @@ class StoreListingCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       listing.title,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
@@ -89,16 +90,11 @@ class StoreListingCard extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      localizedListingPrice(l10n, listing),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: listing.isForSale
-                                ? context.textPrimary
-                                : context.accentText,
-                          ),
+                    PriceTag(
+                      label: localizedListingPrice(l10n, listing),
+                      isSwap: !listing.isForSale,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 6),
                     Text(
                       isOwnListing
                           ? l10n.listingStatusCondition(

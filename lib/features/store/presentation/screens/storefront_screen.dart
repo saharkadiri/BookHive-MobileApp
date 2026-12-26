@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/widgets/bookhive_artwork.dart';
+import '../../../../core/widgets/shop_front.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_chip.dart';
@@ -78,13 +78,16 @@ class _StorefrontScreenState extends State<StorefrontScreen> {
               onSecondaryTap: openProfile,
             )
           else ...[
-            StoreAwningCard(
-              shopName: l10n.shopName(seller.firstName),
-              rating: seller.sellerRating,
-              reviewCount: seller.sellerReviewCount,
-              listingsLabel: l10n.booksCount(all.length),
-              reviewsLabel: l10n.storeReviewsCount(seller.sellerReviewCount),
-              eyebrowLabel: l10n.storeAwningEyebrow,
+            ShopFront(
+              name: l10n.shopName(seller.firstName),
+              eyebrow: l10n.storeAwningEyebrow,
+              countLabel: l10n.booksCount(all.length),
+              reviewsLabel: seller.sellerReviewCount > 0
+                  ? '${seller.sellerRating.toStringAsFixed(1)} · ${l10n.storeReviewsCount(seller.sellerReviewCount)}'
+                  : null,
+              listings: all,
+              onOpen: (listing) =>
+                  context.push(AppRoutes.listingDetailsPath(listing.id)),
             ),
             const SizedBox(height: 14),
             HiveButton(

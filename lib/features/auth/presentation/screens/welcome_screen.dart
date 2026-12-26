@@ -68,10 +68,7 @@ class WelcomeScreen extends StatelessWidget {
                       Text(
                         l10n.welcomeTitle,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineLarge
-                            ?.copyWith(fontFamily: AppFonts.rounded),
+                        style: Theme.of(context).textTheme.headlineLarge,
                       ),
                       const SizedBox(height: 12),
                       Text(

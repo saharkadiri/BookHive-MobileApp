@@ -8,8 +8,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/bloc_result.dart';
 import '../../../../core/widgets/confirmation_dialog.dart';
 import '../../../../core/widgets/hex_avatar.dart';
-import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_sheet.dart';
+import '../../../../core/widgets/paper.dart';
 import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -90,86 +90,80 @@ class NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
+    final text = paperText(context);
     PopupMenuItem<_NoteAction> item(_NoteAction action, String label) =>
         PopupMenuItem(value: action, child: Text(label));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: HiveCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: NotePaper(
+        text: note.text,
+        header: Row(
           children: [
-            Row(
-              children: [
-                Icon(Icons.bookmark_outline_rounded,
-                    size: 16, color: context.accentText),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    [
-                      if (showBook) book.title,
-                      note.pageNumber == null
-                          ? l10n.generalNote
-                          : l10n.pageLabel(note.pageNumber!),
-                    ].join(' · '),
-                    style: text.titleSmall?.copyWith(
-                      color: context.accentText,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+            const Icon(Icons.bookmark_outline_rounded,
+                size: 16, color: AppColors.honeyDark),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                [
+                  if (showBook) book.title,
+                  note.pageNumber == null
+                      ? l10n.generalNote
+                      : l10n.pageLabel(note.pageNumber!),
+                ].join(' · '),
+                style: text.titleSmall?.copyWith(
+                  color: AppColors.honeyDark,
+                  fontWeight: FontWeight.w700,
                 ),
-                PopupMenuButton<_NoteAction>(
-                  tooltip: l10n.noteOptions,
-                  onSelected: (action) => _run(context, action),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: context.borderColor),
-                  ),
-                  itemBuilder: (_) => [
-                    item(_NoteAction.edit, l10n.editLabel),
-                    if (note.isPrivate)
-                      item(_NoteAction.share, l10n.shareOnBookPage)
-                    else
-                      item(_NoteAction.makePrivate, l10n.makePrivate),
-                    item(_NoteAction.post, l10n.shareToCommunity),
-                    const PopupMenuDivider(),
-                    PopupMenuItem(
-                      value: _NoteAction.delete,
-                      child: Text(
-                        l10n.deleteLabel,
-                        style: const TextStyle(
-                          color: AppColors.danger,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                  icon: Icon(Icons.more_horiz_rounded,
-                      color: context.textSecondary),
-                ),
-              ],
+              ),
             ),
-            Text(note.text, style: text.bodyMedium),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  note.isPrivate
-                      ? Icons.lock_outline_rounded
-                      : Icons.public_rounded,
-                  size: 13,
-                  color: context.textSecondary,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  [
-                    note.isPrivate ? l10n.privateLabel : l10n.sharedLabel,
-                    relativeDate(context, note.createdAt),
-                  ].join(' · '),
-                  style: text.bodySmall,
+            PopupMenuButton<_NoteAction>(
+              tooltip: l10n.noteOptions,
+              onSelected: (action) => _run(context, action),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: context.borderColor),
+              ),
+              itemBuilder: (_) => [
+                item(_NoteAction.edit, l10n.editLabel),
+                if (note.isPrivate)
+                  item(_NoteAction.share, l10n.shareOnBookPage)
+                else
+                  item(_NoteAction.makePrivate, l10n.makePrivate),
+                item(_NoteAction.post, l10n.shareToCommunity),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  value: _NoteAction.delete,
+                  child: Text(
+                    l10n.deleteLabel,
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
+              icon: const Icon(Icons.more_horiz_rounded,
+                  color: AppColors.inkSoft),
+            ),
+          ],
+        ),
+        footer: Row(
+          children: [
+            Icon(
+              note.isPrivate
+                  ? Icons.lock_outline_rounded
+                  : Icons.public_rounded,
+              size: 13,
+              color: AppColors.inkSoft,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              [
+                note.isPrivate ? l10n.privateLabel : l10n.sharedLabel,
+                relativeDate(context, note.createdAt),
+              ].join(' · '),
+              style: text.bodySmall,
             ),
           ],
         ),

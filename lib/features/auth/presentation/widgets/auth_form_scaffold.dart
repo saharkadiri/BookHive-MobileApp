@@ -41,8 +41,7 @@ class AuthPageScaffold extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: text.headlineLarge
-                        ?.copyWith(fontFamily: AppFonts.rounded),
+                    style: text.headlineLarge,
                   ),
                   const SizedBox(height: 8),
                   Text(

@@ -108,8 +108,11 @@ class _ProposeExchangeScreenState extends State<ProposeExchangeScreen> {
           for (final offer in offers)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: BookCoverArt.book(offer.book,
-                  width: 38, height: 56,),
+              leading: BookCoverArt.book(
+                offer.book,
+                width: 38,
+                height: 56,
+              ),
               title: Text(offer.book.title),
               subtitle: Text(offer.book.author),
               onTap: () => Navigator.of(ctx).pop(offer),

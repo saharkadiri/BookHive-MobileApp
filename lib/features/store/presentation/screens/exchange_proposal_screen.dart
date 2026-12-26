@@ -16,6 +16,7 @@ import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
+import '../../../../core/widgets/paper.dart';
 import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/widgets/snack_bar.dart';
@@ -173,7 +174,7 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
           const SizedBox(height: 18),
           Text(
             l10n.exchangeDetailsTitle,
-            style: text.titleLarge?.copyWith(fontFamily: AppFonts.serif),
+            style: text.titleLarge,
           ),
           const SizedBox(height: 10),
           _detail(Icons.sync_alt_rounded, l10n.bookForBook),
@@ -185,23 +186,12 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
           ),
           if (proposal.message.isNotEmpty) ...[
             const SizedBox(height: 8),
-            HiveCard(
-              color: context.surfaceAltColor,
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isOwner ? l10n.noteFrom(otherFirst) : l10n.yourNote,
-                      style:
-                          text.labelSmall?.copyWith(color: context.textPrimary),
-                    ),
-                    const SizedBox(height: 6),
-                    Text('“${proposal.message}”', style: text.bodyMedium),
-                  ],
-                ),
+            NotePaper(
+              header: Text(
+                isOwner ? l10n.noteFrom(otherFirst) : l10n.yourNote,
+                style: paperText(context).titleSmall,
               ),
+              text: '“${proposal.message}”',
             ),
           ],
           const SizedBox(height: 18),
@@ -332,7 +322,7 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
                 const SizedBox(height: 4),
                 Text(
                   title,
-                  style: text.titleLarge?.copyWith(fontFamily: AppFonts.serif),
+                  style: text.titleLarge,
                 ),
                 if (details.isNotEmpty) ...[
                   const SizedBox(height: 3),

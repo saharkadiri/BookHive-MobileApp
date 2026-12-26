@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// The three type families of the design.
+/// The type families of the design.
 class AppFonts {
   const AppFonts._();
 
   static const String body = 'Inter';
-  static const String rounded = 'Nunito'; // welcome, sign-in, goals, premium
   static const String arabic = 'NotoSansArabic'; // the others have no Arabic
   static const String serif = 'Lora'; // titles
 }

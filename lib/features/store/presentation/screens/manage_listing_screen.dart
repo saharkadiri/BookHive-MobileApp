@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/listing_model.dart';
 import '../../../../core/localization/listing_localization.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/media_service.dart';
 import '../../../../core/utils/bloc_result.dart';
@@ -123,9 +122,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
           children: [
             Text(
               l10n.manageListing,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontFamily: AppFonts.serif,
-                  ),
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 2),
             Text(

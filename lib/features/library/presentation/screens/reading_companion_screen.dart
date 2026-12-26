@@ -10,6 +10,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cover_art.dart';
+import '../../../../core/widgets/cover_stage.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
@@ -118,8 +119,7 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
               Expanded(
                 child: Text(
                   l10n.myNotes,
-                  style:
-                      text.headlineSmall?.copyWith(fontFamily: AppFonts.serif),
+                  style: text.headlineSmall,
                 ),
               ),
               if (entry.notes.isNotEmpty)
@@ -214,51 +214,61 @@ class _BookSummary extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final started = entry.startedAt;
     final finished = entry.completedAt;
+    final cover = BookCoverArt.book(entry.book, width: 104, height: 156);
     return HiveCard(
+      padding: EdgeInsets.zero,
       onTap: () => context.push(AppRoutes.bookDetailsPath(entry.book.id)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BookCoverArt.book(entry.book, width: 74, height: 106),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(entry.book.title, style: text.titleLarge),
-                const SizedBox(height: 2),
-                Text(l10n.byAuthor(entry.book.author), style: text.bodySmall),
-                const SizedBox(height: 8),
-                if (entry.pace != ReadingPace.active)
-                  Text(
-                    localizedPace(l10n, entry.pace),
-                    style: text.titleSmall?.copyWith(color: context.accentText),
-                  ),
-                if (finished != null)
-                  Text(
-                    l10n.bookFinishedDate(shortDate(context, finished)),
-                    style: text.titleSmall,
-                  ),
-                if (entry.personalRating != null)
-                  StarRatingDisplay(
-                    rating: entry.personalRating!.toDouble(),
-                    iconSize: 14,
-                  ),
-                if (started != null)
-                  Text(
-                    l10n.startedOn(shortDate(context, started)),
-                    style: text.bodySmall,
-                  ),
-                if (finished == null && entry.updatedAt != null)
-                  Text(
-                    l10n.lastUpdate(relativeDate(context, entry.updatedAt)),
-                    style: text.bodySmall,
-                  ),
-              ],
-            ),
+      child: CoverStage(
+        cloth: cover.cloth,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              cover,
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(entry.book.title, style: text.headlineSmall),
+                    const SizedBox(height: 2),
+                    Text(l10n.byAuthor(entry.book.author),
+                        style: text.bodySmall),
+                    const SizedBox(height: 8),
+                    if (entry.pace != ReadingPace.active)
+                      Text(
+                        localizedPace(l10n, entry.pace),
+                        style: text.titleSmall
+                            ?.copyWith(color: context.accentText),
+                      ),
+                    if (finished != null)
+                      Text(
+                        l10n.bookFinishedDate(shortDate(context, finished)),
+                        style: text.titleSmall,
+                      ),
+                    if (entry.personalRating != null)
+                      StarRatingDisplay(
+                        rating: entry.personalRating!.toDouble(),
+                        iconSize: 14,
+                      ),
+                    if (started != null)
+                      Text(
+                        l10n.startedOn(shortDate(context, started)),
+                        style: text.bodySmall,
+                      ),
+                    if (finished == null && entry.updatedAt != null)
+                      Text(
+                        l10n.lastUpdate(relativeDate(context, entry.updatedAt)),
+                        style: text.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: context.textSecondary),
+            ],
           ),
-          Icon(Icons.chevron_right_rounded, color: context.textSecondary),
-        ],
+        ),
       ),
     );
   }

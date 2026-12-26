@@ -58,13 +58,11 @@ class HiveSheetHeader extends StatelessWidget {
 class HivePageTitle extends StatelessWidget {
   final String title;
   final String? subtitle;
-  final String fontFamily;
 
   const HivePageTitle({
     super.key,
     required this.title,
     this.subtitle,
-    this.fontFamily = AppFonts.serif,
   });
 
   @override
@@ -73,8 +71,7 @@ class HivePageTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title,
-            style: text.headlineMedium?.copyWith(fontFamily: fontFamily)),
+        Text(title, style: text.headlineMedium),
         if (subtitle != null) ...[
           const SizedBox(height: 6),
           Text(subtitle!, style: text.bodySmall),

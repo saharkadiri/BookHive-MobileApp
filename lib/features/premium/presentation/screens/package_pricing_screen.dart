@@ -130,8 +130,7 @@ class _PackagePricingScreenState extends State<PackagePricingScreen> {
               Expanded(
                 child: Text(
                   package.title(l10n),
-                  style: text.headlineLarge
-                      ?.copyWith(fontFamily: AppFonts.rounded),
+                  style: text.headlineLarge,
                 ),
               ),
             ],
@@ -151,8 +150,7 @@ class _PackagePricingScreenState extends State<PackagePricingScreen> {
               Expanded(
                 child: Text(
                   l10n.chooseDuration,
-                  style: text.headlineSmall
-                      ?.copyWith(fontFamily: AppFonts.rounded),
+                  style: text.headlineSmall,
                 ),
               ),
               Text('DZD', style: text.bodySmall),

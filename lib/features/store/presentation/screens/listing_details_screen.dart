@@ -9,6 +9,8 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cover_art.dart';
+import '../../../../core/widgets/cover_stage.dart';
+import '../../../../core/widgets/paper.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
@@ -45,6 +47,7 @@ class ListingDetailsScreen extends StatelessWidget {
 
     final isSale = listing.isForSale;
     final isOwn = listing.sellerId == userId;
+    final cover = BookCoverArt.listing(listing, width: 140, height: 210);
 
     return Scaffold(
       appBar: const HiveAppBar(showBack: true),
@@ -63,37 +66,54 @@ class ListingDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           HiveCard(
+            padding: EdgeInsets.zero,
             onTap: () =>
                 context.push(AppRoutes.bookDetailsPath(listing.bookId)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BookCoverArt.listing(listing, width: 104, height: 150),
-                const SizedBox(width: 14),
-                Expanded(
+            child: CoverStage(
+              cloth: cover.cloth,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 22, 16, 20),
+                child: SizedBox(
+                  width: double.infinity,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      cover,
+                      const SizedBox(height: 18),
                       Text(
-                        localizedListingType(l10n, listing).toUpperCase(),
-                        style: text.labelSmall
-                            ?.copyWith(color: context.accentText),
+                        listing.title,
+                        textAlign: TextAlign.center,
+                        style: text.headlineMedium,
                       ),
-                      const SizedBox(height: 6),
-                      Text(listing.title, style: text.titleLarge),
                       const SizedBox(height: 4),
-                      Text(listing.author, style: text.bodySmall),
-                      const SizedBox(height: 10),
                       Text(
-                        isSale ? listing.formattedPrice : l10n.openToSwap,
-                        style: text.titleMedium,
+                        listing.author,
+                        textAlign: TextAlign.center,
+                        style: text.bodyMedium
+                            ?.copyWith(color: context.textSecondary),
+                      ),
+                      const SizedBox(height: 14),
+                      PriceTag(
+                        label:
+                            isSale ? listing.formattedPrice : l10n.openToSwap,
+                        isSwap: !isSale,
                       ),
                       if (!isSale &&
-                          (listing.exchangeNote?.trim().isNotEmpty ?? false))
-                        Text(listing.exchangeNote!, style: text.bodySmall),
-                      const SizedBox(height: 6),
+                          (listing.exchangeNote?.trim().isNotEmpty ??
+                              false)) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          listing.exchangeNote!,
+                          textAlign: TextAlign.center,
+                          style: text.bodySmall,
+                        ),
+                      ],
+                      const SizedBox(height: 10),
                       Text(
-                        localizedListingCondition(l10n, listing.condition),
+                        [
+                          localizedListingType(l10n, listing),
+                          localizedListingCondition(l10n, listing.condition),
+                        ].join(' · '),
+                        textAlign: TextAlign.center,
                         style: text.titleSmall,
                       ),
                       if (listing.status != ListingStatus.available)
@@ -105,7 +125,7 @@ class ListingDetailsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 14),

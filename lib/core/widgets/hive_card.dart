@@ -47,7 +47,6 @@ class HiveSectionHeader extends StatelessWidget {
   final String? eyebrow;
   final String? actionLabel;
   final VoidCallback? onActionTap;
-  final String? fontFamily;
 
   const HiveSectionHeader({
     super.key,
@@ -55,7 +54,6 @@ class HiveSectionHeader extends StatelessWidget {
     this.eyebrow,
     this.actionLabel,
     this.onActionTap,
-    this.fontFamily,
   });
 
   @override
@@ -79,10 +77,7 @@ class HiveSectionHeader extends StatelessWidget {
               ],
               Text(
                 title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontFamily: fontFamily),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ],
           ),

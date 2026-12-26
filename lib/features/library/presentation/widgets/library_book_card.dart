@@ -5,7 +5,9 @@ import '../../../../core/localization/reading_status_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/book_progress.dart';
+import '../../../../core/widgets/paper.dart';
 import '../../../../core/widgets/bookshelf.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -51,14 +53,13 @@ class LibraryBookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final book = entry.book;
     final l10n = AppLocalizations.of(context);
-    final text = IndexCard.inkText(context);
+    final text = paperText(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         ShelfCover(
-          book: book,
-          width: 92,
+          cover: BookCoverArt.book(book, width: 92, height: 138),
           percent: entry.progressPercent,
           label: libraryEntryLabel(context, entry),
           onTap: () => openLibraryEntry(context, entry),

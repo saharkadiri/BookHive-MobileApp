@@ -4,6 +4,7 @@ import '../models/book_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'book_cover_art.dart';
+import 'paper.dart';
 
 /// A wooden bookcase. Its [children] are beams, shelves and edges.
 class Bookcase extends StatelessWidget {
@@ -240,8 +241,7 @@ class _ShelfButton extends StatelessWidget {
 
 /// A book with its front to the reader.
 class ShelfCover extends StatelessWidget {
-  final BookModel book;
-  final double width;
+  final BookCoverArt cover;
 
   /// Read out by screen readers.
   final String label;
@@ -252,8 +252,7 @@ class ShelfCover extends StatelessWidget {
 
   const ShelfCover({
     super.key,
-    required this.book,
-    required this.width,
+    required this.cover,
     required this.label,
     required this.onTap,
     this.percent,
@@ -265,7 +264,7 @@ class ShelfCover extends StatelessWidget {
         onTap: onTap,
         child: Stack(
           children: [
-            BookCoverArt.book(book, width: width, height: width * 1.5),
+            cover,
             if (percent != null)
               PositionedDirectional(
                 top: 0,
@@ -489,27 +488,13 @@ class IndexCard extends StatelessWidget {
     this.trailing,
   });
 
-  /// Text for paper: dark in both themes.
-  static TextTheme inkText(BuildContext context) =>
-      Theme.of(context).textTheme.apply(
-            bodyColor: AppColors.espresso,
-            displayColor: AppColors.inkSoft,
-          );
-
   @override
   Widget build(BuildContext context) {
-    final text = inkText(context);
+    final text = paperText(context);
     return Container(
-      decoration: BoxDecoration(
-        color: context.paperColor,
+      decoration: paperDecoration(
+        context,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x4D000000),
-            blurRadius: 5,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

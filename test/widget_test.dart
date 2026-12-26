@@ -416,11 +416,15 @@ void main() {
     expect(find.text('My Goals'), findsOneWidget);
     expect(find.text('This year'), findsOneWidget);
     expect(find.text('This month'), findsOneWidget);
-    expect(find.text('Finish a book by...'), findsOneWidget);
-
     await tester.tap(find.byIcon(Icons.add_rounded).first);
     await tester.pump();
     expect(goalsCubit.state.yearlyTarget, 1);
+
+    await tester.scrollUntilVisible(
+      find.text('Finish a book by...'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await goalsCubit.close();

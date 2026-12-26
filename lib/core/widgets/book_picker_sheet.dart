@@ -303,6 +303,7 @@ class _NewBookFormState extends State<_NewBookForm> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: _genre,
             decoration: InputDecoration(labelText: l10n.filterCategoryGenre),
             items: [
@@ -316,6 +317,7 @@ class _NewBookFormState extends State<_NewBookForm> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: _language,
             decoration: InputDecoration(labelText: l10n.bookLanguageLabel),
             items: [

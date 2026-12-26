@@ -6,6 +6,7 @@ import '../utils/formatters.dart';
 import '../../l10n/app_localizations.dart';
 import 'book_cover_art.dart';
 import 'hive_card.dart';
+import 'paper.dart';
 
 class BookCoverCard extends StatelessWidget {
   final BookModel book;
@@ -128,8 +129,8 @@ class BookListCard extends StatelessWidget {
         children: [
           BookCoverArt.book(
             book,
-            width: 68,
-            height: 98,
+            width: 78,
+            height: 117,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -150,7 +151,7 @@ class BookListCard extends StatelessWidget {
                 ],
                 Text(
                   book.title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
@@ -176,12 +177,7 @@ class BookListCard extends StatelessWidget {
                   Text(metaFooter!,
                       style: Theme.of(context).textTheme.bodySmall)
                 else if (showPrice && book.lowestPriceDa != null)
-                  Text(
-                    formatDa(book.lowestPriceDa!),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
+                  PriceTag(label: formatDa(book.lowestPriceDa!)),
               ],
             ),
           ),

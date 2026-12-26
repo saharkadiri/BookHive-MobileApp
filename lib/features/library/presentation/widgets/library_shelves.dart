@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/date_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
 import '../../../../core/widgets/bookshelf.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
@@ -83,8 +84,11 @@ class _CoverBoard extends StatelessWidget {
         children: [
           LayoutBuilder(
             builder: (context, constraints) => ShelfCover(
-              book: entry.book,
-              width: constraints.maxWidth,
+              cover: BookCoverArt.book(
+                entry.book,
+                width: constraints.maxWidth,
+                height: constraints.maxWidth * 1.5,
+              ),
               label: libraryEntryLabel(context, entry),
               onTap: () => openLibraryEntry(context, entry),
             ),
@@ -191,8 +195,7 @@ class ShelfPreview extends StatelessWidget {
     return shelf == ReadingStatus.finished
         ? ShelfSpine(book: entry.book, label: label, onTap: open)
         : ShelfCover(
-            book: entry.book,
-            width: 96,
+            cover: BookCoverArt.book(entry.book, width: 96, height: 144),
             label: label,
             onTap: open,
             percent:

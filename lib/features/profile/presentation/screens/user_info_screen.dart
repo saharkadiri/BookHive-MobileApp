@@ -9,14 +9,14 @@ import '../../../../core/models/user_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/service_locator.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/network_errors.dart';
-import '../../../../core/widgets/book_cards.dart';
+import '../../../../core/widgets/bookshelf.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
+import '../../../../core/widgets/paper.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -122,83 +122,41 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
         children: [
-          HiveCard(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    HexAvatar(
-                      initials: reader.initials,
-                      imageUrl: reader.avatarUrl,
-                      size: 64,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(reader.fullName, style: text.titleLarge),
-                          Text(leftToRight('@${reader.username}'),
-                              style: text.bodySmall),
-                          const SizedBox(height: 2),
-                          Text(
-                            [
-                              if (reader.city.isNotEmpty) reader.city,
-                              if (reader.memberSinceYear > 0)
-                                l10n.memberSince('${reader.memberSinceYear}'),
-                            ].join(' · '),
-                            style: text.bodySmall,
-                          ),
-                          const SizedBox(height: 4),
-                          reader.sellerReviewCount == 0
-                              ? Text(l10n.noSellerReviews,
-                                  style: text.bodySmall)
-                              : StarRatingDisplay(
-                                  rating: reader.sellerRating,
-                                  suffixText:
-                                      '${reader.sellerRating.toStringAsFixed(1)} (${reader.sellerReviewCount})',
-                                ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                if (reader.bio.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    '“${reader.bio}”',
-                    style: text.bodyMedium?.copyWith(
-                      fontFamily: AppFonts.serif,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-                if (reader.favoriteGenres.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    reader.favoriteGenres
-                        .map((genre) => localizedGenre(l10n, genre))
-                        .join(' · '),
-                    style: text.titleSmall?.copyWith(color: context.accentText),
-                  ),
-                ],
-                if (!isMe) ...[
-                  const SizedBox(height: 16),
-                  HiveButton(
-                    label: l10n.viewStoreShort,
-                    variant: HiveButtonVariant.outlined,
-                    borderRadius: 12,
-                    height: 44,
-                    onPressed: () => context.push(
-                      AppRoutes.storefrontPath(widget.userId),
-                    ),
-                  ),
-                ],
-              ],
+          ReaderCard(
+            code: reader.id,
+            avatar: HexAvatar(
+              initials: reader.initials,
+              imageUrl: reader.avatarUrl,
+              size: 72,
             ),
+            name: reader.fullName,
+            facts: [
+              leftToRight('@${reader.username}'),
+              if (reader.city.isNotEmpty) reader.city,
+              if (reader.memberSinceYear > 0)
+                l10n.memberSince('${reader.memberSinceYear}'),
+              reader.sellerReviewCount == 0
+                  ? l10n.noSellerReviews
+                  : '★ ${reader.sellerRating.toStringAsFixed(1)} (${reader.sellerReviewCount})',
+            ],
+            bio: reader.bio,
+            genres: [
+              for (final genre in reader.favoriteGenres)
+                localizedGenre(l10n, genre),
+            ],
           ),
+          if (!isMe) ...[
+            const SizedBox(height: 14),
+            HiveButton(
+              label: l10n.viewStoreShort,
+              leadingIcon: Icons.storefront_rounded,
+              variant: HiveButtonVariant.outlined,
+              borderRadius: 14,
+              height: 46,
+              onPressed: () =>
+                  context.push(AppRoutes.storefrontPath(widget.userId)),
+            ),
+          ],
           if (reader.sellerReviewCount > 0) ...[
             _section(
               l10n.readerRatings,
@@ -252,22 +210,31 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
             SellerReviewCard(review: review),
           if (finished.isNotEmpty) ...[
             _section(l10n.booksRead),
-            SizedBox(
-              height: 196,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: finished.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, index) => SizedBox(
-                  width: 104,
-                  child: BookCoverCard(
-                    book: finished[index],
-                    onTap: () => context.push(
-                      AppRoutes.bookDetailsPath(finished[index].id),
+            Bookcase(
+              children: [
+                ShelfNiche(
+                  child: SizedBox(
+                    height: 152,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: finished.length,
+                      itemBuilder: (context, index) {
+                        final book = finished[index];
+                        return Align(
+                          alignment: Alignment.bottomCenter,
+                          child: ShelfSpine(
+                            book: book,
+                            label:
+                                '${book.title}, ${l10n.byAuthor(book.author)}',
+                            onTap: () => context
+                                .push(AppRoutes.bookDetailsPath(book.id)),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ],
           if (listings.isNotEmpty) ...[
@@ -297,10 +264,10 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
   Widget _section(String title, {String? trailing, Widget? action}) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
+      padding: const EdgeInsets.fromLTRB(0, 24, 0, 10),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: text.titleMedium)),
+          Expanded(child: Text(title, style: text.titleLarge)),
           if (trailing != null) Text(trailing, style: text.bodySmall),
           if (action != null) action,
         ],

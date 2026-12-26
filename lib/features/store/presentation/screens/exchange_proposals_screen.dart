@@ -115,14 +115,20 @@ class _ProposalTile extends StatelessWidget {
         onTap: () => context.push(AppRoutes.exchangeProposalPath(proposal.id)),
         child: Row(
           children: [
-            BookCoverArt.offered(proposal,
-                width: 46, height: 68,),
+            BookCoverArt.offered(
+              proposal,
+              width: 56,
+              height: 84,
+            ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
               child: Icon(Icons.swap_horiz_rounded, size: 20),
             ),
-            BookCoverArt.book(proposal.wantedBook,
-                width: 46, height: 68,),
+            BookCoverArt.book(
+              proposal.wantedBook,
+              width: 56,
+              height: 84,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

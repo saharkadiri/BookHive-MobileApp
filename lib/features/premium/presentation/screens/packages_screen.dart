@@ -58,7 +58,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
           ],
           Text(
             l10n.packagesTitle,
-            style: text.headlineLarge?.copyWith(fontFamily: AppFonts.rounded),
+            style: text.headlineLarge,
           ),
           const SizedBox(height: 10),
           Text(
@@ -68,7 +68,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
           const SizedBox(height: 22),
           Text(
             l10n.choosePackage,
-            style: text.headlineSmall?.copyWith(fontFamily: AppFonts.rounded),
+            style: text.headlineSmall,
           ),
           const SizedBox(height: 12),
           for (final package in BookHivePackage.values)
@@ -135,8 +135,7 @@ class _PackageCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         package.title(l10n),
-                        style: text.headlineSmall
-                            ?.copyWith(fontFamily: AppFonts.rounded),
+                        style: text.headlineSmall,
                       ),
                     ),
                     const Icon(Icons.arrow_forward_rounded),

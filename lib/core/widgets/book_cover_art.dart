@@ -25,6 +25,9 @@ class BookCloth {
     BookCloth(Color(0xFFE9D9B8), Color(0xFFD5BF94), Color(0xFF3A2A1A)),
   ];
 
+  /// One of the bookbinding colours, in turn.
+  static BookCloth at(int index) => _cloths[index % _cloths.length];
+
   static BookCloth of(String title, Color start, Color end, Color text) {
     if (start != _standard) return BookCloth(start, end, text);
     final sum = title.codeUnits.fold(0, (a, unit) => (a * 31 + unit) % 9973);
@@ -110,6 +113,8 @@ class BookCoverArt extends StatelessWidget {
         topLabel = listing.genre == 'Nonfiction' ? '' : 'A NOVEL',
         imageUrl = listing.imageUrl;
 
+  BookCloth get cloth => BookCloth.of(title, startColor, endColor, textColor);
+
   @override
   Widget build(BuildContext context) {
     final url = imageUrl;
@@ -165,7 +170,6 @@ class BookCoverArt extends StatelessWidget {
   }
 
   Widget _drawnCover() {
-    final cloth = BookCloth.of(title, startColor, endColor, textColor);
     final ink = cloth.text;
     return DecoratedBox(
       decoration: BoxDecoration(

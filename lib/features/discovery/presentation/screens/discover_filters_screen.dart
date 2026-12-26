@@ -118,6 +118,7 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
           Text(l10n.filterGenre, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: _genre,
             items: _genres
                 .map((g) => DropdownMenuItem(
@@ -138,6 +139,7 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
                         style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
+                      style: Theme.of(context).textTheme.bodyLarge,
                       initialValue: _language,
                       isExpanded: true,
                       items: _languages
@@ -161,6 +163,7 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
                         style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<double>(
+                      style: Theme.of(context).textTheme.bodyLarge,
                       initialValue: _minRating,
                       isExpanded: true,
                       items: _ratingOptions
