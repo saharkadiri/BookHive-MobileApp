@@ -9,7 +9,6 @@ import '../../../../core/widgets/hive_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/book_repository.dart';
 
-/// Notes and quotes readers shared from their reading journal.
 class SharedNotesSection extends StatelessWidget {
   final Future<List<SharedNote>> notes;
   const SharedNotesSection({super.key, required this.notes});

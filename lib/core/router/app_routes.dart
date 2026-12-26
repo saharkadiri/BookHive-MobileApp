@@ -15,7 +15,6 @@ class AppRoutes {
   static const String terms = '/legal/terms';
   static const String privacy = '/legal/privacy';
 
-  /// Pages that open without an account.
   static const Set<String> public = {
     '/',
     welcome,
@@ -48,7 +47,6 @@ class AppRoutes {
   static const String postDetails = '/post/:id';
   static String postDetailsPath(String id) => '/post/$id';
 
-  /// A link that opens the post in the app.
   static String postLink(String id) => 'com.example.bookhive://app/post/$id';
 
   static const String userInfo = '/user/:id';
@@ -70,7 +68,6 @@ class AppRoutes {
   static const String storefront = '/storefront/:id';
   static String storefrontPath(String sellerId) => '/storefront/$sellerId';
 
-  // Exchanges
   static const String proposeExchange = '/exchange/propose/:id';
   static String proposeExchangePath(String listingId) =>
       '/exchange/propose/$listingId';
@@ -84,7 +81,6 @@ class AppRoutes {
   static const String exchangeProposal = '/exchange/proposals/:id';
   static String exchangeProposalPath(String id) => '/exchange/proposals/$id';
 
-  // Premium and advertising
   static const String packages = '/packages';
   static const String packagesWelcome = '/packages?welcome=1';
   static const String packagePricing = '/packages/:package';

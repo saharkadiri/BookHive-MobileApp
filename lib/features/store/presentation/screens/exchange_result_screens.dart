@@ -16,7 +16,6 @@ void _browseExchanges(BuildContext context) {
   context.go(AppRoutes.store);
 }
 
-/// Shown after a book was published for exchange.
 class ExchangePublishedScreen extends StatelessWidget {
   final String listingId;
   const ExchangePublishedScreen({super.key, required this.listingId});
@@ -56,7 +55,6 @@ class ExchangePublishedScreen extends StatelessWidget {
   }
 }
 
-/// Shown after an offer was sent to another reader.
 class ProposalSentScreen extends StatelessWidget {
   final String proposalId;
   const ProposalSentScreen({super.key, required this.proposalId});

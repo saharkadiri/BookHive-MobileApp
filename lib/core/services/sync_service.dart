@@ -4,7 +4,6 @@ import '../database/db_helper.dart';
 import '../models/return_result.dart';
 import '../utils/network_errors.dart';
 
-/// Replays the changes a reader made while offline.
 class SyncService {
   final DbHelper _db;
   final SupabaseClient _supabase;
@@ -14,7 +13,6 @@ class SyncService {
 
   bool get hasPendingChanges => _db.pendingMutations.isNotEmpty;
 
-  /// Two syncs at once would send the same change twice, so callers share one.
   Future<ReturnResult<void>> syncNow() =>
       _running ??= _sync().whenComplete(() => _running = null);
 
@@ -39,8 +37,6 @@ class SyncService {
         if (isOfflineError(error)) {
           return ReturnResult.error(errorMessage(error));
         }
-        // The server refused it, for example because the book is gone. Keeping
-        // it would block every later change.
         debugPrint('Dropped a change the server refused: $error');
       }
       await _db.removePendingMutation(mutation['localId'] as int);

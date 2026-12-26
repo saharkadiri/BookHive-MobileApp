@@ -22,7 +22,6 @@ class PhotoTooLargeException implements Exception {
   const PhotoTooLargeException();
 }
 
-/// Picks, uploads and removes the photos readers add.
 class MediaService {
   static const postMedia = 'community-post-media';
   static const listingPhotos = 'listing-photos';
@@ -32,8 +31,6 @@ class MediaService {
 
   const MediaService(this._supabase);
 
-  /// Opens the gallery. The photo is resized and compressed on the device.
-  /// Returns null when the reader closes the gallery.
   static Future<PickedPhoto?> pick({double maxWidth = 1600}) async {
     final image = await ImagePicker().pickImage(
       source: ImageSource.gallery,
@@ -72,8 +69,6 @@ class MediaService {
     return _supabase.storage.from(bucket).getPublicUrl(path);
   }
 
-  /// Deletes an uploaded photo. A leftover file is harmless, so a failure is
-  /// logged and does not fail the action that replaced the photo.
   Future<void> remove({required String bucket, required String? url}) async {
     if (url == null || url.isEmpty) return;
     final segments = Uri.parse(url).pathSegments;

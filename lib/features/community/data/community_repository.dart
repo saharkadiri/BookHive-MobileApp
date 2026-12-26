@@ -129,7 +129,6 @@ class CommunityRepository {
     }
   }
 
-  /// Keeps the tagged book and the spoiler setting of the post.
   Future<ReturnResult<PostModel>> editPost({
     required PostModel post,
     required String text,

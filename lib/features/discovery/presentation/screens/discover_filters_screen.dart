@@ -92,7 +92,6 @@ class _DiscoverFiltersScreenState extends State<DiscoverFiltersScreen> {
             maxPriceDa: int.tryParse(_maxCtrl.text.trim()),
           ),
         );
-    // True tells the page that opened the filters that they were applied.
     context.pop(true);
   }
 

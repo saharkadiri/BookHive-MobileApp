@@ -6,7 +6,6 @@ import '../theme/app_theme.dart';
 import 'book_cover_art.dart';
 import 'paper.dart';
 
-/// A wooden bookcase. Its [children] are beams, shelves and edges.
 class Bookcase extends StatelessWidget {
   final List<Widget> children;
   const Bookcase({super.key, required this.children});
@@ -42,7 +41,6 @@ class Bookcase extends StatelessWidget {
   }
 }
 
-/// The board above a shelf, with the name of the shelf carved in it.
 class ShelfBeam extends StatelessWidget {
   final String title;
   final String eyebrow;
@@ -103,11 +101,9 @@ class ShelfBeam extends StatelessWidget {
   }
 }
 
-/// The open space of a shelf. [child] stands on the board below it.
 class ShelfNiche extends StatelessWidget {
   final Widget child;
 
-  /// Paper labels on the front of the board, one under each book.
   final Widget? labels;
 
   const ShelfNiche({super.key, required this.child, this.labels});
@@ -152,11 +148,9 @@ class ShelfNiche extends StatelessWidget {
   }
 }
 
-/// A board with a light top edge, a dark lower edge and wood grain.
 class _Wood extends StatelessWidget {
   final Widget child;
 
-  /// Lamplight falls on the top edge.
   final bool isLit;
 
   const _Wood({required this.child, this.isLit = false});
@@ -218,7 +212,6 @@ class _WoodPainter extends CustomPainter {
       old.face != face || old.edge != edge || old.isLit != isLit;
 }
 
-/// A tappable book on a shelf that reads as one button.
 class _ShelfButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
@@ -239,15 +232,12 @@ class _ShelfButton extends StatelessWidget {
       );
 }
 
-/// A book with its front to the reader.
 class ShelfCover extends StatelessWidget {
   final BookCoverArt cover;
 
-  /// Read out by screen readers.
   final String label;
   final VoidCallback onTap;
 
-  /// Shown on a bookmark that hangs out of the book.
   final int? percent;
 
   const ShelfCover({
@@ -276,7 +266,6 @@ class ShelfCover extends StatelessWidget {
       );
 }
 
-/// A small ribbon with the percentage read.
 class BookmarkRibbon extends StatelessWidget {
   final int percent;
   const BookmarkRibbon({super.key, required this.percent});
@@ -307,7 +296,6 @@ class _RibbonPainter extends CustomPainter {
 
   static final _fill = Paint()..color = AppColors.danger;
 
-  /// Keeps the ribbon visible on a red book.
   static final _edge = Paint()
     ..color = AppColors.onWood
     ..style = PaintingStyle.stroke
@@ -330,8 +318,6 @@ class _RibbonPainter extends CustomPainter {
   bool shouldRepaint(_RibbonPainter old) => false;
 }
 
-/// A book seen from its back. Thick books are wider, and heights differ a
-/// little, like on a real shelf.
 class ShelfSpine extends StatelessWidget {
   final BookModel book;
   final String label;
@@ -377,7 +363,6 @@ class ShelfSpine extends StatelessWidget {
             BoxShadow(color: Color(0x59000000), blurRadius: 4),
           ],
         ),
-        // The back of a book is round.
         foregroundDecoration: const BoxDecoration(
           borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
           gradient: LinearGradient(
@@ -426,7 +411,6 @@ class ShelfSpine extends StatelessWidget {
   }
 }
 
-/// The free place on a shelf where a new book goes.
 class ShelfAddSlot extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
@@ -453,7 +437,6 @@ class ShelfAddSlot extends StatelessWidget {
       );
 }
 
-/// A small paper label on the front of a shelf.
 class ShelfLabel extends StatelessWidget {
   final List<Widget> children;
   const ShelfLabel({super.key, required this.children});
@@ -475,7 +458,6 @@ class ShelfLabel extends StatelessWidget {
       );
 }
 
-/// A card from a library's card index: the title, a red line, the details.
 class IndexCard extends StatelessWidget {
   final String title;
   final List<Widget> children;

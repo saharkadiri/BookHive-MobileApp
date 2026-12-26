@@ -13,14 +13,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../discovery/presentation/widgets/review_sheet.dart';
 import '../../logic/library_bloc.dart';
 
-/// Runs a library change. Returns whether it worked, and shows the reason
-/// when it did not.
 Future<bool> runLibraryAction(
   BuildContext context,
   LibraryEvent event, {
   String? success,
 }) async {
-  // The card that asked may be gone afterwards; the navigator stays.
   context = Navigator.of(context).context;
   final result = await addAndWait(
     context.read<LibraryBloc>(),
@@ -36,7 +33,6 @@ Future<bool> runLibraryAction(
   return result.success;
 }
 
-/// Picks a book and puts it on [shelf].
 Future<void> addBookToShelf(BuildContext context, ReadingStatus shelf) async {
   final l10n = AppLocalizations.of(context);
   final shelfName = localizedReadingShelf(l10n, shelf);
@@ -53,7 +49,6 @@ Future<void> addBookToShelf(BuildContext context, ReadingStatus shelf) async {
   );
 }
 
-/// Asks first. Returns true when the book was removed.
 Future<bool> confirmRemoveBook(BuildContext context, BookModel book) async {
   final l10n = AppLocalizations.of(context);
   final confirmed = await MyConfirmationDialog.show(
@@ -71,7 +66,6 @@ Future<bool> confirmRemoveBook(BuildContext context, BookModel book) async {
   );
 }
 
-/// Copies every note of a book as text, ordered by page.
 Future<void> copyNotes(BuildContext context, LibraryEntryModel entry) async {
   final l10n = AppLocalizations.of(context);
   final notes = [...entry.notes]

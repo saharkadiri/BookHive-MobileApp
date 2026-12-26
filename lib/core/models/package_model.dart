@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 enum BookHivePackage { basic, plus, advertising }
 
-/// A duration a package can be bought for.
 class PackagePrice extends Equatable {
   final BookHivePackage package;
   final int months;
@@ -16,7 +15,6 @@ class PackagePrice extends Equatable {
 
   int get monthlyDzd => (totalDzd / months).round();
 
-  /// Saving against paying [monthlyPrice] every month, in percent.
   int discountAgainst(int monthlyPrice) => monthlyPrice <= 0
       ? 0
       : (100 - totalDzd * 100 / (monthlyPrice * months)).round();

@@ -1,8 +1,3 @@
-// Sends an alert to the reader's phones.
-//
-// Called by a database webhook on every insert in public.notifications.
-// Setup is described in the README ("Push notifications").
-
 type Alert = {
   id: string;
   recipient_id: string;
@@ -25,12 +20,9 @@ const env = (name: string): string => {
   return value;
 };
 
-/** Headers that read and clean the devices of every reader. */
 const databaseHeaders = (): Record<string, string> => {
   const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default;
-  // This key is not a JWT: Supabase refuses it in the Authorization header.
   if (key) return { apikey: key };
-  // The old key, until Supabase retires it in 2027.
   const oldKey = env("SUPABASE_SERVICE_ROLE_KEY");
   return { apikey: oldKey, Authorization: `Bearer ${oldKey}` };
 };
@@ -43,7 +35,6 @@ const base64Url = (data: string | Uint8Array): string => {
 
 let cachedToken: { value: string; expiresAt: number } | undefined;
 
-/** Google access token for the Firebase service account. */
 async function accessToken(
   account: { client_email: string; private_key: string },
 ): Promise<string> {
@@ -95,7 +86,6 @@ const sentence = (alert: Alert): string =>
     alert.body_prefix,
     alert.primary_bold,
     alert.middle_text,
-    // A counter or a date, which the app words itself.
     ["listingSaved", "readingReminder"].includes(alert.type) ||
       !alert.secondary_bold || alert.middle_text
       ? null
@@ -124,7 +114,6 @@ Deno.serve(async (request: Request): Promise<Response> => {
 
   const account = JSON.parse(env("FIREBASE_SERVICE_ACCOUNT"));
   const token = await accessToken(account);
-  // The app opens the right page from these values. FCM accepts only strings.
   const data = Object.fromEntries(
     Object.entries(alert).filter(([name, value]) =>
       typeof value === "string" &&
@@ -144,7 +133,6 @@ Deno.serve(async (request: Request): Promise<Response> => {
         },
         body: JSON.stringify({
           message: {
-            // The app registers with its Firebase installation id.
             fid: device.token,
             notification: { title: "BookHive", body: sentence(alert) },
             data,
@@ -162,7 +150,6 @@ Deno.serve(async (request: Request): Promise<Response> => {
     }
     const error = await response.text();
     if (response.status === 404 || error.includes("UNREGISTERED")) {
-      // The app was removed from this phone.
       await fetch(
         `${tokens}?user_id=eq.${alert.recipient_id}&token=eq.${
           encodeURIComponent(device.token)

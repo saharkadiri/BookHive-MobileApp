@@ -61,7 +61,6 @@ class NotificationModel extends Equatable {
     );
   }
 
-  /// Null for a type this version of the app does not know.
   static NotificationModel? fromRow(Map<String, dynamic> row) {
     final type = NotificationType.values.asNameMap()[row['type']];
     if (type == null) return null;
@@ -83,7 +82,6 @@ class NotificationModel extends Equatable {
     );
   }
 
-  /// Uses the column names, so the cached copy reads back with [fromRow].
   Map<String, dynamic> toJson() => {
         'id': id,
         'type': type.name,

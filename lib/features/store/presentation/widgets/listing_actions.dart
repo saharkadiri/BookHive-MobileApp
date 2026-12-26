@@ -9,7 +9,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// Asks first. Returns true when the listing was removed.
 Future<bool> confirmRemoveListing(
   BuildContext context,
   StoreListingModel listing,

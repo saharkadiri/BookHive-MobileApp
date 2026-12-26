@@ -14,14 +14,12 @@ sealed class CommunityEvent extends Equatable {
 }
 
 final class CommunityLoadRequested extends CommunityEvent {
-  /// Clears the feed first, for when another account signs in.
   final bool reset;
   const CommunityLoadRequested({this.reset = false});
   @override
   List<Object?> get props => [reset];
 }
 
-/// Loads one post, for an alert or a link that opens it directly.
 final class CommunityPostRequested extends CommunityEvent {
   final String postId;
   const CommunityPostRequested(this.postId);
@@ -44,7 +42,6 @@ final class CommunityPostCreated extends CommunityEvent {
   List<Object?> get props => [text, taggedBookId, photo];
 }
 
-/// The tagged book and the spoiler setting of the post stay as they are.
 final class CommunityPostEdited extends CommunityEvent {
   final PostModel post;
   final String text;
@@ -326,7 +323,6 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     _emitResult(emit, result);
   }
 
-  /// The heart changes at once and goes back if the server refuses.
   Future<void> _onToggleLike(
     CommunityPostLikeToggled event,
     Emitter<CommunityState> emit,

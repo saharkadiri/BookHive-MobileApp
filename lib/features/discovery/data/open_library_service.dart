@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'book_repository.dart';
 
-/// Finds books that are not in the BookHive catalogue yet.
 class OpenLibraryService {
   static const _languages = {
     'eng': 'English',
@@ -78,8 +77,6 @@ class OpenLibraryService {
   static List<String> _strings(Object? value) =>
       (value as List<dynamic>? ?? const []).map((e) => e.toString()).toList();
 
-  // A book translated into many languages lists them all; English, French and
-  // Arabic are the ones the filters offer.
   static String _firstMatch(List<String> codes, Map<String, String> names) {
     for (final entry in names.entries) {
       if (codes.contains(entry.key)) return entry.value;

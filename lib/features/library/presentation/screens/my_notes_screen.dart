@@ -8,7 +8,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../logic/library_bloc.dart';
 import '../widgets/note_card.dart';
 
-/// Every note in one place, with search and a filter by book.
 class MyNotesScreen extends StatefulWidget {
   const MyNotesScreen({super.key});
 

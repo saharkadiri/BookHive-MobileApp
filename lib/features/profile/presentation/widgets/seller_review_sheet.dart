@@ -6,7 +6,6 @@ import '../../../../core/widgets/snack_bar.dart';
 import '../../../../core/widgets/star_rating_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Rate a reader after a purchase or an exchange. Returns true when saved.
 Future<bool> showSellerReviewSheet(
   BuildContext context, {
   required String sellerId,

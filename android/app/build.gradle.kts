@@ -7,7 +7,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Your signing key. This file is ignored by git; the README explains how to fill it in.
 val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties().apply {
     if (keyPropertiesFile.exists()) keyPropertiesFile.inputStream().use { load(it) }
@@ -25,8 +24,6 @@ android {
     }
 
     defaultConfig {
-        // The id on Google Play. It can never change after the first release.
-        // The namespace above only names the code, so it can stay different.
         applicationId = "com.bookhivedz.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -62,7 +59,6 @@ kotlin {
     }
 }
 
-// Stops an APK or app bundle early instead of leaving it unsigned.
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
         if (!keyPropertiesFile.exists()) {

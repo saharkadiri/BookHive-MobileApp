@@ -10,7 +10,6 @@ import '../../logic/community_bloc.dart';
 import '../widgets/comments_bottom_sheet.dart';
 import '../widgets/post_list_item.dart';
 
-/// One post with its comments, opened from an alert or a copied link.
 class PostDetailsScreen extends StatefulWidget {
   final String postId;
   const PostDetailsScreen({super.key, required this.postId});

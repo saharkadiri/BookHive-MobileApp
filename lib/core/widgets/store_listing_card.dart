@@ -15,7 +15,6 @@ class StoreListingCard extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onActionTap;
 
-  /// Shown in the top corner, such as a menu.
   final Widget? trailing;
   final bool isOwnListing;
   final bool isSponsored;
@@ -126,7 +125,6 @@ class StoreListingCard extends StatelessWidget {
   }
 }
 
-/// A copy of a book for sale. Tapping it opens the listing.
 class SellerRowCard extends StatelessWidget {
   final StoreListingModel listing;
   final bool isOwnListing;

@@ -22,7 +22,6 @@ import '../../../library/logic/library_bloc.dart';
 import '../../logic/exchange_cubit.dart';
 import '../../logic/store_bloc.dart';
 
-/// A book the reader can offer: one they list, or one from their shelves.
 class _Offer {
   final BookModel book;
   final StoreListingModel? listing;

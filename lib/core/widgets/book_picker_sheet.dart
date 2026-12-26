@@ -18,8 +18,6 @@ import 'hive_text_field.dart';
 import 'progress_button.dart';
 import 'snack_bar.dart';
 
-/// Lets the reader choose a book: from the catalogue, from Open Library, or by
-/// typing its details. Books that are new are added to the catalogue.
 Future<BookModel?> showBookPicker(
   BuildContext context, {
   required String title,

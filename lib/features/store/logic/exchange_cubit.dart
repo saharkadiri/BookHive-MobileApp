@@ -85,7 +85,6 @@ class ExchangeCubit extends Cubit<ExchangeState> {
 
   Future<String?> contact(String id) => _repository.contact(id);
 
-  // Also after a refusal: it usually means the list on screen is outdated.
   Future<ReturnResult<String>> _reloadAfter(
     Future<ReturnResult<String>> action,
   ) async {

@@ -19,7 +19,6 @@ class PackagesState extends Equatable {
     this.errorMessage,
   });
 
-  /// Premium readers do not see sponsored listings.
   bool get isAdFree => orders.any(
         (o) => o.package != BookHivePackage.advertising && o.isRunning(),
       );
@@ -71,7 +70,6 @@ class PackagesCubit extends Cubit<PackagesState> {
     }
   }
 
-  /// Forgets the orders of the account that signed out.
   void clear() => emit(PackagesState(prices: state.prices));
 
   Future<ReturnResult<PackageOrder>> order(PackagePrice price) =>

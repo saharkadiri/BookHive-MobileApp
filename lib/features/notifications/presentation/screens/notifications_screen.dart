@@ -126,8 +126,6 @@ String _localDate(AppLocalizations l10n, String isoDate) {
       : DateFormat.yMMMd(l10n.localeName).format(date);
 }
 
-/// The sentence of an alert, in the reader's language. Bold parts are between
-/// asterisks in the translations.
 String notificationSentence(AppLocalizations l10n, NotificationModel item) {
   final name = item.actorName;
   final first = item.primaryBold ?? '';
@@ -183,7 +181,6 @@ class _NotificationTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final phone = item.contactPhone ?? '';
-    // A title may itself hold an asterisk, so split on the translated markers.
     final parts = notificationSentence(l10n, item).split('*');
 
     return Padding(

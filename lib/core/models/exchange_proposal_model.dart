@@ -3,7 +3,6 @@ import 'book_model.dart';
 
 enum ExchangeStatus { pending, accepted, declined, cancelled }
 
-/// An offer to swap the offered book for the listed [wantedBook].
 class ExchangeProposalModel extends Equatable {
   final String id;
   final String listingId;
@@ -15,11 +14,8 @@ class ExchangeProposalModel extends Equatable {
   final String wantedCondition;
   final String wantedFormat;
 
-  /// Null when an offer of an older version only had a typed title, or when the
-  /// book is no longer in the catalogue.
   final BookModel? offeredBook;
 
-  /// Empty when neither the book nor a typed title is known.
   final String offeredTitle;
   final String offeredCondition;
   final String offeredFormat;

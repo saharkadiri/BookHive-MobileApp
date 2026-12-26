@@ -30,8 +30,8 @@ class StoreListingModel extends Equatable {
   final String? sellerAvatarUrl;
   final String? photoUrl;
   final String? coverUrl;
-  final bool isBoosted; // seller has Premium Plus
-  final bool isSponsored; // seller has the Advertising package
+  final bool isBoosted;
+  final bool isSponsored;
   final Color coverStartColor;
   final Color coverEndColor;
   final Color coverTextColor;
@@ -74,7 +74,6 @@ class StoreListingModel extends Equatable {
 
   String get sellerFirstName => sellerName.trim().split(RegExp(r'\s+')).first;
 
-  /// The seller's own photo when there is one, else the catalogue cover.
   String? get imageUrl => (photoUrl?.isNotEmpty ?? false) ? photoUrl : coverUrl;
 
   String get formattedPrice {

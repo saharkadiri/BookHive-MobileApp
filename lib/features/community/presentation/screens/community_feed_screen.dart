@@ -41,7 +41,6 @@ class CommunityFeedScreen extends StatelessWidget {
             onRefresh: () => _refresh(context),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              // Leaves room for the button below the last post.
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
               children: [
                 Text(l10n.communityTitle, style: text.headlineMedium),

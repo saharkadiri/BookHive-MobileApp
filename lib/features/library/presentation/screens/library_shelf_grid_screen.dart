@@ -16,7 +16,6 @@ import '../../logic/library_bloc.dart';
 import '../widgets/library_actions.dart';
 import '../widgets/library_shelves.dart';
 
-/// One shelf of the library with all its books.
 class LibraryShelfGridScreen extends StatefulWidget {
   final ReadingStatus shelf;
   const LibraryShelfGridScreen({super.key, required this.shelf});

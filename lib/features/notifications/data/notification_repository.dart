@@ -39,7 +39,6 @@ class NotificationRepository {
     return List.unmodifiable(_db.notifications);
   }
 
-  /// Creates reminders for books left unread for a few days.
   Future<void> refreshReadingReminders() async {
     if (_supabase.auth.currentUser == null) return;
     try {

@@ -10,7 +10,6 @@ class ExchangeRepository {
 
   ExchangeRepository(this._supabase);
 
-  /// Offers received and sent by the signed-in reader, newest first.
   Future<List<ExchangeProposalModel>> fetchProposals() async {
     if (_supabase.auth.currentUser == null) return const [];
     final rows = await _supabase
@@ -72,7 +71,6 @@ class ExchangeRepository {
           offeredFormat: row['offered_format'] as String? ?? '',
           message: row['message'] as String? ?? '',
           handover: row['handover'] as String? ?? '',
-          // An older version may have stored a status this one does not know.
           status: ExchangeStatus.values.asNameMap()[row['status']] ??
               ExchangeStatus.cancelled,
           createdAt: parseDate(row['created_at']) ?? DateTime.now(),
@@ -135,7 +133,6 @@ class ExchangeRepository {
   Future<ReturnResult<String>> withdraw(String id) =>
       _call('cancel_exchange', {'proposal': id}, 'Offer withdrawn.');
 
-  /// The other reader's phone number, once the swap is accepted.
   Future<String?> contact(String id) async =>
       await _supabase.rpc<dynamic>('exchange_contact', params: {'proposal': id})
           as String?;

@@ -101,13 +101,11 @@ Row shelfRow(Row book, String status, {int page = 0}) => {
       'reading_notes': const <Row>[],
     };
 
-/// The alarms of a phone, without the phone.
 class FakeAlarms implements PhoneAlarms {
   final Map<int, ({DateTime at, String text, Map<String, dynamic> data})>
       planned = {};
   bool allowed = true;
 
-  /// The planned time of each book.
   Map<String, DateTime> get times => {
         for (final alarm in planned.values)
           alarm.data['target_book_id'] as String: alarm.at,
@@ -129,14 +127,11 @@ class FakeAlarms implements PhoneAlarms {
   Future<void> cancel(int id) async => planned.remove(id);
 }
 
-/// Answers the app like the database: it keeps rows and changes them.
 class FakeServer {
   final Map<String, List<Row>> tables;
 
-  /// Every change the app asked for, as "METHOD table" and the values sent.
   final List<(String, Object?)> changes = [];
 
-  /// Fails every request, like a phone without internet.
   bool isOffline = false;
 
   FakeServer(this.tables);
@@ -239,7 +234,6 @@ class FakeServer {
   }
 }
 
-/// Lets requests and animations finish.
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.runAsync(
@@ -249,7 +243,6 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
-/// Starts the whole app on a phone screen, signed in as Lina.
 Future<void> startApp(
   WidgetTester tester,
   FakeServer server, {
@@ -258,10 +251,8 @@ Future<void> startApp(
   bool dark = false,
   FakeAlarms? alarms,
 
-  /// Opens the app again with what it kept on the phone.
   bool restart = false,
 }) async {
-  // The sign-in link plugin has no phone to talk to here.
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     const MethodChannel('com.llfbandit.app_links/events'),
     (_) async => null,
@@ -315,7 +306,6 @@ Future<void> openPage(WidgetTester tester, String route) async {
   await settle(tester);
 }
 
-/// Scrolls the page until [finder] is on the screen, then taps it.
 Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
     finder,

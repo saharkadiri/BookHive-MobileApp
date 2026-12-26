@@ -6,14 +6,11 @@ import '../theme/app_theme.dart';
 import 'book_cover_art.dart';
 import 'bookshelf.dart';
 
-/// The shop of a reader: a striped awning, a wooden sign and the books for
-/// sale or exchange in the window.
 class ShopFront extends StatelessWidget {
   final String name;
   final String eyebrow;
   final String countLabel;
 
-  /// Null without reviews.
   final String? reviewsLabel;
   final List<StoreListingModel> listings;
   final ValueChanged<StoreListingModel> onOpen;

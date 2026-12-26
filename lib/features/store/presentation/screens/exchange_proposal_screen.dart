@@ -26,7 +26,6 @@ import '../../../profile/presentation/widgets/seller_review_sheet.dart';
 import '../../logic/exchange_cubit.dart';
 import '../../logic/store_bloc.dart';
 
-/// One offer, seen by either reader.
 class ExchangeProposalScreen extends StatefulWidget {
   final String proposalId;
   const ExchangeProposalScreen({super.key, required this.proposalId});
@@ -59,7 +58,6 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
         .respond(proposal.id, accept: accept);
     if (!mounted) return;
     if (result.success) {
-      // Accepting reserves the books that are listed.
       context.read<StoreBloc>().add(const StoreLoadRequested());
       MySnackBar.showSuccess(
         context,
@@ -352,7 +350,6 @@ class _ExchangeProposalScreenState extends State<ExchangeProposalScreen> {
   }
 }
 
-/// The other reader's number, available once the swap is accepted.
 class _ContactCard extends StatefulWidget {
   final String proposalId;
   final String name;

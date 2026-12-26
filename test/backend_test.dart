@@ -17,14 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Runs the repositories of the app against a real database.
-///
-/// Never point it at the production project: it creates accounts and books.
-///
-///   flutter test test/backend_test.dart \
-///     --dart-define=RUN_BACKEND_TESTS=true \
-///     --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
-///     --dart-define=SUPABASE_PUBLISHABLE_KEY=local
 const _enabled = bool.fromEnvironment('RUN_BACKEND_TESTS');
 
 const _password = 'reader123';
@@ -181,7 +173,6 @@ void main() {
     expect(entry.startedAt, isNotNull);
     expect(entry.notes.single.isPrivate, isTrue);
 
-    // An older version of the app could pause a book.
     await sl<SupabaseClient>()
         .from('library_entries')
         .update({'status': 'paused'})
@@ -271,7 +262,6 @@ void main() {
       rating: 5,
       comment: 'Loved it.',
     );
-    // Rating again keeps the comment.
     await books.rateBook(bookId: ninaBook.id, rating: 4, author: lina);
     var book =
         (await books.fetchBooks()).firstWhere((b) => b.id == ninaBook.id);
@@ -299,7 +289,6 @@ void main() {
     expect(created.success, isTrue, reason: created.message);
     final post = created.data!;
     expect(post.isSpoiler, isFalse);
-    // An older version of the app could blur a whole post.
     await sl<SupabaseClient>()
         .from('community_posts')
         .update({'is_spoiler': true}).eq('id', post.id);
@@ -401,8 +390,6 @@ void main() {
     expect(twice.success, isFalse);
     expect(twice.message, 'You already have this book listed for sale.');
 
-    // Once the first one is sold, another can be listed. The sold one can then
-    // not become active again.
     final sold =
         (await store.updateListing(sale.copyWith(status: ListingStatus.sold)))
             .data!;
@@ -443,7 +430,6 @@ void main() {
       return result.data!;
     }
 
-    // One waiting offer at a time.
     final first = await offer();
     final twice = await exchanges.propose(
       listingId: listing.id,
@@ -453,7 +439,6 @@ void main() {
     expect(twice.success, isFalse);
     expect((await exchanges.withdraw(first)).success, isTrue);
 
-    // Only the owner of the book can answer.
     final second = await offer();
     expect((await exchanges.respond(second, accept: true)).success, isFalse);
     expect(await exchanges.contact(second), isNull);

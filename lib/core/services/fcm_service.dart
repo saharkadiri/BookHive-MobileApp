@@ -26,8 +26,6 @@ Future<void> bookHiveFcmBackgroundHandler(RemoteMessage message) async {
   }
 }
 
-/// Push messages. Nothing here may hold up the first screen: Firebase and the
-/// permission question can take forever, so [start] runs after it.
 class FcmService {
   FcmService._();
 
@@ -57,7 +55,6 @@ class FcmService {
   static bool _allowed = false;
   static AppLifecycleListener? _lifecycle;
 
-  /// A tapped alert nobody has opened yet.
   static Map<String, dynamic>? _waitingTap;
 
   static Stream<Map<String, dynamic>> get onNotificationTap =>
@@ -79,7 +76,6 @@ class FcmService {
   static bool get _hasPush =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  /// Sets up push messages. Safe to call again when a part failed.
   static Future<void> start() async {
     if (_starting || !_hasAlerts) return;
     _starting = true;
@@ -108,7 +104,6 @@ class FcmService {
     if (!_hasPush) return;
     if (!_listening) return start();
     try {
-      // The reader may have allowed alerts in the phone settings.
       _allow(await FirebaseMessaging.instance.getNotificationSettings());
     } catch (error) {
       debugPrint('Push check skipped: $error');
@@ -163,7 +158,6 @@ class FcmService {
     );
   }
 
-  /// True for a reading reminder when the phone reminds of that book itself.
   static Future<bool> _isSecondReminder(Map<String, dynamic> data) async {
     final userId = Supabase.instance.client.auth.currentUser?.id;
     final bookId = data['target_book_id'];
@@ -211,18 +205,16 @@ class FcmService {
         );
   }
 
-  // Android only accepts 32-bit ids.
   static int _notificationId() =>
       DateTime.now().millisecondsSinceEpoch.remainder(0x7fffffff);
 
   static Map<String, dynamic> _decodePayload(String? payload) {
     try {
       final data = jsonDecode(payload ?? '');
-      if (data is Map<String, dynamic>) return data;
+      return data is Map<String, dynamic> ? data : const {};
     } on FormatException {
-      // An alert without data has no target.
+      return const {};
     }
-    return const {};
   }
 
   static Future<bool> _alertsAllowed() async {
@@ -244,10 +236,8 @@ class FcmService {
       id: id,
       title: 'BookHive',
       body: text,
-      // A moment in time, so it does not matter which zone names it.
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
       notificationDetails: const NotificationDetails(android: _alertDetails),
-      // Exact alarms would need another permission.
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: jsonEncode(data),
     );
@@ -270,7 +260,6 @@ class FcmService {
     }
   }
 
-  /// Saves this phone for the reader who just signed in.
   static void syncUser() {
     if (_allowed) unawaited(_registration.run());
   }
@@ -302,7 +291,6 @@ class FcmService {
   }
 }
 
-/// The alarms of this phone.
 class LocalAlarms implements PhoneAlarms {
   const LocalAlarms();
 

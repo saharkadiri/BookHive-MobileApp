@@ -178,7 +178,6 @@ class BookModel extends Equatable {
     );
   }
 
-  /// Builds a book from a `books` row, without its ratings.
   factory BookModel.fromRow(Map<String, dynamic> row) {
     Color color(String column, int fallback) =>
         Color(((row[column] as num?)?.toInt() ?? fallback) & 0xFFFFFFFF);

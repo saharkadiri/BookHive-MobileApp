@@ -36,7 +36,6 @@ class LibraryRepository {
           .eq('user_id', userId)
           .order('updated_at', ascending: false);
       final entries = rows
-          // A book hidden by moderation comes back without its details.
           .where((row) => row['books'] != null)
           .map(LibraryEntryModel.fromRow)
           .toList();
@@ -72,8 +71,6 @@ class LibraryRepository {
     );
   }
 
-  /// Reaching the last page finishes the book. Any other page makes a paused
-  /// or abandoned book active again.
   Future<LibraryResult> updateProgress({
     required String bookId,
     required int currentPage,
@@ -188,7 +185,6 @@ class LibraryRepository {
     );
   }
 
-  /// Shows the note on the book's page, or makes it private again.
   Future<LibraryResult> setNoteShared({
     required String bookId,
     required String noteId,
@@ -292,8 +288,6 @@ class LibraryRepository {
     );
   }
 
-  /// Sends a change, or queues it when offline, then updates the local copy.
-  /// A null [remote] means the row itself is still waiting to be sent.
   Future<LibraryResult> _write({
     required String userId,
     required String type,

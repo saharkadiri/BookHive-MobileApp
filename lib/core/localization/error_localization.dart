@@ -1,7 +1,5 @@
 import '../../l10n/app_localizations.dart';
 
-/// Shows the messages that come from the data layer or the server in the
-/// language of the app. Messages without a translation stay as they are.
 String localizedError(AppLocalizations l10n, String message) {
   final text = message.toLowerCase();
   bool has(String part) => text.contains(part);

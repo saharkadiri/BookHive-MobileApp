@@ -63,7 +63,6 @@ class BookCoverCard extends StatelessWidget {
   }
 }
 
-/// The average, or "Not rated yet" for a book without ratings.
 class _BookRating extends StatelessWidget {
   final BookModel book;
   final double iconSize;

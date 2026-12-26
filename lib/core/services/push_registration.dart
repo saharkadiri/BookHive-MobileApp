@@ -2,14 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-/// Registers this phone for push messages and saves it for the signed-in
-/// reader. Keeps trying until both worked, because either can fail offline.
 class PushRegistration {
-  /// Asks Firebase for a device id, which arrives through [registered].
-  /// Offline this may never finish.
   final Future<void> Function() register;
 
-  /// Saves the device for a reader. Throws when it did not work.
   final Future<void> Function(String userId, String deviceId) save;
 
   final Future<bool> Function() isOnline;
@@ -34,7 +29,6 @@ class PushRegistration {
 
   String? get deviceId => _deviceId;
 
-  /// The reader and device that still have to be saved.
   (String, String)? get _unsaved {
     final userId = currentUserId();
     final deviceId = _deviceId;
@@ -47,10 +41,8 @@ class PushRegistration {
     run();
   }
 
-  /// The reader signed out, so signing in again must save the device again.
   void forgetSaved() => _saved = null;
 
-  /// Stops retrying while the app is not on the screen.
   void pause() {
     _paused = true;
     _retry?.cancel();
@@ -61,7 +53,6 @@ class PushRegistration {
     return run();
   }
 
-  /// Does what is still missing, now and then every [retryAfter].
   Future<void> run() async {
     if (_busy) {
       _again = true;
@@ -85,7 +76,6 @@ class PushRegistration {
 
   Future<void> _attempt() async {
     if (_deviceId != null && _unsaved == null) return;
-    // Firebase leaves a request hanging for each try without internet.
     if (!await isOnline()) return;
     if (_deviceId == null) await register().timeout(_giveUpAfter);
     final unsaved = _unsaved;

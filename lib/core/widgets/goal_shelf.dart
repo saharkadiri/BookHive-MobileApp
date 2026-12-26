@@ -4,8 +4,6 @@ import '../theme/app_theme.dart';
 import 'book_cover_art.dart';
 import 'book_progress.dart';
 
-/// A reading goal as a small shelf: a place for every book of the goal, and
-/// a book in it for every one read. Large goals show a progress bar.
 class GoalShelf extends StatelessWidget {
   final int completed;
   final int target;

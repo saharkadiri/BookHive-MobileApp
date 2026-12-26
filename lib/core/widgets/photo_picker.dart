@@ -3,7 +3,6 @@ import '../../l10n/app_localizations.dart';
 import '../services/media_service.dart';
 import 'snack_bar.dart';
 
-/// Opens the gallery and tells the reader when a photo cannot be used.
 Future<PickedPhoto?> pickPhotoOrExplain(
   BuildContext context, {
   double maxWidth = 1600,

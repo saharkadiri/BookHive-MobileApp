@@ -12,7 +12,6 @@ class HiveEmptyState extends StatelessWidget {
   final String? tertiaryLabel;
   final VoidCallback? onTertiaryTap;
 
-  /// Shown between the text and the buttons.
   final Widget? details;
   final bool isHappy;
 

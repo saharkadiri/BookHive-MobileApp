@@ -7,8 +7,6 @@ enum ReadingStatus {
   wantToRead,
 }
 
-/// Whether a book on the Reading shelf is moving, on hold or given up. The app
-/// no longer pauses or abandons books, but older ones keep their status.
 enum ReadingPace { active, paused, abandoned }
 
 class ReadingNote extends Equatable {
@@ -114,10 +112,8 @@ class LibraryEntryModel extends Equatable {
   double get progress =>
       totalPages > 0 ? (currentPage / totalPages).clamp(0.0, 1.0) : 0.0;
 
-  // Rounded down, as in the design: page 120 of 320 is 37%.
   int get progressPercent => (progress * 100).floor();
 
-  /// Moves the book to [next], active, with consistent dates and page.
   LibraryEntryModel movedTo(
     ReadingStatus next, {
     DateTime? now,
@@ -185,7 +181,6 @@ class LibraryEntryModel extends Equatable {
         _ => (ReadingStatus.wantToRead, ReadingPace.active),
       };
 
-  /// Builds an entry from a `library_entries` row with its book and notes.
   factory LibraryEntryModel.fromRow(Map<String, dynamic> row) {
     final (status, pace) = statusFromDatabase(row['status'] as String);
     DateTime? date(String column) =>

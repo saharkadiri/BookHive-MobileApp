@@ -1,6 +1,5 @@
 import '../../l10n/app_localizations.dart';
 
-/// Genres and languages are stored in English and translated for display.
 String localizedGenre(AppLocalizations l10n, String genre) => switch (genre) {
       'All genres' => l10n.filterAllGenres,
       'For you' => l10n.categoryForYou,

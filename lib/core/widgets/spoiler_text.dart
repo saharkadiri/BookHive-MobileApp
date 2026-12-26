@@ -6,14 +6,11 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/spoiler_markup.dart';
 
-/// Shows a post with its hidden passages blurred until the reader taps them.
 class SpoilerText extends StatefulWidget {
   final String text;
 
-  /// Blurs the whole text, for a post marked as a spoiler.
   final bool hideAll;
 
-  /// Shows the text in book italics.
   final bool isQuote;
 
   const SpoilerText({
@@ -92,7 +89,6 @@ class _SpoilerTextState extends State<SpoilerText> {
 
     final parts = parseSpoilers(widget.text);
     return Text.rich(
-      // Readers write in several languages, whatever the app is set to.
       textDirection: Bidi.detectRtlDirectionality(widget.text)
           ? TextDirection.rtl
           : TextDirection.ltr,

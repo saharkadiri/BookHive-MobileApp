@@ -19,7 +19,6 @@ import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/exchange_cubit.dart';
 
 class ExchangeProposalsScreen extends StatefulWidget {
-  /// Null opens the side that has something to see.
   final bool? showSent;
   const ExchangeProposalsScreen({super.key, this.showSent});
 

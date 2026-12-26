@@ -75,7 +75,6 @@ class HiveButton extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                // Long translations shrink a little instead of being cut.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(

@@ -18,8 +18,6 @@ Future<void> handlePostMenuAction(
   required PostModel post,
   required PostMenuAction action,
 }) async {
-  // Hiding or deleting removes the post card, and its context with it. The
-  // navigator stays, so messages and "Undo" still work.
   context = Navigator.of(context).context;
   final l10n = AppLocalizations.of(context);
   switch (action) {

@@ -103,7 +103,6 @@ class StoreState extends Equatable {
     this.lastResult,
   });
 
-  /// The listing type is not counted: its chips already show it.
   int get activeFilterCount {
     int count = 0;
     if (filterGenre != 'All genres') count++;
@@ -132,7 +131,6 @@ class StoreState extends Equatable {
       final condOk = filterCondition == 'Any' ||
           l.condition.toLowerCase() == filterCondition.toLowerCase();
 
-      // A price range only makes sense for books that have a price.
       bool priceOk = l.isForSale || (minPriceDa == null && maxPriceDa == null);
       if (l.isForSale && l.priceDa != null) {
         if (minPriceDa != null && l.priceDa! < minPriceDa!) priceOk = false;
@@ -148,7 +146,6 @@ class StoreState extends Equatable {
     return _boostedFirst(unique.values);
   }
 
-  /// Premium Plus sellers come first; the order is otherwise unchanged.
   static List<StoreListingModel> _boostedFirst(
     Iterable<StoreListingModel> items,
   ) =>
@@ -157,7 +154,6 @@ class StoreState extends Equatable {
         ...items.where((l) => !l.isBoosted),
       ];
 
-  /// Listings of sellers with the Advertising package.
   List<StoreListingModel> sponsoredFor(String? viewerId) => listings
       .where((l) =>
           l.isSponsored &&

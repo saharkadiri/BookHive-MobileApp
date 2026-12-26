@@ -15,7 +15,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// The shop of another reader.
 class StorefrontScreen extends StatefulWidget {
   final String sellerId;
   const StorefrontScreen({super.key, required this.sellerId});

@@ -10,7 +10,6 @@ import '../../logic/community_bloc.dart';
 import 'comments_bottom_sheet.dart';
 import 'post_action_helpers.dart';
 
-/// A post with all its actions, the same in every list.
 class PostListItem extends StatelessWidget {
   final PostModel post;
   const PostListItem({super.key, required this.post});

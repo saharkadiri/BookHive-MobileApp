@@ -70,7 +70,6 @@ class _HiveTextFieldState extends State<HiveTextField> {
           ],
         ),
         const SizedBox(height: 8),
-        // Named after its label, also when the hint is gone.
         Semantics(
           label: widget.label,
           child: TextFormField(
@@ -120,7 +119,6 @@ class HiveSearchBar extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onFilterTap;
 
-  /// Shown on the filter button when it is more than zero.
   final int activeFilterCount;
   final bool readOnly;
   final bool filledWarm;

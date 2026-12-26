@@ -12,7 +12,6 @@ import '../../library/logic/library_bloc.dart';
 import '../data/profile_repository.dart';
 
 class GoalsState extends Equatable {
-  /// The account these goals belong to, once they are read from the device.
   final String? userId;
   final int yearlyTarget;
   final int monthlyTarget;
@@ -20,7 +19,6 @@ class GoalsState extends Equatable {
   final int selectedMonth;
   final Map<String, DateTime> bookDeadlines;
 
-  /// Books the reader took out of "Finish a book by...". Kept on the device.
   final Set<String> removedBooks;
 
   const GoalsState({
@@ -44,14 +42,11 @@ class GoalsState extends Equatable {
 
   DateTime? deadlineFor(String bookId) => bookDeadlines[bookId];
 
-  /// The books in "Finish a book by...": the current reads, then the books to
-  /// read that have a date.
   List<LibraryEntryModel> booksToFinish(LibraryState library) => [
         ...library.activeReading.where(_shows),
         ...library.wantToRead.where(_shows),
       ];
 
-  /// The books that can be added to that section.
   List<LibraryEntryModel> booksToAdd(LibraryState library) => [
         ...library.wantToRead.where((entry) => !_shows(entry)),
         ...library.activeReading.where((entry) => !_shows(entry)),
@@ -62,7 +57,6 @@ class GoalsState extends Equatable {
       (entry.status == ReadingStatus.reading ||
           bookDeadlines.containsKey(entry.book.id));
 
-  /// The nearest finish date from [today] on among [bookIds], if any.
   DateTime? nextDeadline(Iterable<String> bookIds, DateTime today) {
     final start = DateTime(today.year, today.month, today.day);
     DateTime? next;
@@ -104,19 +98,15 @@ class GoalsState extends Equatable {
       ];
 }
 
-/// Keeps goals on the device, so they open offline, and in the account.
 class GoalsCubit extends Cubit<GoalsState> {
   static const _storagePrefix = 'bookhive_local_goals_v1';
 
   final ProfileRepository? _repository;
   String? _userId;
 
-  /// Changes that still have to reach the account.
   Set<String> _pendingBooks = {};
   bool _pendingTargets = false;
 
-  /// The copy on the device comes from a version that did not keep track of
-  /// single changes.
   bool _oldCopy = false;
   bool _oldCopyUnsaved = false;
 
@@ -135,7 +125,6 @@ class GoalsCubit extends Cubit<GoalsState> {
 
   bool get _hasPending => _pendingTargets || _pendingBooks.isNotEmpty;
 
-  /// True once the goals of the current account are read from the device.
   bool get _isRead => state.userId == _userId;
 
   Future<void> loadForUser({String? userId}) async {
@@ -151,7 +140,6 @@ class GoalsCubit extends Cubit<GoalsState> {
     await refresh();
   }
 
-  /// Sends the changes made offline, then reads the account again.
   Future<void> refresh() async {
     final repository = _repository;
     final userId = _userId;
@@ -163,7 +151,6 @@ class GoalsCubit extends Cubit<GoalsState> {
 
       final changes = _changes;
       final saved = await repository.fetchGoals(userId);
-      // A change made while waiting is newer than this answer.
       if (isClosed || _userId != userId || _changes != changes) return;
       emit(state.copyWith(
         yearlyTarget: saved?.yearlyTarget ?? 0,
@@ -216,7 +203,6 @@ class GoalsCubit extends Cubit<GoalsState> {
   void setSelectedMonth(int month) =>
       emit(state.copyWith(selectedMonth: month.clamp(1, 12)));
 
-  /// Also puts the book in the section when it was not there.
   Future<void> setBookDeadline(String bookId, DateTime date) => _change(
         state.copyWith(
           bookDeadlines: {
@@ -228,7 +214,6 @@ class GoalsCubit extends Cubit<GoalsState> {
         books: {bookId},
       );
 
-  /// Takes the book out of the section and deletes its date.
   Future<void> removeBook(String bookId) => _change(
         state.copyWith(
           bookDeadlines: {...state.bookDeadlines}..remove(bookId),
@@ -237,8 +222,6 @@ class GoalsCubit extends Cubit<GoalsState> {
         books: {bookId},
       );
 
-  /// Follows the library: a [finished] book needs no goal any more, and a book
-  /// that was just added or removed starts without one.
   Future<void> followLibrary({
     required Set<String> finished,
     Set<String> addedOrRemoved = const {},
@@ -263,7 +246,6 @@ class GoalsCubit extends Cubit<GoalsState> {
     );
   }
 
-  /// Saves on the device first, so nothing waits for the network.
   Future<void> _change(
     GoalsState next, {
     Set<String> books = const {},
@@ -280,7 +262,6 @@ class GoalsCubit extends Cubit<GoalsState> {
     if (_hasAccount) unawaited(_upload());
   }
 
-  /// Two uploads at once could arrive in the wrong order, so callers share one.
   Future<void> _upload() =>
       _uploading ??= _uploadPending().whenComplete(() => _uploading = null);
 
@@ -306,14 +287,12 @@ class GoalsCubit extends Cubit<GoalsState> {
           await repository.saveDeadline(userId, bookId, date);
         }
       } on PostgrestException catch (error) {
-        // Trying again would be refused again, and hold up the other changes.
         debugPrint('Dropped a goal the server refused: $error');
       } catch (error) {
         debugPrint('Goals will be saved to the account later: $error');
         return;
       }
       if (_userId != userId) continue;
-      // What changed while it was being sent has to be sent again.
       if (bookId == null) {
         _pendingTargets =
             (yearly, monthly) != (state.yearlyTarget, state.monthlyTarget);
@@ -324,7 +303,6 @@ class GoalsCubit extends Cubit<GoalsState> {
     }
   }
 
-  /// Older versions replaced everything in the account with an unsaved copy.
   Future<void> _queueOldCopy(
     ProfileRepository repository,
     String userId,

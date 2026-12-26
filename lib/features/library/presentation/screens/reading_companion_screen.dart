@@ -26,7 +26,6 @@ import '../../logic/library_bloc.dart';
 import '../widgets/library_actions.dart';
 import '../widgets/note_card.dart';
 
-/// Progress and notes of one book.
 class ReadingCompanionScreen extends StatefulWidget {
   final String bookId;
   const ReadingCompanionScreen({super.key, required this.bookId});
@@ -92,7 +91,6 @@ class _ReadingCompanionScreenState extends State<ReadingCompanionScreen> {
           const SizedBox(height: 14),
           if (entry.status == ReadingStatus.reading)
             _ProgressCard(
-              // A fresh card when the page changes somewhere else.
               key: ValueKey((entry.currentPage, entry.totalPages)),
               entry: entry,
             )
@@ -310,7 +308,6 @@ class _ProgressCardState extends State<_ProgressCard> {
       return;
     }
     final book = widget.entry.book;
-    // The card is replaced when the page changes, so keep the outer context.
     final navigatorContext = Navigator.of(context).context;
     final saved = await runLibraryAction(
       context,

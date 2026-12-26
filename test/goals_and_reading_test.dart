@@ -79,7 +79,6 @@ void main() {
       tester.getCenter(find.text(label(inDays(5))).first).dy,
       closeTo(tester.getCenter(title).dy, 12),
     );
-    // Each card keeps its own date.
     expect(find.text(label(inDays(5))), findsNWidgets(2));
     expect(find.textContaining('Today'), findsNothing);
 

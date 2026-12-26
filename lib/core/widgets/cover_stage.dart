@@ -3,7 +3,6 @@ import '../constants/app_constants.dart';
 import '../theme/app_theme.dart';
 import 'book_cover_art.dart';
 
-/// The top of a card, lit in the colour of the book on it.
 class CoverStage extends StatelessWidget {
   final BookCloth cloth;
   final Widget child;

@@ -1,4 +1,3 @@
-/// Hidden passages are written between double bars: `The end: ||he left||.`
 class SpoilerPart {
   final String text;
   final bool isHidden;
@@ -31,11 +30,8 @@ List<SpoilerPart> parseSpoilers(String text) {
   return parts;
 }
 
-/// Text safe to show in previews and alerts.
 String withoutSpoilers(String text) => text.replaceAll(_marker, '▒▒▒');
 
-/// Hides the characters from [start] to [end], or shows them again when the
-/// selection is already a hidden passage.
 String toggleSpoiler(String text, int start, int end) {
   final selected = text.substring(start, end);
   if (selected.trim().isEmpty) return text;

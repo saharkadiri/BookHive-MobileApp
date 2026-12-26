@@ -18,7 +18,6 @@ void openLibraryEntry(BuildContext context, LibraryEntryModel entry) =>
           : AppRoutes.readingCompanionPath(entry.book.id),
     );
 
-/// The book, its author and what matters on its shelf, for screen readers.
 String libraryEntryLabel(BuildContext context, LibraryEntryModel entry) {
   final l10n = AppLocalizations.of(context);
   return [
@@ -40,11 +39,9 @@ String libraryEntryLabel(BuildContext context, LibraryEntryModel entry) {
   ].join(', ');
 }
 
-/// A book being read, standing on a shelf beside its index card.
 class LibraryBookCard extends StatelessWidget {
   final LibraryEntryModel entry;
 
-  /// Shows a remove button instead of the arrow.
   final VoidCallback? onRemove;
 
   const LibraryBookCard({super.key, required this.entry, this.onRemove});

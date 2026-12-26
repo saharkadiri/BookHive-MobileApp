@@ -11,7 +11,6 @@ import '../../../../l10n/app_localizations.dart';
 import 'library_actions.dart';
 import 'library_book_card.dart';
 
-/// Every book of one shelf, on as many boards as it takes.
 List<Widget> fullShelves(
   BuildContext context,
   List<LibraryEntryModel> entries, {
@@ -47,7 +46,6 @@ List<Widget> fullShelves(
         ),
     ];
 
-/// One board of covers with a paper label under each.
 class _CoverBoard extends StatelessWidget {
   final List<LibraryEntryModel> entries;
   final int places;
@@ -141,13 +139,10 @@ class _CoverBoard extends StatelessWidget {
   }
 }
 
-/// One shelf at a glance: finished books show their backs, the others their
-/// fronts. The place for a new book is always in sight.
 class ShelfPreview extends StatelessWidget {
   final ReadingStatus shelf;
   final List<LibraryEntryModel> entries;
 
-  /// Shown while the shelf has no books.
   final String emptyText;
 
   const ShelfPreview({

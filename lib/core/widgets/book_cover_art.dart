@@ -5,8 +5,6 @@ import '../models/exchange_proposal_model.dart';
 import '../models/listing_model.dart';
 import '../theme/app_theme.dart';
 
-/// The colours of a drawn book. Books that only have the standard yellow get
-/// one of several bookbinding colours, always the same one for a title.
 class BookCloth {
   final Color start;
   final Color end;
@@ -25,7 +23,6 @@ class BookCloth {
     BookCloth(Color(0xFFE9D9B8), Color(0xFFD5BF94), Color(0xFF3A2A1A)),
   ];
 
-  /// One of the bookbinding colours, in turn.
   static BookCloth at(int index) => _cloths[index % _cloths.length];
 
   static BookCloth of(String title, Color start, Color end, Color text) {
@@ -45,13 +42,11 @@ class BookCoverArt extends StatelessWidget {
   final double width;
   final double height;
 
-  /// Square at the spine, slightly rounded at the open side.
   static const _shape = BorderRadius.horizontal(
     left: Radius.circular(3),
     right: Radius.circular(7),
   );
 
-  /// A real cover or photo. The drawn cover shows while it loads or fails.
   final String? imageUrl;
 
   const BookCoverArt({
@@ -80,7 +75,6 @@ class BookCoverArt extends StatelessWidget {
         topLabel = book.genre == 'Nonfiction' ? '' : 'A NOVEL',
         imageUrl = book.coverUrl;
 
-  /// The offered book, or a plain cover with its typed title.
   factory BookCoverArt.offered(
     ExchangeProposalModel proposal, {
     double width = 76,
@@ -147,7 +141,6 @@ class BookCoverArt extends StatelessWidget {
                     progress == null ? child : _drawnCover(),
                 errorBuilder: (_, __, ___) => _drawnCover(),
               ),
-            // The fold beside the spine, and light on the front.
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -306,7 +299,6 @@ class BookCoverArt extends StatelessWidget {
     );
   }
 
-  /// Shrinks the title until its longest word fits on one line.
   double _titleSize(double width, double preferred) {
     final longest = title
         .split(RegExp(r'\s+'))

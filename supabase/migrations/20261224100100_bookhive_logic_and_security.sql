@@ -1,9 +1,5 @@
--- BookHive triggers, functions, public views and row level security.
-
 begin;
 
--- An older version of these may have other columns or another return type,
--- which "create or replace" refuses to change. All are created again below.
 drop view if exists public.public_profiles, public.marketplace_seller_contacts,
   public.seller_packages, public.public_finished_books;
 drop function if exists public.refresh_reading_reminders();
@@ -11,10 +7,6 @@ drop function if exists public.respond_to_exchange(uuid, boolean);
 drop function if exists public.cancel_exchange(uuid);
 drop function if exists public.exchange_contact(uuid);
 drop function if exists public.activate_package_order(uuid);
-
--- ---------------------------------------------------------------------------
--- Profiles are created with the account, also when email confirmation is on.
--- ---------------------------------------------------------------------------
 
 create or replace function public.bookhive_create_profile()
 returns trigger
@@ -38,9 +30,6 @@ begin
   return new;
 end;
 $$;
--- Supabase owns auth.users, so the trigger is added once and never dropped.
--- Its name puts it after on_auth_user_created, the live project's own trigger,
--- which creates the profile first. This one then completes that profile.
 do $$
 begin
   if not exists (
@@ -54,8 +43,6 @@ begin
 end;
 $$;
 
--- An older sign-up trigger may copy the full name into username. Correct it
--- before it is stored, or a second reader with that name could not sign up.
 create or replace function public.valid_new_username()
 returns trigger
 language plpgsql
@@ -74,10 +61,6 @@ drop trigger if exists valid_new_username on public.profiles;
 create trigger valid_new_username
   before insert on public.profiles
   for each row execute function public.valid_new_username();
-
--- ---------------------------------------------------------------------------
--- Library dates
--- ---------------------------------------------------------------------------
 
 create or replace function public.library_entry_dates()
 returns trigger
@@ -111,7 +94,6 @@ begin
     new.started_at := coalesce(old.started_at, new.started_at, now());
   end if;
 
-  -- Editing a finished book must not move its finish date.
   new.completed_at := case
     when new.status <> 'completed' then null
     when old.status = 'completed' then coalesce(old.completed_at, now())
@@ -142,7 +124,6 @@ drop trigger if exists listings_touch on public.marketplace_listings;
 create trigger listings_touch before update on public.marketplace_listings
   for each row execute function public.touch_updated_at();
 
--- A rating given on the book page is also the rating shown on the shelf.
 create or replace function public.copy_rating_to_library()
 returns trigger
 language plpgsql
@@ -161,13 +142,6 @@ create trigger copy_rating_to_library
   after insert or update of rating on public.book_reviews
   for each row execute function public.copy_rating_to_library();
 
--- ---------------------------------------------------------------------------
--- Alerts. The app writes the sentence in the reader's language from the type
--- and the bold parts; body_prefix is the English text used for push messages.
--- ---------------------------------------------------------------------------
-
--- The earlier index covered every alert about a post, so a second comment by
--- the same reader would have been rejected.
 drop index if exists public.notifications_post_like_once;
 create unique index notifications_post_like_once
   on public.notifications (recipient_id, actor_id, target_post_id, type)
@@ -324,7 +298,6 @@ create trigger wishlist_sale_notification
   after insert or update of status on public.marketplace_listings
   for each row execute function public.notify_wishlist_on_sale();
 
--- One alert per listing, with the current number of readers who saved it.
 create or replace function public.notify_on_listing_saved()
 returns trigger
 language plpgsql
@@ -368,7 +341,6 @@ create trigger seller_review_notification
   after insert on public.seller_reviews
   for each row execute function public.notify_on_seller_review();
 
--- Called by the app when it opens. At most one reminder per book in 3 days.
 create or replace function public.refresh_reading_reminders()
 returns integer
 language plpgsql
@@ -401,10 +373,6 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------------------
--- Exchanges
--- ---------------------------------------------------------------------------
-
 create or replace function public.check_exchange_proposal()
 returns trigger
 language plpgsql
@@ -425,7 +393,6 @@ begin
   if new.offered_book_id is null then
     raise exception 'Choose a book to offer.' using errcode = 'P0001';
   end if;
-  -- The unique index leaves out the offers of older versions.
   if exists (
     select 1 from exchange_proposals
     where listing_id = new.listing_id and proposer_id = new.proposer_id
@@ -442,7 +409,6 @@ begin
     raise exception 'The book you offer is not available any more.' using errcode = 'P0001';
   end if;
   new.owner_id := wanted.seller_id;
-  -- Only offers of older versions carry a typed title.
   new.offered_book_title := null;
   new.status := 'pending';
   new.responded_at := null;
@@ -502,9 +468,6 @@ begin
   return new;
 end;
 $$;
--- The live project's own trigger sends the same alerts, so each would arrive
--- twice. It also gives the proposer's phone number to the owner before the swap
--- is accepted, and its text needs the typed title that new offers do not have.
 drop trigger if exists trg_exchange_proposal_notification on public.exchange_proposals;
 drop trigger if exists exchange_notification on public.exchange_proposals;
 create trigger exchange_notification
@@ -549,7 +512,6 @@ begin
     set status = 'accepted', responded_at = now() where id = offer.id;
   update marketplace_listings set status = 'reserved'
     where id in (offer.listing_id, offer.offered_listing_id);
-  -- Neither copy can be promised twice.
   update exchange_proposals set status = 'declined', responded_at = now()
     where status = 'pending' and id <> offer.id
       and (listing_id in (offer.listing_id, offer.offered_listing_id)
@@ -574,7 +536,6 @@ begin
 end;
 $$;
 
--- Phone numbers are shared only between the two readers of an accepted swap.
 create or replace function public.exchange_contact(proposal uuid)
 returns text
 language sql
@@ -589,10 +550,6 @@ as $$
   where e.id = proposal and e.status = 'accepted'
     and auth.uid() in (e.owner_id, e.proposer_id);
 $$;
-
--- ---------------------------------------------------------------------------
--- Premium and advertising packages
--- ---------------------------------------------------------------------------
 
 create or replace function public.price_package_order()
 returns trigger
@@ -615,8 +572,6 @@ create trigger price_package_order
   before insert on public.package_orders
   for each row execute function public.price_package_order();
 
--- Run by the BookHive team once a payment is received:
---   select public.activate_package_order('<order id>');
 create or replace function public.activate_package_order(order_id uuid)
 returns void
 language plpgsql
@@ -645,11 +600,6 @@ end;
 $$;
 revoke execute on function public.activate_package_order(uuid)
   from public, anon, authenticated;
-
--- ---------------------------------------------------------------------------
--- Public views. They run with the owner's rights on purpose, and expose only
--- the columns listed here.
--- ---------------------------------------------------------------------------
 
 create view public.public_profiles as
 select
@@ -695,14 +645,9 @@ where status = 'active' and now() between starts_at and ends_at
   and package in ('plus', 'advertising')
 group by user_id;
 
--- Which finished books another reader has on their public profile.
 create view public.public_finished_books as
 select user_id, book_id, completed_at
 from public.library_entries where status = 'completed';
-
--- ---------------------------------------------------------------------------
--- Row level security
--- ---------------------------------------------------------------------------
 
 do $$
 declare
@@ -731,7 +676,6 @@ begin
 end;
 $$;
 
--- Owner-only tables
 create policy own_rows on public.library_entries for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy own_rows on public.reading_notes for all to authenticated
@@ -777,7 +721,6 @@ create policy cancel_pending on public.package_orders for update to authenticate
   using (user_id = (select auth.uid()) and status = 'pending')
   with check (user_id = (select auth.uid()) and status = 'cancelled');
 
--- Shared content: every signed-in reader reads, only the author writes
 create policy read_books on public.books for select to authenticated
   using (moderation_status = 'approved' or submitted_by = (select auth.uid()));
 create policy insert_books on public.books for insert to authenticated
@@ -813,7 +756,6 @@ create policy update_own on public.seller_reviews for update to authenticated
 create policy delete_own on public.seller_reviews for delete to authenticated
   using (reviewer_id = (select auth.uid()));
 
--- Answers go through respond_to_exchange() and cancel_exchange()
 create policy read_involved on public.exchange_proposals for select to authenticated
   using ((select auth.uid()) in (owner_id, proposer_id));
 create policy insert_own on public.exchange_proposals for insert to authenticated
@@ -838,10 +780,6 @@ create policy insert_own on public.community_post_likes for insert to authentica
   with check (user_id = (select auth.uid()));
 create policy delete_own on public.community_post_likes for delete to authenticated
   using (user_id = (select auth.uid()));
-
--- ---------------------------------------------------------------------------
--- Grants
--- ---------------------------------------------------------------------------
 
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on

@@ -120,7 +120,6 @@ class UserModel extends Equatable {
     );
   }
 
-  /// Builds a reader from a `public_profiles` row.
   factory UserModel.fromPublicRow(Map<String, dynamic> row) {
     return UserModel(
       id: row['id'] as String,

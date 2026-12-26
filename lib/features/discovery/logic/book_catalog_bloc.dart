@@ -31,7 +31,6 @@ final class DiscoverQueryChanged extends BookCatalogEvent {
   List<Object?> get props => [query];
 }
 
-/// What the text in the search field is compared with.
 enum BookSearchField { all, title, author, isbn }
 
 final class DiscoverSearchFieldChanged extends BookCatalogEvent {
@@ -41,7 +40,6 @@ final class DiscoverSearchFieldChanged extends BookCatalogEvent {
   List<Object?> get props => [field];
 }
 
-/// Switches the Search page between books and readers.
 final class DiscoverTabChanged extends BookCatalogEvent {
   final bool showReaders;
   const DiscoverTabChanged({required this.showReaders});
@@ -258,17 +256,14 @@ class BookCatalogState extends Equatable {
       BookSearchField.title => inTitle,
       BookSearchField.author => inAuthor,
       BookSearchField.isbn => inIsbn,
-      // A short number is more likely part of a title, such as "1984".
       BookSearchField.all =>
         inTitle || inAuthor || (isbn.length >= 4 && inIsbn),
     };
   }
 
-  /// ISBNs are written with and without dashes or spaces.
   static String _plainIsbn(String value) =>
       value.toLowerCase().replaceAll(RegExp(r'[\s-]'), '');
 
-  /// Readers matching the search. By rate, readers without ratings are last.
   List<UserModel> readerResults(String sortBy) {
     final query = searchQuery.trim().toLowerCase();
     final list = readers
@@ -381,7 +376,6 @@ class BookCatalogBloc extends Bloc<BookCatalogEvent, BookCatalogState> {
     on<DiscoverSortChanged>(
         (e, emit) => emit(state.copyWith(sortBy: e.sortBy)));
     on<DiscoverFiltersApplied>((e, emit) => emit(state.copyWith(
-          // The filters are about books.
           showReaders: false,
           filterGenre: e.genre,
           filterLanguage: e.language,

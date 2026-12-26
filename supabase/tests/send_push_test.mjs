@@ -1,5 +1,3 @@
-// Runs the send-push function with simulated Supabase and Firebase servers.
-// node supabase/tests/send_push_test.mjs
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
@@ -50,7 +48,6 @@ const send = (settings, secret = "hook") => {
   }));
 };
 
-/** The two database calls (read, remove an old phone) carry exactly these keys. */
 const expectKeys = async (response, apikey, authorization) => {
   assert.deepEqual(await response.json(), { sent: 1 });
   const database = calls.filter((call) => call.url.startsWith("https://db.test"));

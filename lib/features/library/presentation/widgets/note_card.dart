@@ -24,7 +24,6 @@ class NoteCard extends StatelessWidget {
   final BookModel book;
   final ReadingNote note;
 
-  /// Names the book on the page that lists notes of every book.
   final bool showBook;
 
   const NoteCard({

@@ -160,7 +160,6 @@ class DbHelper {
       _removeLegacyDemoData();
       await persistAll();
     } catch (error) {
-      // A cache written by another version must never stop the app opening.
       debugPrint('Local cache was unreadable and has been cleared: $error');
       _clearCaches();
       await persistAll();
@@ -250,7 +249,6 @@ class DbHelper {
     await _prefs?.setString(_kSnapshotKey, payload);
   }
 
-  /// Queues a change made offline by [ownerId]. Only that account replays it.
   Future<void> enqueueMutation({
     required String type,
     required String ownerId,

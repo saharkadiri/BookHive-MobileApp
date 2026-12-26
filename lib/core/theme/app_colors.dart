@@ -26,7 +26,6 @@ class AppColors {
   static const Color darkTextPrimary = Color(0xFFF9F4EA);
   static const Color darkTextSecondary = Color(0xFFA89985);
 
-  // The wooden bookcase
   static const Color woodLight = Color(0xFF8E5F37);
   static const Color woodLightEdge = Color(0xFF74492A);
   static const Color woodLightBack = Color(0xFF5A3A22);
@@ -35,7 +34,6 @@ class AppColors {
   static const Color woodDarkBack = Color(0xFF291B11);
   static const Color onWood = Color(0xFFFFF3DC);
 
-  // Paper notes and labels keep dark ink in both themes.
   static const Color paper = Color(0xFFFFF9EA);
   static const Color paperDim = Color(0xFFEBDDC2);
   static const Color inkSoft = Color(0xFF5E4E3C);

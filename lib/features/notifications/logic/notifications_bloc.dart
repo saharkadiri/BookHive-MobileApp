@@ -12,7 +12,6 @@ sealed class NotificationsEvent extends Equatable {
 }
 
 final class NotificationsLoadRequested extends NotificationsEvent {
-  /// Also asks the server for new reading reminders.
   final bool withReminders;
   const NotificationsLoadRequested({this.withReminders = false});
   @override
@@ -105,7 +104,6 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     }
   }
 
-  /// Shows [items] at once and puts the old list back if saving fails.
   Future<void> _change(
     Emitter<NotificationsState> emit,
     List<NotificationModel> items,

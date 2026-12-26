@@ -20,7 +20,6 @@ final _now = DateTime.now();
 DateTime _inDays(int days) => DateTime(_now.year, _now.month, _now.day + days);
 String _sql(DateTime date) => date.toIso8601String().substring(0, 10);
 
-/// Dune is being read, Emma and Circe are saved for later.
 FakeServer _server({
   Map<String, DateTime> dates = const {},
   String dune = 'currently_reading',
@@ -82,7 +81,6 @@ Future<void> _finishDune(WidgetTester tester) async {
   await scrollAndTap(tester, find.text('Update progress'));
 }
 
-/// The account, without the network.
 class _Account implements ProfileRepository {
   ReadingGoals? goals;
   bool isOffline = false;
@@ -143,7 +141,6 @@ void main() {
       expect(find.text('Emma'), findsWidgets);
       expect(find.text('Circe'), findsNothing);
 
-      // Dune has no date and still has both options.
       await tester.tap(find.byIcon(Icons.more_horiz_rounded).first);
       await settle(tester);
       expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
@@ -164,7 +161,6 @@ void main() {
       expect(find.text('Dune'), findsNothing);
       expect(_savedDates(server), {'emma': _sql(_inDays(9))});
       expect(alarms.times.keys, ['emma']);
-      // The date at the top is the one of Emma, the only book left.
       final label = DateFormat.yMMMd('en').format(_inDays(9));
       expect(find.text(label), findsNWidgets(2));
 
@@ -200,7 +196,6 @@ void main() {
       expect(_savedDates(server), {'emma': _sql(_inDays(14))});
       expect(server.rows('library_entries')[1]['status'], 'want_to_read');
 
-      // The current read that was removed can come back the same way.
       await scrollAndTap(tester, find.text('Add a book'));
       await tester.tap(find.text('Dune').last);
       await settle(tester);
@@ -325,7 +320,6 @@ void main() {
       await cubit.setBookDeadline('circe', june);
       await cubit.close();
 
-      // Meanwhile another phone changes Emma.
       account.dates['emma'] = june;
       cubit = await open(account);
       expect(cubit.state.bookDeadlines, {'emma': may, 'circe': june});

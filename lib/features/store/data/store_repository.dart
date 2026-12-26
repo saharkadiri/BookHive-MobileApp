@@ -106,7 +106,6 @@ class StoreRepository {
     return listings;
   }
 
-  /// Publishes [listing], whose `bookId` must be a book of the catalogue.
   Future<ReturnResult<StoreListingModel>> addListing(
     StoreListingModel listing, {
     PickedPhoto? photo,
@@ -224,7 +223,6 @@ class StoreRepository {
     }
   }
 
-  /// A reader can have one active listing of each type per book.
   String _listingError(Exception error, StoreListingModel listing) {
     if (error is PostgrestException && error.code == '23505') {
       return listing.isForExchange

@@ -1,8 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Adds [event] and waits for the first state whose result is a new one.
-///
-/// Subscribes before adding, so a fast answer is never missed.
 Future<R> addAndWait<E, S, R extends Object>(
   Bloc<E, S> bloc,
   E event, {

@@ -1,7 +1,6 @@
 import '../../../core/models/notification_model.dart';
 import '../../../core/router/app_routes.dart';
 
-/// The page an alert opens.
 String? notificationTarget(NotificationModel item) => switch (item.type) {
       NotificationType.exchangeProposal ||
       NotificationType.exchangeAccepted ||
@@ -31,7 +30,6 @@ String? notificationTarget(NotificationModel item) => switch (item.type) {
       NotificationType.packageActivated => AppRoutes.packages,
     };
 
-/// The page a push message opens. Its data has the alert's columns.
 String pushTarget(Map<String, dynamic> data) {
   final item = NotificationModel.fromRow({'id': '', ...data});
   return (item == null ? null : notificationTarget(item)) ??

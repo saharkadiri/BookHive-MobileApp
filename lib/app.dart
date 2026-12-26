@@ -46,7 +46,6 @@ class _BookHiveAppState extends State<BookHiveApp> {
     );
     _pushTaps = FcmService.onNotificationTap.listen((data) {
       if (!ServiceLocator.isAuthenticated) return;
-      // An alert can open the app before its first page is there.
       WidgetsBinding.instance
         ..addPostFrameCallback((_) => _router.push(pushTarget(data)))
         ..ensureVisualUpdate();
@@ -63,7 +62,6 @@ class _BookHiveAppState extends State<BookHiveApp> {
           default:
         }
       },
-      // Broken links are reported by the page that opened them.
       onError: (Object _) {},
     );
   }
@@ -132,8 +130,6 @@ class _BookHiveAppState extends State<BookHiveApp> {
   }
 }
 
-/// Loads everything that belongs to the account when a reader signs in, and
-/// refreshes it when the app comes back to the front.
 class _AccountDataLoader extends StatefulWidget {
   final Widget child;
   const _AccountDataLoader({required this.child});
@@ -148,7 +144,6 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
   late final AppLifecycleListener _lifecycle;
   DateTime _loadedAt = DateTime.now();
 
-  /// The books in the library when it was last read or changed.
   Set<String>? _libraryBooks;
 
   @override
@@ -194,7 +189,6 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     if (user == null) return;
     unawaited(goalsLoaded.then((_) => _askForReminders(user.id)));
 
-    // Changes made offline must reach the server before it is read again.
     final sync = ServiceLocator.sync;
     if (sync.hasPendingChanges) {
       await sync.syncNow();
@@ -212,8 +206,6 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     }
   }
 
-  /// Asks the server for reminders, except on a day the phone gives one itself:
-  /// a book must not get two.
   Future<void> _askForReminders(String userId) async {
     if (!mounted) return;
     final today = DateUtils.dateOnly(DateTime.now());
@@ -233,7 +225,6 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     final books = {for (final entry in library.entries) entry.book.id};
     _libraryBooks = books;
     final changedHere = library.lastResult != null;
-    // Until changes made offline are sent, the server can be behind.
     if (!changedHere && ServiceLocator.sync.hasPendingChanges) return;
     unawaited(context.read<GoalsCubit>().followLibrary(
       finished: {for (final entry in library.finished) entry.book.id},
@@ -243,7 +234,6 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     ));
   }
 
-  /// Keeps the reminders on the phone the same as the dates in My Goals.
   void _planReminders() {
     final auth = context.read<AuthBloc>().state;
     final user = auth.user;

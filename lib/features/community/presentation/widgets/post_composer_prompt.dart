@@ -7,7 +7,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import 'add_post_bottom_sheet.dart';
 
-/// "Share something with the hive..."
 class PostComposerPrompt extends StatelessWidget {
   const PostComposerPrompt({super.key});
 

@@ -94,7 +94,6 @@ class MySnackBar {
     final shape =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
 
-    // A snack bar would be hidden behind an open sheet.
     final route = ModalRoute.of(context);
     if (route is PopupRoute && route.isCurrent) {
       _showAboveSheet(context, content, shape, backgroundColor, duration);
@@ -107,7 +106,6 @@ class MySnackBar {
     messenger.showSnackBar(
       SnackBar(
         duration: duration,
-        // Bars with an action would otherwise stay until they are closed.
         persist: false,
         behavior: SnackBarBehavior.floating,
         backgroundColor: backgroundColor,

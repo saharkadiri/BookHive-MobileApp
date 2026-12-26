@@ -169,7 +169,6 @@ class AppRouter {
             ),
           ],
         ),
-        // Every other page keeps the navigation bar, as in the design.
         ShellRoute(
           parentNavigatorKey: _rootNavigatorKey,
           builder: (_, state, child) =>
@@ -420,7 +419,6 @@ class _HiveNavBar extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 2),
                         child: Text(
                           tab.$3,
-                          // The bar has a fixed height.
                           textScaler: MediaQuery.textScalerOf(context)
                               .clamp(maxScaleFactor: 1.2),
                           maxLines: 1,

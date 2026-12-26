@@ -102,7 +102,6 @@ void main() {
       final reading = wanted.movedTo(ReadingStatus.reading, now: monday);
       expect(reading.startedAt, monday);
 
-      // An older version of the app could pause a book.
       final paused = LibraryEntryModel.fromJson({
         ...reading.copyWith(currentPage: 40).toJson(),
         'pace': 'paused',

@@ -13,7 +13,6 @@ import '../../logic/packages_cubit.dart';
 import '../package_texts.dart';
 
 class PackagesScreen extends StatefulWidget {
-  /// True right after sign-up, where the page can be skipped.
   final bool isWelcome;
   const PackagesScreen({super.key, this.isWelcome = false});
 

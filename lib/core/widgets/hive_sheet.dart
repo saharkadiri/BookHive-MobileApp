@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
-/// Opens a bottom sheet over the whole screen, navigation bar included.
-/// It scrolls, and stays above the keyboard.
 Future<T?> showHiveSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -27,7 +25,6 @@ Future<T?> showHiveSheet<T>(
   );
 }
 
-/// A sheet title with "Cancel" on the other side.
 class HiveSheetHeader extends StatelessWidget {
   final String title;
   const HiveSheetHeader({super.key, required this.title});
@@ -54,7 +51,6 @@ class HiveSheetHeader extends StatelessWidget {
   }
 }
 
-/// The large serif title and grey line that open store and library pages.
 class HivePageTitle extends StatelessWidget {
   final String title;
   final String? subtitle;

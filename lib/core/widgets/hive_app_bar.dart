@@ -49,7 +49,6 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
           ? IconButton(
               icon: Icon(Icons.arrow_back_rounded, color: context.textPrimary),
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              // Opened from a link or an alert, there is nothing to go back to.
               onPressed: onBack ??
                   () => context.canPop()
                       ? context.pop()

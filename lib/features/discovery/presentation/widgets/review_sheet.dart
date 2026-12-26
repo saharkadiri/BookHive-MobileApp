@@ -12,15 +12,12 @@ import '../../../auth/logic/auth_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../logic/book_catalog_bloc.dart';
 
-/// Rate a book and write or edit the comment about it.
 Future<void> showReviewSheet(BuildContext context, BookModel book) =>
     showHiveSheet<void>(
       context,
       builder: (_) => _ReviewSheet(book: book, isFinishing: false),
     );
 
-/// Moves the book to the Read shelf and asks for stars and a comment, which
-/// are both optional.
 Future<void> showFinishBookSheet(BuildContext context, BookModel book) =>
     showHiveSheet<void>(
       context,
@@ -43,7 +40,6 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   @override
   void initState() {
     super.initState();
-    // Books on the shelf do not carry their reviews; the catalogue does.
     final book =
         context.read<BookCatalogBloc>().state.findById(widget.book.id) ??
             widget.book;

@@ -32,7 +32,6 @@ String localizedFormat(AppLocalizations l10n, String format) =>
       _ => format,
     };
 
-/// The price of a sale, or what the reader would like in exchange.
 String localizedListingPrice(AppLocalizations l10n, StoreListingModel listing) {
   if (listing.isForSale) return listing.formattedPrice;
   final note = listing.exchangeNote?.trim() ?? '';

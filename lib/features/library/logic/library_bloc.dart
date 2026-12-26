@@ -14,7 +14,6 @@ sealed class LibraryEvent extends Equatable {
 }
 
 final class LibraryLoadRequested extends LibraryEvent {
-  /// Clears the shelves first, for when another account signs in.
   final bool reset;
   const LibraryLoadRequested({this.reset = false});
   @override
@@ -127,7 +126,6 @@ class LibraryState extends Equatable {
   List<LibraryEntryModel> get reading =>
       entries.where((e) => e.status == ReadingStatus.reading).toList();
 
-  /// Books being read now, without the paused and abandoned ones.
   List<LibraryEntryModel> get activeReading =>
       reading.where((e) => e.pace == ReadingPace.active).toList();
 
@@ -176,7 +174,6 @@ class LibraryState extends Equatable {
     return pages;
   }
 
-  /// Null until the reader has rated a finished book.
   double? get averagePersonalRating {
     final ratings =
         finished.map((e) => e.personalRating).whereType<int>().toList();

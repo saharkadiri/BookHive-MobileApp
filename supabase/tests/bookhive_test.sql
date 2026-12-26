@@ -1,7 +1,3 @@
--- Checks the BookHive rules on a database that has the migrations.
--- Everything is rolled back. Run against a local or staging database:
---   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/bookhive_test.sql
-
 begin;
 
 create function pg_temp.act_as(reader uuid) returns void language plpgsql as $$
@@ -68,7 +64,6 @@ select pg_temp.check_that(
   'lina cannot join when Lina exists');
 update profiles set username = 'linanoui' where id::text like '%0a';
 
--- Lina adds books and reads
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 insert into books (id, title, author, submitted_by, pages) values
   ('10000000-0000-0000-0000-000000000001', 'Yellowface', 'R. F. Kuang',
@@ -121,7 +116,6 @@ insert into library_entries (user_id, book_id, status) values
   ('00000000-0000-0000-0000-00000000000a',
    '10000000-0000-0000-0000-000000000002', 'want_to_read');
 
--- Nina
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 select pg_temp.check_that(
   (select count(*) from library_entries) = 0, 'shelves are private');
@@ -164,7 +158,6 @@ insert into review_likes (review_id, user_id)
   select id, '00000000-0000-0000-0000-00000000000b' from book_reviews
   where author_id::text like '%0a';
 
--- Lina gets the alerts
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check_that(
   (select array_agg(type order by type) from notifications)
@@ -180,7 +173,6 @@ select pg_temp.check_that(
     values ('00000000-0000-0000-0000-00000000000b', 'postLiked')$q$),
   'alerts cannot be forged');
 
--- Exchange
 insert into marketplace_listings (id, book_id, seller_id, listing_type) values
   ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001',
    '00000000-0000-0000-0000-00000000000a', 'exchange');
@@ -236,7 +228,6 @@ select pg_temp.check_that(
   (select contact_phone from notifications where type = 'exchangeAccepted') = '0550000002',
   'the proposer is told, with the owner''s phone');
 
--- Community
 insert into community_posts (id, author_id, text) values
   ('40000000-0000-0000-0000-000000000001',
    '00000000-0000-0000-0000-00000000000a', 'Hello hive');
@@ -260,7 +251,6 @@ select pg_temp.check_that(
   (select count(*) from community_post_reports) = 0,
   'the author cannot see who reported the post');
 
--- Packages
 insert into package_orders (user_id, package, months, total_dzd, status) values
   ('00000000-0000-0000-0000-00000000000a', 'plus', 3, 1, 'active');
 select pg_temp.check_that(
@@ -279,7 +269,6 @@ select pg_temp.check_that(
   (select is_boosted and not is_advertiser from seller_packages),
   'an activated Plus package boosts the seller');
 
--- Reminders and shop reviews
 alter table library_entries disable trigger user;
 update library_entries set status = 'currently_reading', updated_at = now() - interval '5 days'
   where book_id::text like '%1';
@@ -301,12 +290,9 @@ select pg_temp.check_that(
             '00000000-0000-0000-0000-00000000000a', 5)$q$),
   'nobody can review their own shop');
 
--- Files. One broad rule left over from an older layout must not open the
--- folders of other readers.
 reset role;
 create policy left_over_rule on storage.objects for all to public
   using (true) with check (true);
--- Supabase refuses direct deletes without this. It lasts until the rollback.
 select set_config('storage.allow_delete_query', 'true', true);
 create function pg_temp.check_folders(who text) returns void
 language plpgsql as $$
@@ -355,7 +341,6 @@ select pg_temp.check_that(
   (select count(*) from storage.objects) = 0,
   'signed-out visitors cannot list files');
 
--- Signed out
 select set_config('role', 'anon', true);
 select set_config('request.jwt.claims', '{}', true);
 select pg_temp.check_that(

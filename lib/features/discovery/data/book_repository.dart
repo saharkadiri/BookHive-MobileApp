@@ -8,7 +8,6 @@ import '../../../core/models/user_model.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/network_errors.dart';
 
-/// A book to add to the catalogue, typed in or found on Open Library.
 class NewBook {
   final String title;
   final String author;
@@ -145,7 +144,6 @@ class BookRepository {
     ];
   }
 
-  /// Calculates the average and the star breakdown of [book] from [reviews].
   static BookModel withReviews(
     BookModel book,
     List<BookReview> reviews, {
@@ -189,7 +187,6 @@ class BookRepository {
     }
   }
 
-  /// Saves the stars alone, so an existing written comment stays as it is.
   Future<ReturnResult<BookModel>> rateBook({
     required String bookId,
     required int rating,
@@ -276,7 +273,6 @@ class BookRepository {
     }
   }
 
-  /// Adds a book, or returns the one already in the catalogue.
   Future<ReturnResult<BookModel>> addBook(NewBook book) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
@@ -311,7 +307,6 @@ class BookRepository {
               'cover_url': book.coverUrl,
               'tags': <String>[],
               'submitted_by': userId,
-              // Lists and listings need access to the book straight away.
               'moderation_status': 'approved',
               'cover_start_color': _databaseColor(palette.$1),
               'cover_end_color': _databaseColor(palette.$2),
@@ -330,7 +325,6 @@ class BookRepository {
     }
   }
 
-  /// Notes and quotes readers chose to share on a book's page.
   Future<List<SharedNote>> fetchSharedNotes(String bookId) async {
     final rows = await _supabase
         .from('reading_notes')
@@ -407,6 +401,5 @@ class BookRepository {
   static String _escapeLike(String value) =>
       value.replaceAllMapped(RegExp(r'[\\%_*]'), (m) => '\\${m[0]}');
 
-  /// PostgreSQL integers are signed, ARGB values are not.
   static int _databaseColor(Color color) => color.toARGB32().toSigned(32);
 }

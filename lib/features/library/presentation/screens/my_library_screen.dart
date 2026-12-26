@@ -20,7 +20,6 @@ class MyLibraryScreen extends StatefulWidget {
 }
 
 class _MyLibraryScreenState extends State<MyLibraryScreen> {
-  /// Null is the overview.
   ReadingStatus? _tab;
 
   @override

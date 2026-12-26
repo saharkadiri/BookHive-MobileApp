@@ -138,7 +138,6 @@ void main() {
       (tester) async {
     await startApp(tester, _server());
 
-    // The Readers tab was open before.
     await tester.tap(find.byIcon(Icons.search_rounded).last);
     await settle(tester);
     await tester.tap(find.text('Readers'));
@@ -159,7 +158,6 @@ void main() {
 
   testWidgets('Search should offer the field and show ratings', (tester) async {
     await startApp(tester, _server());
-    // Emma has no reviews.
     expect(find.text('0.0'), findsNothing);
     expect(find.text('Not rated yet'), findsWidgets);
 

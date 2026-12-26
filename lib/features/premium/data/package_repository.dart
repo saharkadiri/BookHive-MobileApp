@@ -31,7 +31,6 @@ class PackageRepository {
     return rows.map(_orderFromRow).toList();
   }
 
-  /// Registers the order. The package starts once the team has the payment.
   Future<ReturnResult<PackageOrder>> order(PackagePrice price) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {

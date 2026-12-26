@@ -1,4 +1,3 @@
-/// Initials shown in avatars, for example "LN" for "Lina Noui".
 String initialsOf(String name) {
   final parts = name.trim().split(RegExp(r'\s+'));
   if (parts.isEmpty || parts.first.isEmpty) return 'BH';
@@ -6,7 +5,6 @@ String initialsOf(String name) {
   return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
 }
 
-/// Keeps user names and phone numbers in reading order inside Arabic text.
 String leftToRight(String text) => '\u2066$text\u2069';
 
 String groupThousands(int value) => value.toString().replaceAllMapped(
@@ -16,7 +14,6 @@ String groupThousands(int value) => value.toString().replaceAllMapped(
 
 String formatDa(int priceDa) => '${groupThousands(priceDa)} DA';
 
-/// Compact age of a date. `localizedRelativeTime` translates it for display.
 String timeAgoLabel(DateTime? date, {DateTime? now}) {
   if (date == null) return '';
   final local = date.toLocal();

@@ -69,7 +69,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       BookRated(bookId: book.id, author: user, rating: rating),
       resultOf: (state) => state.lastResult,
     );
-    // The shelf shows the same rating.
     library.add(const LibraryLoadRequested());
     if (mounted && !result.success) {
       MySnackBar.showError(context, result.message);
@@ -498,7 +497,6 @@ class _StatusToggleButton extends StatelessWidget {
   }
 }
 
-/// The book on a cloth in its own colour, with its title and facts.
 class _BookHero extends StatelessWidget {
   final BookModel book;
   final VoidCallback onShare;

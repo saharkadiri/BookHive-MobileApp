@@ -38,7 +38,6 @@ Map<String, dynamic> _offer(String id, {String? bookId, String? title}) => {
       'created_at': '2026-01-01T10:00:00Z',
     };
 
-/// Answers like the database does after an older layout was upgraded.
 Future<SupabaseClient> _client(
   List<Map<String, dynamic>> offers,
   List<Uri> requests,
@@ -117,7 +116,6 @@ void main() {
     );
     expect(proposals.first.offeredBook?.id, 'dune');
     expect(proposals.last.offeredBook, isNull);
-    // An empty id in the filter would make the database refuse the request.
     expect(
       requests.map((url) => url.queryParameters['id'] ?? ''),
       everyElement(isNot(contains('null'))),

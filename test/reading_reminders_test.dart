@@ -14,7 +14,6 @@ void main() {
     late FakeAlarms alarms;
     late ReadingReminders reminders;
 
-    /// Like opening the app again: only the phone's storage is kept.
     void reopen() => reminders = ReadingReminders(alarms, now: () => now);
 
     Future<void> plan(Map<String, DateTime> days, {String user = 'lina'}) =>
@@ -23,7 +22,6 @@ void main() {
             (bookId: book, day: day, text: 'Finish $book'),
         ]);
 
-    /// The phone shows what is due.
     void ring() => alarms.planned.removeWhere((_, a) => !a.at.isAfter(now));
 
     setUp(() {
@@ -70,7 +68,6 @@ void main() {
       await plan({'dune': today});
       expect(alarms.planned, isEmpty);
 
-      // Also not by moving the date away and back.
       await plan({'dune': tomorrow});
       await plan({'dune': today});
       expect(alarms.planned, isEmpty);
@@ -111,9 +108,7 @@ void main() {
       expect(await reminders.hasOneToday('lina'), isTrue);
       expect(await reminders.hasOneToday('nina'), isFalse);
 
-      // The phone reminds of Dune today, so the server's one is not shown.
       expect(await reminders.claimToday('lina', 'dune'), isFalse);
-      // The server was first for Nedjma: no second one from the phone.
       expect(await reminders.claimToday('lina', 'nedjma'), isTrue);
       await plan({'nedjma': today, 'emma': tomorrow});
       expect(alarms.times.keys, ['emma']);

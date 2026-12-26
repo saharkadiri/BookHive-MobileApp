@@ -28,7 +28,6 @@ class ProfileRepository {
 
   ProfileRepository(this._supabase);
 
-  /// The public profile of a reader with shop reviews and finished books.
   Future<ReaderDetails?> fetchReader(String userId) async {
     final [profiles, reviews, finished] = await Future.wait([
       _supabase.from('public_profiles').select().eq('id', userId),
@@ -116,7 +115,6 @@ class ProfileRepository {
     }
   }
 
-  /// Null when the reader has not saved any goal yet.
   Future<ReadingGoals?> fetchGoals(String userId) async {
     final [goals, deadlines] = await Future.wait([
       _supabase.from('reading_goals').select().eq('user_id', userId),

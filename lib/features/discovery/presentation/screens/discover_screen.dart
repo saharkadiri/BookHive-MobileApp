@@ -93,7 +93,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             onChanged: (v) => context
                                 .read<BookCatalogBloc>()
                                 .add(DiscoverQueryChanged(v)),
-                            // The filters are about books.
                             onFilterTap: showBooks
                                 ? () => context.push(AppRoutes.discoverFilters)
                                 : null,
@@ -263,7 +262,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 }
 
-/// Chooses what the search looks at.
 class _SearchFieldMenu extends StatelessWidget {
   final BookSearchField value;
   final Map<BookSearchField, String> labels;

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Shows alerts on the phone at a chosen time, also when the app is closed.
 abstract interface class PhoneAlarms {
   Future<bool> isAllowed();
 
@@ -19,10 +18,6 @@ abstract interface class PhoneAlarms {
 
 typedef BookReminder = ({String bookId, DateTime day, String text});
 
-/// Reminds the reader on the day a book should be finished.
-///
-/// Remembers which reminders are planned and which were shown, so a book never
-/// gets two on the same day.
 class ReadingReminders {
   static const _storageKey = 'bookhive_reading_reminders_v1';
   static const _morning = 9;
@@ -34,14 +29,12 @@ class ReadingReminders {
   Future<void> _queue = Future.value();
   (String, List<BookReminder>)? _last;
 
-  /// Both are kept by account and book.
   final Map<String, DateTime> _planned = {};
   final Map<String, DateTime> _shown = {};
 
   ReadingReminders(this._alarms, {DateTime Function() now = DateTime.now})
       : _now = now;
 
-  /// 9:00 on [day]. When that is past, 19:00, but only today.
   static DateTime? timeFor(DateTime day, DateTime now) {
     final morning = DateTime(day.year, day.month, day.day, _morning);
     if (morning.isAfter(now)) return morning;
@@ -49,7 +42,6 @@ class ReadingReminders {
     return evening.isAfter(now) ? evening : null;
   }
 
-  /// Plans exactly these [reminders] and cancels all the others.
   Future<void> plan(String userId, List<BookReminder> reminders) =>
       _next(() async {
         final last = _last;
@@ -67,7 +59,6 @@ class ReadingReminders {
           if (!wanted.containsKey(key)) await _cancel(key);
         }
         for (final MapEntry(:key, value: reminder) in wanted.entries) {
-          // This one was shown, or is about to be: Android can be a bit late.
           if (_isSameDay(_shown[key], reminder.day)) {
             if (_planned.containsKey(key)) await _cancel(key);
             continue;
@@ -94,7 +85,6 @@ class ReadingReminders {
         _last = (userId, reminders);
       });
 
-  /// For when the reader signs out.
   Future<void> cancelAll() => _next(() async {
         _last = null;
         for (final key in {..._planned.keys, ..._shown.keys}) {
@@ -102,8 +92,6 @@ class ReadingReminders {
         }
       });
 
-  /// True when the phone reminds the reader of a book today, or already did.
-  /// The server must not create reminders then.
   Future<bool> hasOneToday(String userId) async {
     var found = false;
     await _next(() async {
@@ -116,8 +104,6 @@ class ReadingReminders {
     return found;
   }
 
-  /// Whether to show a reminder the server sent. If so, it counts as the one of
-  /// today for that book.
   Future<bool> claimToday(String userId, String bookId) async {
     var free = true;
     await _next(() async {
@@ -129,8 +115,6 @@ class ReadingReminders {
     return free;
   }
 
-  /// Runs one change at a time on the saved plan. A failure is not fatal: the
-  /// next change tries again.
   Future<void> _next(Future<void> Function() change) =>
       _queue = _queue.then((_) async {
         try {
@@ -180,7 +164,6 @@ class ReadingReminders {
 
   static String _key(String userId, String bookId) => '$userId/$bookId';
 
-  /// The same number every time, within the 32 bits Android accepts.
   static int _idOf(String key) =>
       key.codeUnits.fold(7, (hash, unit) => (hash * 31 + unit) & 0x7fffffff);
 

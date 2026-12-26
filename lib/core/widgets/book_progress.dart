@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// How far a book is read, with a bookmark at the page reached.
 class BookProgress extends StatelessWidget {
   final double value;
 
-  /// The part still to read. The default suits cards.
   final Color? trackColor;
 
   const BookProgress({super.key, required this.value, this.trackColor});

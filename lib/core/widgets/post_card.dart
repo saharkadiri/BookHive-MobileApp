@@ -15,7 +15,6 @@ enum PostMenuAction { copyLink, hidePost, reportPost, editPost, deletePost }
 class PostCard extends StatelessWidget {
   final PostModel post;
 
-  /// The book the post is about, when the app knows it.
   final BookModel? taggedBook;
   final bool isOwnPost;
   final VoidCallback onLikeTap;
@@ -36,7 +35,6 @@ class PostCard extends StatelessWidget {
     this.onMenuSelected,
   });
 
-  /// A post that is one quotation looks like a page of a book.
   bool get _isQuote =>
       RegExp(r'^\s*["“«].+["”»]\s*$', dotAll: true).hasMatch(post.text);
 
@@ -280,7 +278,6 @@ class PostCard extends StatelessWidget {
   }
 }
 
-/// The book a post is about, with its cover.
 class _TaggedBook extends StatelessWidget {
   final String title;
   final BookModel? book;

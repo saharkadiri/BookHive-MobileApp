@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
-/// The "Sort by" pill. The first option means no sorting.
 class SortMenu extends StatelessWidget {
   final String value;
   final Map<String, String> options;

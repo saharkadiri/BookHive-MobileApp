@@ -26,7 +26,6 @@ void main() {
     ]) {
       messenger.setMockMessageHandler(channel, (_) {
         asked.add(channel);
-        // Alerts on the phone itself work without internet.
         return channel.startsWith('dexterous')
             ? Future.value(const StandardMethodCodec().encodeSuccessEnvelope(
                 null,
@@ -123,7 +122,6 @@ void main() {
       await tester.pump(PushRegistration.retryAfter);
       expect(calls, 2);
 
-      // The answer can still come late.
       hanging.registered('phone');
       await tester.pump(const Duration(seconds: 30));
       await tester.pump();

@@ -15,7 +15,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _seller = 'a0000000-0000-0000-0000-000000000001';
 
-/// Refuses every listing like the database does when one is already active.
 Future<StoreRepository> _repository() async {
   final client = SupabaseClient(
     'http://localhost',

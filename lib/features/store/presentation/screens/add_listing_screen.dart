@@ -28,7 +28,6 @@ import '../../../discovery/data/book_repository.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../logic/store_bloc.dart';
 
-/// Publishes a book for sale, or for exchange.
 class AddListingScreen extends StatefulWidget {
   final bool isExchange;
   const AddListingScreen({super.key, this.isExchange = false});
@@ -48,7 +47,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
     text: context.read<AuthBloc>().state.user?.phone ?? '',
   );
 
-  /// Set when the book comes from the catalogue.
   BookModel? _book;
   PickedPhoto? _photo;
   String _genre = AppGenres.bookCategories.first;
@@ -159,7 +157,6 @@ class _AddListingScreenState extends State<AddListingScreen> {
     if (_phoneCtrl.text.trim() != user.phone) {
       context.read<AuthBloc>().add(const AuthCheckRequested());
     }
-    // The catalogue shows the lowest price of each book.
     context.read<BookCatalogBloc>().add(const BooksLoadRequested());
     if (widget.isExchange) {
       context.pushReplacement(AppRoutes.exchangePublishedPath(listing.id));

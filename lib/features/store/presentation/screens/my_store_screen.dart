@@ -44,7 +44,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
       final details = await ServiceLocator.profiles.fetchReader(userId);
       if (mounted) setState(() => _shop = details?.reader);
     } catch (_) {
-      // Offline: the listings still show, only the reviews are missing.
     }
   }
 
