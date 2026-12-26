@@ -3,15 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/bookshelf.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
-import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/library_bloc.dart';
 import '../widgets/library_actions.dart';
-import '../widgets/library_book_card.dart';
+import '../widgets/library_shelves.dart';
 
 class MyLibraryScreen extends StatefulWidget {
   const MyLibraryScreen({super.key});
@@ -72,19 +71,29 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          for (final shelf in ReadingStatus.values)
-            if (_tab == null || _tab == shelf)
-              ..._shelf(context, shelf, library.byStatus(shelf)),
+          Bookcase(
+            children: [
+              for (final shelf in ReadingStatus.values)
+                if (_tab == null || _tab == shelf)
+                  ..._shelf(shelf, library.byStatus(shelf)),
+            ],
+          ),
+          if (_tab case final shelf?) ...[
+            const SizedBox(height: 16),
+            HiveButton(
+              label: l10n.addBook,
+              leadingIcon: Icons.add_rounded,
+              variant: HiveButtonVariant.outlined,
+              borderRadius: 14,
+              onPressed: () => addBookToShelf(context, shelf),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  List<Widget> _shelf(
-    BuildContext context,
-    ReadingStatus shelf,
-    List<LibraryEntryModel> entries,
-  ) {
+  List<Widget> _shelf(ReadingStatus shelf, List<LibraryEntryModel> entries) {
     final l10n = AppLocalizations.of(context);
     final (eyebrow, title, empty) = switch (shelf) {
       ReadingStatus.reading => (
@@ -104,51 +113,16 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
         ),
     };
     return [
-      _header(
+      ShelfBeam(
         eyebrow: eyebrow,
         title: title,
-        onSeeAll: () => context.push(AppRoutes.libraryShelfPath(shelf)),
+        actionLabel: l10n.seeAll,
+        onAction: () => context.push(AppRoutes.libraryShelfPath(shelf)),
       ),
-      if (entries.isEmpty) _emptyCard(empty),
-      for (final entry in _tab == null ? entries.take(2) : entries)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: LibraryBookCard(entry: entry),
-        ),
-      _addButton(() => addBookToShelf(context, shelf)),
-      const SizedBox(height: 22),
+      if (_tab == null || entries.isEmpty)
+        ShelfPreview(shelf: shelf, entries: entries, emptyText: empty)
+      else
+        ...fullShelves(context, entries),
     ];
   }
-
-  Widget _header({
-    required String eyebrow,
-    required String title,
-    required VoidCallback onSeeAll,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: HiveSectionHeader(
-          eyebrow: eyebrow,
-          title: title,
-          fontFamily: AppFonts.serif,
-          actionLabel: AppLocalizations.of(context).seeAll,
-          onActionTap: onSeeAll,
-        ),
-      );
-
-  Widget _emptyCard(String message) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: HiveCard(
-          child: Text(message, style: Theme.of(context).textTheme.bodySmall),
-        ),
-      );
-
-  Widget _addButton(VoidCallback onPressed) => HiveButton(
-        label: AppLocalizations.of(context).addBook,
-        leadingIcon: Icons.add_rounded,
-        variant: HiveButtonVariant.outlined,
-        height: 44,
-        borderRadius: 14,
-        onPressed: onPressed,
-      );
 }

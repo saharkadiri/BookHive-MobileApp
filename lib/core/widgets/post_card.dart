@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../models/book_model.dart';
 import '../models/post_model.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../localization/relative_time_localization.dart';
+import 'book_cover_art.dart';
 import 'hex_avatar.dart';
 import 'hive_card.dart';
 import 'spoiler_text.dart';
@@ -12,6 +14,9 @@ enum PostMenuAction { copyLink, hidePost, reportPost, editPost, deletePost }
 
 class PostCard extends StatelessWidget {
   final PostModel post;
+
+  /// The book the post is about, when the app knows it.
+  final BookModel? taggedBook;
   final bool isOwnPost;
   final VoidCallback onLikeTap;
   final VoidCallback onCommentTap;
@@ -22,6 +27,7 @@ class PostCard extends StatelessWidget {
   const PostCard({
     super.key,
     required this.post,
+    this.taggedBook,
     this.isOwnPost = false,
     required this.onLikeTap,
     required this.onCommentTap,
@@ -30,12 +36,16 @@ class PostCard extends StatelessWidget {
     this.onMenuSelected,
   });
 
+  /// A post that is one quotation looks like a page of a book.
+  bool get _isQuote =>
+      RegExp(r'^\s*["“«].+["”»]\s*$', dotAll: true).hasMatch(post.text);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     return HiveCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -158,24 +168,17 @@ class PostCard extends StatelessWidget {
                     ),
                   ],
                 ],
-                child: Container(
-                  width: 32,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    color: AppColors.honey,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.more_horiz_rounded,
-                    size: 18,
-                    color: AppColors.espresso,
-                  ),
-                ),
+                icon: Icon(Icons.more_horiz_rounded,
+                    color: context.textSecondary),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          SpoilerText(text: post.text, hideAll: post.isSpoiler),
+          SpoilerText(
+            text: post.text,
+            hideAll: post.isSpoiler,
+            isQuote: _isQuote,
+          ),
           if (post.photoUrl != null && post.photoUrl!.isNotEmpty) ...[
             const SizedBox(height: 10),
             ClipRRect(
@@ -199,41 +202,14 @@ class PostCard extends StatelessWidget {
             ),
           ],
           if (post.taggedBookTitle != null) ...[
-            const SizedBox(height: 10),
-            InkWell(
+            const SizedBox(height: 12),
+            _TaggedBook(
+              title: post.taggedBookTitle!,
+              book: taggedBook,
               onTap: onBookTagTap,
-              borderRadius: BorderRadius.circular(99),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.honeySoft,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.menu_book_rounded,
-                        size: 14, color: AppColors.espresso),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        post.taggedBookTitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.espresso,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           Row(
             children: [
               InkWell(
@@ -242,7 +218,7 @@ class PostCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                      const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                   child: Row(
                     children: [
                       Icon(
@@ -252,7 +228,7 @@ class PostCard extends StatelessWidget {
                         size: 19,
                         color: post.isLiked
                             ? AppColors.danger
-                            : AppColors.honeyDark,
+                            : context.accentText,
                       ),
                       const SizedBox(width: 5),
                       Text(
@@ -267,14 +243,14 @@ class PostCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 18),
+              const SizedBox(width: 10),
               InkWell(
                 onTap: onCommentTap,
                 key: ValueKey('comments_${post.id}'),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                      const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                   child: Row(
                     children: [
                       Icon(
@@ -298,6 +274,59 @@ class PostCard extends StatelessWidget {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The book a post is about, with its cover.
+class _TaggedBook extends StatelessWidget {
+  final String title;
+  final BookModel? book;
+  final VoidCallback? onTap;
+  const _TaggedBook({required this.title, this.book, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final book = this.book;
+    return HiveCard(
+      onTap: onTap,
+      color: context.surfaceAltColor,
+      borderRadius: 12,
+      padding: const EdgeInsets.all(10),
+      child: Row(
+        children: [
+          if (book != null)
+            ExcludeSemantics(
+              child: BookCoverArt.book(book, width: 40, height: 60),
+            )
+          else
+            Icon(Icons.menu_book_rounded, color: context.accentText),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium,
+                ),
+                if (book != null)
+                  Text(
+                    AppLocalizations.of(context).byAuthor(book.author),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+          if (onTap != null)
+            Icon(Icons.chevron_right_rounded, color: context.textSecondary),
         ],
       ),
     );

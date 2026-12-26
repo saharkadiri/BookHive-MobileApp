@@ -27,7 +27,7 @@ class SharedNotesSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
-            Text(l10n.sharedNotesTitle, style: text.titleMedium),
+            Text(l10n.sharedNotesTitle, style: text.titleLarge),
             const SizedBox(height: 10),
             for (final item in items)
               Padding(
@@ -47,7 +47,15 @@ class SharedNotesSection extends StatelessWidget {
                           children: [
                             Text(item.authorName, style: text.titleSmall),
                             const SizedBox(height: 4),
-                            Text('“${item.note.text}”', style: text.bodyMedium),
+                            Text(
+                              '“${item.note.text}”',
+                              style: text.bodyMedium?.copyWith(
+                                fontFamily: AppFonts.serif,
+                                fontFamilyFallback: const [AppFonts.arabic],
+                                fontStyle: FontStyle.italic,
+                                fontSize: 16,
+                              ),
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               [

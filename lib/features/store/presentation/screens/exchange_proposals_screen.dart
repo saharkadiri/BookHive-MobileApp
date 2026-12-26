@@ -116,13 +116,13 @@ class _ProposalTile extends StatelessWidget {
         child: Row(
           children: [
             BookCoverArt.offered(proposal,
-                width: 46, height: 68, borderRadius: 6),
+                width: 46, height: 68,),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
               child: Icon(Icons.swap_horiz_rounded, size: 20),
             ),
             BookCoverArt.book(proposal.wantedBook,
-                width: 46, height: 68, borderRadius: 6),
+                width: 46, height: 68,),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

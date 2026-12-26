@@ -139,9 +139,7 @@ class HiveSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = filledWarm
-        ? (context.isDark ? AppColors.darkSurfaceAlt : const Color(0xFFFAF3DD))
-        : context.cardColor;
+    final bgColor = filledWarm ? context.surfaceAltColor : context.cardColor;
 
     final bar = Container(
       height: 50,

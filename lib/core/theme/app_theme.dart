@@ -8,7 +8,7 @@ class AppFonts {
   static const String body = 'Inter';
   static const String rounded = 'Nunito'; // welcome, sign-in, goals, premium
   static const String arabic = 'NotoSansArabic'; // the others have no Arabic
-  static const String serif = 'Lora'; // library, store and profile titles
+  static const String serif = 'Lora'; // titles
 }
 
 class AppTheme {
@@ -83,6 +83,8 @@ class AppTheme {
       ),
       textTheme: TextTheme(
         headlineLarge: TextStyle(
+          fontFamily: AppFonts.serif,
+          fontFamilyFallback: const [AppFonts.arabic],
           color: textPrimary,
           fontSize: 30,
           fontWeight: FontWeight.w800,
@@ -90,22 +92,30 @@ class AppTheme {
           letterSpacing: -0.4,
         ),
         headlineMedium: TextStyle(
+          fontFamily: AppFonts.serif,
+          fontFamilyFallback: const [AppFonts.arabic],
           color: textPrimary,
           fontSize: 24,
           fontWeight: FontWeight.w800,
           height: 1.2,
         ),
         headlineSmall: TextStyle(
+          fontFamily: AppFonts.serif,
+          fontFamilyFallback: const [AppFonts.arabic],
           color: textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
         ),
         titleLarge: TextStyle(
+          fontFamily: AppFonts.serif,
+          fontFamilyFallback: const [AppFonts.arabic],
           color: textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
         titleMedium: TextStyle(
+          fontFamily: AppFonts.serif,
+          fontFamilyFallback: const [AppFonts.arabic],
           color: textPrimary,
           fontSize: 15,
           fontWeight: FontWeight.w700,
@@ -189,6 +199,13 @@ extension BookHiveThemeX on BuildContext {
       isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
   Color get textSecondary =>
       isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+
+  Color get woodColor => isDark ? AppColors.woodDark : AppColors.woodLight;
+  Color get woodEdgeColor =>
+      isDark ? AppColors.woodDarkEdge : AppColors.woodLightEdge;
+  Color get woodBackColor =>
+      isDark ? AppColors.woodDarkBack : AppColors.woodLightBack;
+  Color get paperColor => isDark ? AppColors.paperDim : AppColors.paper;
 
   /// Honey that stays readable as text on both themes.
   Color get accentText => isDark ? AppColors.honey : AppColors.honeyDark;

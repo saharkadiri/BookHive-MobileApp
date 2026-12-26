@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/async_status.dart';
-import '../../../../core/localization/date_localization.dart';
 import '../../../../core/localization/reading_status_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/book_cards.dart';
+import '../../../../core/widgets/bookshelf.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../core/widgets/hive_card.dart';
@@ -16,9 +14,9 @@ import '../../../../core/widgets/sort_menu.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../logic/library_bloc.dart';
 import '../widgets/library_actions.dart';
-import '../widgets/library_book_card.dart';
+import '../widgets/library_shelves.dart';
 
-/// One shelf: a grid of covers for finished books, cards for the others.
+/// One shelf of the library with all its books.
 class LibraryShelfGridScreen extends StatefulWidget {
   final ReadingStatus shelf;
   const LibraryShelfGridScreen({super.key, required this.shelf});
@@ -111,17 +109,25 @@ class _LibraryShelfGridScreenState extends State<LibraryShelfGridScreen> {
           ],
           Row(
             children: [
-              if (isFinishedShelf)
-                Text(
-                  l10n.allBooks,
-                  style: Theme.of(context).textTheme.bodySmall,
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (isFinishedShelf)
+                      Text(
+                        l10n.allBooks,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    if (all.isNotEmpty)
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _isEditing = !_isEditing),
+                        child:
+                            Text(_isEditing ? l10n.doneLabel : l10n.editList),
+                      ),
+                  ],
                 ),
-              if (all.isNotEmpty)
-                TextButton(
-                  onPressed: () => setState(() => _isEditing = !_isEditing),
-                  child: Text(_isEditing ? l10n.doneLabel : l10n.editList),
-                ),
-              const Spacer(),
+              ),
               SortMenu(
                 value: _sortBy,
                 options: {
@@ -154,20 +160,13 @@ class _LibraryShelfGridScreenState extends State<LibraryShelfGridScreen> {
                     primaryLabel: l10n.clearSearch,
                     onPrimaryTap: () => setState(_searchCtrl.clear),
                   )
-          else if (isFinishedShelf)
-            _grid(entries)
           else
-            for (final entry in entries)
-              Padding(
-                key: ValueKey(entry.book.id),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: LibraryBookCard(
-                  entry: entry,
-                  onRemove: _isEditing
-                      ? () => confirmRemoveBook(context, entry.book)
-                      : null,
-                ),
-              ),
+            Bookcase(
+              children: [
+                const SizedBox(height: 6),
+                ...fullShelves(context, entries, isEditing: _isEditing),
+              ],
+            ),
           const SizedBox(height: 14),
           HiveButton(
             label: l10n.addBook,
@@ -180,48 +179,4 @@ class _LibraryShelfGridScreenState extends State<LibraryShelfGridScreen> {
       ),
     );
   }
-
-  Widget _grid(List<LibraryEntryModel> entries) => GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 14,
-          childAspectRatio: 0.54,
-        ),
-        itemCount: entries.length,
-        itemBuilder: (context, index) {
-          final entry = entries[index];
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              BookCoverCard(
-                book: entry.book,
-                compactGrid: true,
-                personalRating: entry.personalRating ?? 0,
-                footerLabel: entry.completedAt == null
-                    ? ''
-                    : shortDate(context, entry.completedAt!),
-                onTap: () => openLibraryEntry(context, entry),
-              ),
-              if (_isEditing)
-                PositionedDirectional(
-                  top: 0,
-                  end: 0,
-                  child: IconButton.filled(
-                    tooltip: AppLocalizations.of(context).removeLabel,
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.danger,
-                      foregroundColor: Colors.white,
-                    ),
-                    iconSize: 18,
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => confirmRemoveBook(context, entry.book),
-                  ),
-                ),
-            ],
-          );
-        },
-      );
 }

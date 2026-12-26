@@ -6,24 +6,15 @@ import '../utils/formatters.dart';
 import '../../l10n/app_localizations.dart';
 import 'book_cover_art.dart';
 import 'hive_card.dart';
-import 'star_rating_bar.dart';
 
 class BookCoverCard extends StatelessWidget {
   final BookModel book;
   final VoidCallback onTap;
-  final bool compactGrid;
-  final int? personalRating;
-  final String? footerLabel;
-  final double? progressValue;
 
   const BookCoverCard({
     super.key,
     required this.book,
     required this.onTap,
-    this.compactGrid = false,
-    this.personalRating,
-    this.footerLabel,
-    this.progressValue,
   });
 
   @override
@@ -40,62 +31,31 @@ class BookCoverCard extends StatelessWidget {
                   book,
                   width: constraints.maxWidth,
                   height: constraints.maxHeight,
-                  borderRadius: 10,
                 );
               },
             ),
           ),
           const SizedBox(height: 6),
-          if (compactGrid) ...[
-            if (progressValue != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: progressValue,
-                  minHeight: 4.5,
-                  backgroundColor: context.borderColor,
-                  color: AppColors.honey,
+          Text(
+            book.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                 ),
-              ),
-              const SizedBox(height: 4),
-            ] else if (personalRating != null) ...[
-              StarRatingDisplay(
-                rating: personalRating!.toDouble(),
-                iconSize: 12,
-              ),
-              const SizedBox(height: 2),
-            ],
-            if (footerLabel != null)
-              Text(
-                footerLabel!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
-                    ),
-              ),
-          ] else ...[
-            Text(
-              book.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              book.author,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 11,
-                  ),
-            ),
-            const SizedBox(height: 2),
-            _BookRating(book: book, iconSize: 13, fontSize: 11.5),
-          ],
+          ),
+          const SizedBox(height: 1),
+          Text(
+            book.author,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                ),
+          ),
+          const SizedBox(height: 2),
+          _BookRating(book: book, iconSize: 13, fontSize: 11.5),
         ],
       ),
     );
@@ -170,7 +130,6 @@ class BookListCard extends StatelessWidget {
             book,
             width: 68,
             height: 98,
-            borderRadius: 9,
           ),
           const SizedBox(width: 12),
           Expanded(

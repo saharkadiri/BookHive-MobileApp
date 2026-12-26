@@ -116,8 +116,11 @@ class _BookPickerState extends State<_BookPicker> {
         if (found == null) ...[
           for (final book in books)
             _tile(
-              cover: BookCoverArt.book(book,
-                  width: 38, height: 56, borderRadius: 6),
+              cover: BookCoverArt.book(
+                book,
+                width: 38,
+                height: 56,
+              ),
               title: book.title,
               subtitle: book.author,
               onTap: () => Navigator.of(context).pop(book),

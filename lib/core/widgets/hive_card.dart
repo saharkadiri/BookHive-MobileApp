@@ -136,11 +136,14 @@ class HiveStatsCard extends StatelessWidget {
                         Icon(item.$3, size: 17, color: const Color(0xFFF4B400)),
                         const SizedBox(width: 4),
                       ],
-                      Text(
-                        item.$1,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            item.$1,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
                       ),
                     ],
                   ),

@@ -666,7 +666,6 @@ class _GoalBookPicker extends StatelessWidget {
               book,
               width: 38,
               height: 56,
-              borderRadius: 6,
             ),
             title:
                 Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis),

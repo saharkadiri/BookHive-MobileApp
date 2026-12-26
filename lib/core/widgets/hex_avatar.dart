@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 class HexAvatar extends StatelessWidget {
   final String initials;
@@ -21,7 +22,7 @@ class HexAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = imageUrl ?? '';
-    final letters = _letters();
+    final letters = _letters(context);
     return ClipPath(
       clipper: _HexClipper(),
       child: url.isEmpty
@@ -38,13 +39,15 @@ class HexAvatar extends StatelessWidget {
     );
   }
 
-  Widget _letters() => Container(
+  Widget _letters(BuildContext context) => Container(
         width: size,
         height: size,
-        color: backgroundColor ?? AppColors.espresso,
+        color: backgroundColor ??
+            (context.isDark ? AppColors.woodDark : AppColors.espresso),
         alignment: Alignment.center,
         child: Text(
           initials,
+          textScaler: TextScaler.noScaling,
           style: TextStyle(
             color: textColor ?? AppColors.honey,
             fontSize: size * 0.34,

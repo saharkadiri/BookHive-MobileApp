@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../theme/app_theme.dart';
-import '../theme/title_font.dart';
 import '../../features/auth/presentation/screens/auth_callback_screen.dart';
 import '../../features/auth/presentation/screens/email_sent_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -249,10 +248,8 @@ class AppRouter {
             ),
             GoRoute(
               path: AppRoutes.bookDetails,
-              builder: (_, state) => TitleFont(
-                fontFamily: AppFonts.rounded,
-                child: BookDetailsScreen(bookId: state.pathParameters['id']!),
-              ),
+              builder: (_, state) =>
+                  BookDetailsScreen(bookId: state.pathParameters['id']!),
             ),
             GoRoute(
               path: AppRoutes.listingDetails,
@@ -423,6 +420,9 @@ class _HiveNavBar extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 2),
                         child: Text(
                           tab.$3,
+                          // The bar has a fixed height.
+                          textScaler: MediaQuery.textScalerOf(context)
+                              .clamp(maxScaleFactor: 1.2),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,

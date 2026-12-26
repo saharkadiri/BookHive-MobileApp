@@ -12,13 +12,16 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/book_cards.dart';
 import '../../../../core/widgets/book_cover_art.dart';
+import '../../../../core/widgets/book_progress.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
+import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
+import '../../../community/presentation/widgets/community_highlights.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../../profile/logic/goals_cubit.dart';
@@ -74,121 +77,22 @@ class HomeScreen extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(26),
-                      ),
-                      child: Container(
-                        color: AppColors.honeyBanner,
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: HoneycombPatternPainter(
-                                  lineColor: AppColors.espresso.withAlpha(24),
-                                  hexRadius: 20,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            if (userName.isNotEmpty) ...[
-                                              Text(
-                                                _greeting(l10n, userName),
-                                                style: const TextStyle(
-                                                  color: AppColors.espresso,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                            ],
-                                            Text(
-                                              l10n.homeGreeting,
-                                              style: const TextStyle(
-                                                color: AppColors.espresso,
-                                                fontSize: 21,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: -0.3,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      if (yearlyGoal > 0)
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.espresso,
-                                            borderRadius:
-                                                BorderRadius.circular(999),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(
-                                                Icons.auto_stories_rounded,
-                                                size: 13,
-                                                color: AppColors.honey,
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Text(
-                                                '$finishedCount/$yearlyGoal',
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 14),
-                                  // White on the yellow banner in both themes.
-                                  Theme(
-                                    data: AppTheme.lightTheme,
-                                    child: HiveSearchBar(
-                                      hint: l10n.homeSearchHint,
-                                      readOnly: true,
-                                      filledWarm: false,
-                                      onTap: () =>
-                                          context.go(AppRoutes.discover),
-                                      onFilterTap: () => _openFilters(context),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  child: _WelcomeBanner(
+                    greeting:
+                        userName.isEmpty ? null : _greeting(l10n, userName),
+                    finished: finishedCount,
+                    goal: yearlyGoal,
+                    onFilterTap: () => _openFilters(context),
                   ),
                 ),
                 if (activeRead != null)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                       child: _ContinueReadingCard(entry: activeRead),
                     ),
                   ),
+                const SliverToBoxAdapter(child: CommunityHighlights()),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: 46,
@@ -233,8 +137,8 @@ class HomeScreen extends StatelessWidget {
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      mainAxisSpacing: 18,
-                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 20,
+                      crossAxisSpacing: 20,
                       childAspectRatio: 0.58,
                     ),
                     delegate: SliverChildBuilderDelegate(
@@ -282,6 +186,123 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+/// The greeting, the yearly goal and the way to the search page.
+class _WelcomeBanner extends StatelessWidget {
+  final String? greeting;
+  final int finished;
+  final int goal;
+  final VoidCallback onFilterTap;
+
+  const _WelcomeBanner({
+    required this.greeting,
+    required this.finished,
+    required this.goal,
+    required this.onFilterTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    // Honey by day, a reading lamp in a dark room by night.
+    final ink = context.isDark ? AppColors.onWood : AppColors.espresso;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
+        gradient: context.isDark
+            ? const RadialGradient(
+                center: Alignment(0.7, -1.1),
+                radius: 1.5,
+                colors: [Color(0xFF8A5F12), Color(0xFF3B2915)],
+              )
+            : const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFFCB3D), AppColors.honeyBanner],
+              ),
+      ),
+      child: CustomPaint(
+        painter: HoneycombPatternPainter(
+          lineColor: ink.withAlpha(20),
+          hexRadius: 20,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (greeting != null) ...[
+                          Text(
+                            greeting!,
+                            style: text.titleSmall?.copyWith(color: ink),
+                          ),
+                          const SizedBox(height: 2),
+                        ],
+                        Text(
+                          l10n.homeGreeting,
+                          style: text.headlineMedium?.copyWith(color: ink),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (goal > 0) ...[
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.espresso,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.auto_stories_rounded,
+                            size: 18,
+                            color: AppColors.honey,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '$finished/$goal',
+                            style: text.titleSmall
+                                ?.copyWith(color: AppColors.onWood),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 16),
+              // White on the banner in both themes.
+              Theme(
+                data: AppTheme.lightTheme,
+                child: HiveSearchBar(
+                  hint: l10n.homeSearchHint,
+                  readOnly: true,
+                  filledWarm: false,
+                  onTap: () => context.go(AppRoutes.discover),
+                  onFilterTap: onFilterTap,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ContinueReadingCard extends StatelessWidget {
   final LibraryEntryModel entry;
   const _ContinueReadingCard({required this.entry});
@@ -289,91 +310,61 @@ class _ContinueReadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final active = entry;
-    return InkWell(
-      onTap: () => context.push(AppRoutes.readingCompanionPath(active.book.id)),
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: context.cardColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: context.borderColor),
-        ),
-        child: Row(
-          children: [
-            BookCoverArt.book(
-              active.book,
-              width: 42,
-              height: 60,
-              borderRadius: 7,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.continueReading,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.7,
+    final text = Theme.of(context).textTheme;
+    final book = entry.book;
+    return HiveCard(
+      onTap: () => context.push(AppRoutes.readingCompanionPath(book.id)),
+      child: Row(
+        children: [
+          BookCoverArt.book(book, width: 78, height: 117),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.continueReading,
+                  style: text.labelSmall?.copyWith(color: context.accentText),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  book.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleLarge,
+                ),
+                Text(
+                  l10n.byAuthor(book.author),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                BookProgress(value: entry.progress),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.pageProgress(
+                          entry.currentPage,
+                          entry.totalPages,
+                          entry.progressPercent,
+                        ),
+                        style: text.bodySmall,
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 20,
                       color: context.accentText,
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    active.book.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: LinearProgressIndicator(
-                            value: active.progress,
-                            minHeight: 5,
-                            backgroundColor: context.borderColor,
-                            color: AppColors.honey,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${active.progressPercent}%',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: context.textPrimary,
-                            ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppColors.espresso,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.arrow_forward_rounded,
-                size: 16,
-                color: AppColors.honey,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show Bidi;
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../utils/spoiler_markup.dart';
 
 /// Shows a post with its hidden passages blurred until the reader taps them.
@@ -12,7 +13,15 @@ class SpoilerText extends StatefulWidget {
   /// Blurs the whole text, for a post marked as a spoiler.
   final bool hideAll;
 
-  const SpoilerText({super.key, required this.text, this.hideAll = false});
+  /// Shows the text in book italics.
+  final bool isQuote;
+
+  const SpoilerText({
+    super.key,
+    required this.text,
+    this.hideAll = false,
+    this.isQuote = false,
+  });
 
   @override
   State<SpoilerText> createState() => _SpoilerTextState();
@@ -33,7 +42,16 @@ class _SpoilerTextState extends State<SpoilerText> {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium;
+    final body = Theme.of(context).textTheme.bodyMedium;
+    final style = widget.isQuote
+        ? body?.copyWith(
+            fontFamily: AppFonts.serif,
+            fontFamilyFallback: const [AppFonts.arabic],
+            fontStyle: FontStyle.italic,
+            fontSize: 16,
+            height: 1.5,
+          )
+        : body;
     final label = AppLocalizations.of(context).spoilerReveal;
 
     if (widget.hideAll && !_allRevealed) {

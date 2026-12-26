@@ -161,6 +161,7 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                         )
                       : Text(
                           user?.initials ?? 'BH',
+                          textScaler: TextScaler.noScaling,
                           style: const TextStyle(
                             color: AppColors.espresso,
                             fontSize: 12.5,

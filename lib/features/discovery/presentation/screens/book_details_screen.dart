@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/bloc/async_status.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/book_model.dart';
 import '../../../../core/localization/relative_time_localization.dart';
 import '../../../../core/models/library_entry_model.dart';
@@ -136,131 +137,80 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
             .fold<int?>(null, (a, b) => a == null || b < a ? b : a);
 
     return Scaffold(
-      appBar: const HiveAppBar(showBack: true),
+      appBar: HiveAppBar(showBack: true, title: l10n.bookDetails),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          Row(
-            children: [
-              const Spacer(),
-              Text(
-                l10n.bookDetails,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: l10n.shareLabel,
-                icon: Icon(Icons.share_outlined,
-                    size: 20, color: context.textSecondary),
-                onPressed: () => _share(book),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
           HiveCard(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.zero,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BookCoverArt.book(
-                      book,
-                      width: 82,
-                      height: 118,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            book.title,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.byAuthor(book.author),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            [
-                              if (book.year > 0) '${book.year}',
-                              if (book.genre.isNotEmpty)
-                                localizedGenre(l10n, book.genre),
-                              if (book.pages > 0) l10n.pageCount(book.pages),
-                            ].join(' · '),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 8),
-                          StarRatingDisplay(
-                            rating: book.averageRating,
-                            suffixText:
-                                '${book.averageRating.toStringAsFixed(1)} (${book.ratingCount})',
-                          ),
-                          if (book.tags.isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              book.tags
-                                  .map((tag) => localizedGenre(l10n, tag))
-                                  .join(' · '),
-                              style: TextStyle(
-                                color: context.accentText,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                _BookHero(book: book, onShare: () => _share(book)),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (book.description.isNotEmpty)
+                        Text(
+                          book.description,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      if (book.description.isNotEmpty)
+                        const SizedBox(height: 16),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: const [
+                            ReadingStatus.finished,
+                            ReadingStatus.wantToRead,
+                            ReadingStatus.reading,
+                          ].map((status) {
+                            final selected = readingStatus == status;
+                            return Expanded(
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  end: status == ReadingStatus.reading ? 0 : 8,
+                                ),
+                                child: _StatusToggleButton(
+                                  label: switch (status) {
+                                    ReadingStatus.reading => l10n.statusReading,
+                                    ReadingStatus.finished =>
+                                      l10n.statusFinished,
+                                    ReadingStatus.wantToRead =>
+                                      l10n.statusWantToRead,
+                                  },
+                                  icon: switch (status) {
+                                    ReadingStatus.reading =>
+                                      Icons.auto_stories_rounded,
+                                    ReadingStatus.finished =>
+                                      Icons.check_rounded,
+                                    ReadingStatus.wantToRead =>
+                                      Icons.bookmark_border_rounded,
+                                  },
+                                  isSelected: selected,
+                                  onTap: () => _setStatus(book, status),
+                                ),
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                if (book.description.isNotEmpty) const SizedBox(height: 12),
-                if (book.description.isNotEmpty)
-                  Text(
-                    book.description,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: context.textPrimary,
+                            );
+                          }).toList(),
                         ),
+                      ),
+                    ],
                   ),
-                const SizedBox(height: 14),
-                Row(
-                  children: const [
-                    ReadingStatus.finished,
-                    ReadingStatus.wantToRead,
-                    ReadingStatus.reading,
-                  ].map((status) {
-                    final selected = readingStatus == status;
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          end: status == ReadingStatus.reading ? 0 : 8,
-                        ),
-                        child: _StatusToggleButton(
-                          label: switch (status) {
-                            ReadingStatus.reading => l10n.statusReading,
-                            ReadingStatus.finished => l10n.statusFinished,
-                            ReadingStatus.wantToRead => l10n.statusWantToRead,
-                          },
-                          isSelected: selected,
-                          onTap: () => _setStatus(book, status),
-                        ),
-                      ),
-                    );
-                  }).toList(),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 24),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.bookRatings,
-                  style: Theme.of(context).textTheme.titleMedium),
+              Expanded(
+                child: Text(l10n.bookRatings,
+                    style: Theme.of(context).textTheme.titleLarge),
+              ),
+              const SizedBox(width: 8),
               Text(l10n.ratingCount(book.ratingCount),
                   style: Theme.of(context).textTheme.bodySmall),
             ],
@@ -392,9 +342,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 24),
           Text(l10n.commentsAboutBook,
-              style: Theme.of(context).textTheme.titleMedium),
+              style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 10),
           if (comments.isEmpty)
             HiveCard(
@@ -496,41 +446,158 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
 class _StatusToggleButton extends StatelessWidget {
   final String label;
+  final IconData icon;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _StatusToggleButton({
     required this.label,
+    required this.icon,
     required this.isSelected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.honey : context.surfaceAltColor,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? AppColors.honey : context.borderColor,
+    final ink = isSelected ? AppColors.espresso : context.textPrimary;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.honey : context.surfaceAltColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? AppColors.honey : context.borderColor,
+            ),
           ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: isSelected ? AppColors.espresso : context.textPrimary,
+          child: Column(
+            children: [
+              Icon(icon, size: 20, color: ink),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: ink,
+                ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The book on a cloth in its own colour, with its title and facts.
+class _BookHero extends StatelessWidget {
+  final BookModel book;
+  final VoidCallback onShare;
+  const _BookHero({required this.book, required this.onShare});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final cloth = BookCloth.of(
+      book.title,
+      book.coverStartColor,
+      book.coverEndColor,
+      book.coverTextColor,
+    );
+    final facts = [
+      if (book.year > 0) '${book.year}',
+      if (book.genre.isNotEmpty) localizedGenre(l10n, book.genre),
+      if (book.pages > 0) l10n.pageCount(book.pages),
+    ];
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 150,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppDimensions.radiusLg),
+              ),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(
+                      cloth.start.withAlpha(150), context.cardColor),
+                  context.cardColor,
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+          child: Column(
+            children: [
+              BookCoverArt.book(book, width: 140, height: 210),
+              const SizedBox(height: 18),
+              Text(
+                book.title,
+                textAlign: TextAlign.center,
+                style: text.headlineMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.byAuthor(book.author),
+                textAlign: TextAlign.center,
+                style: text.bodyMedium?.copyWith(color: context.textSecondary),
+              ),
+              const SizedBox(height: 10),
+              StarRatingDisplay(
+                rating: book.averageRating,
+                iconSize: 19,
+                suffixText:
+                    '${book.averageRating.toStringAsFixed(1)} (${book.ratingCount})',
+              ),
+              if (facts.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  facts.join(' · '),
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall,
+                ),
+              ],
+              if (book.tags.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  book.tags.map((tag) => localizedGenre(l10n, tag)).join(' · '),
+                  textAlign: TextAlign.center,
+                  style: text.titleSmall?.copyWith(color: context.accentText),
+                ),
+              ],
+            ],
+          ),
+        ),
+        PositionedDirectional(
+          top: 4,
+          end: 4,
+          child: IconButton(
+            tooltip: l10n.shareLabel,
+            icon: Icon(Icons.share_outlined,
+                size: 20, color: context.textPrimary),
+            onPressed: onShare,
+          ),
+        ),
+      ],
     );
   }
 }

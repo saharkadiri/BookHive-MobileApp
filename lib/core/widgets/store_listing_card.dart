@@ -48,7 +48,6 @@ class StoreListingCard extends StatelessWidget {
                 listing,
                 width: 68,
                 height: 98,
-                borderRadius: 9,
               ),
               const SizedBox(width: 12),
               Expanded(

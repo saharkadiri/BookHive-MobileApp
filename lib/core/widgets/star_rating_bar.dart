@@ -7,12 +7,14 @@ class StarRatingDisplay extends StatelessWidget {
   final double rating;
   final double iconSize;
   final String? suffixText;
+  final Color color;
 
   const StarRatingDisplay({
     super.key,
     required this.rating,
     this.iconSize = 15,
     this.suffixText,
+    this.color = AppColors.star,
   });
 
   @override
@@ -24,7 +26,7 @@ class StarRatingDisplay extends StatelessWidget {
         ...List.generate(5, (i) {
           return Icon(
             i < fullStars ? Icons.star_rounded : Icons.star_outline_rounded,
-            color: AppColors.star,
+            color: color,
             size: iconSize,
           );
         }),

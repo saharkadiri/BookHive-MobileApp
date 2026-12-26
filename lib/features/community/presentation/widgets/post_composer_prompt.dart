@@ -32,9 +32,20 @@ class PostComposerPrompt extends StatelessWidget {
                 color: context.surfaceAltColor,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                AppLocalizations.of(context).shareWithHiveHint,
-                style: Theme.of(context).textTheme.bodySmall,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context).shareWithHiveHint,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  Icon(
+                    Icons.edit_outlined,
+                    size: 18,
+                    color: context.accentText,
+                  ),
+                ],
               ),
             ),
           ),
