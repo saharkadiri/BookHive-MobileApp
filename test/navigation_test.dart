@@ -202,6 +202,41 @@ void main() {
     expect(find.byType(StoreBrowseScreen).hitTestable(), findsOneWidget);
   });
 
+  testWidgets('A new book should need its number of pages', (tester) async {
+    final server = _server()..rows('books').clear();
+    await startApp(tester, server, route: AppRoutes.addExchangeListing);
+    await tester.tap(find.text('Choose from the catalogue'));
+    await settle(tester);
+    await scrollAndTap(tester, find.text('Type the details myself'));
+
+    Future<void> submit(String pages) async {
+      for (final (label, text) in [
+        ('Book title', 'Persuasion'),
+        ('Author', 'Jane Austen'),
+        ('Number of pages', pages),
+      ]) {
+        final field = find.descendant(
+          of: find.bySemanticsLabel(RegExp('^$label')),
+          matching: find.byType(TextFormField),
+        );
+        await tester.ensureVisible(field.last);
+        await tester.enterText(field.last, text);
+      }
+      final button = find.text('Add to the catalogue');
+      await tester.ensureVisible(button);
+      await settle(tester);
+      await tester.tap(button);
+      await settle(tester);
+    }
+
+    for (final pages in ['', '0', '99999']) {
+      await submit(pages);
+      expect(server.rows('books'), isEmpty, reason: 'pages: "$pages"');
+    }
+    await submit('249');
+    expect(server.rows('books').single['pages'], 249);
+  });
+
   group('A post link', () {
     testWidgets('should be copied as a web address', (tester) async {
       await startApp(tester, _server());
