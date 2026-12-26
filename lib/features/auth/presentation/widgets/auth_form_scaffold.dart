@@ -8,7 +8,6 @@ import '../../../../core/widgets/progress_button.dart';
 void backToLogin(BuildContext context) =>
     context.canPop() ? context.pop() : context.go(AppRoutes.login);
 
-/// The illustrated page shared by every sign-in step.
 class AuthPageScaffold extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -41,7 +40,8 @@ class AuthPageScaffold extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: text.headlineLarge,
+                    style: text.headlineLarge
+                        ?.copyWith(fontFamily: AppFonts.rounded),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -149,7 +149,6 @@ class AuthFormScaffold extends StatelessWidget {
   }
 }
 
-/// A centred, underlined link with an optional question before it.
 class AuthLink extends StatelessWidget {
   final String? prompt;
   final IconData? icon;

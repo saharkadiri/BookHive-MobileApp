@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Text for paper: dark in both themes.
 TextTheme paperText(BuildContext context) => Theme.of(context).textTheme.apply(
       bodyColor: AppColors.espresso,
       displayColor: AppColors.inkSoft,
@@ -24,13 +23,10 @@ BoxDecoration paperDecoration(
       ],
     );
 
-/// A sheet from a notebook: ruled lines and a red margin.
 class NotePaper extends StatelessWidget {
-  /// Above the ruled text, such as the page number.
   final Widget? header;
   final String text;
 
-  /// Below the ruled text, such as the date.
   final Widget? footer;
 
   const NotePaper({super.key, this.header, required this.text, this.footer});
@@ -112,11 +108,9 @@ class _RulesPainter extends CustomPainter {
   bool shouldRepaint(_RulesPainter old) => old.spacing != spacing;
 }
 
-/// A price on a paper tag with a hole for its string.
 class PriceTag extends StatelessWidget {
   final String label;
 
-  /// An offer to swap has another colour than a price.
   final bool isSwap;
 
   const PriceTag({super.key, required this.label, this.isSwap = false});
@@ -184,25 +178,19 @@ class _TagPainter extends CustomPainter {
       old.color != color || old.hole != hole || old.isRtl != isRtl;
 }
 
-/// The library card of a reader: who they are on paper, with a barcode.
 class ReaderCard extends StatelessWidget {
   final Widget avatar;
   final String name;
 
-  /// Short lines below the name, such as the username and the city.
   final List<String> facts;
   final String bio;
   final List<String> genres;
-
-  /// Decides the bars, so a reader always has the same card.
-  final String code;
 
   const ReaderCard({
     super.key,
     required this.avatar,
     required this.name,
     required this.facts,
-    required this.code,
     this.bio = '',
     this.genres = const [],
   });
@@ -260,62 +248,36 @@ class ReaderCard extends StatelessWidget {
               ],
             ),
           ),
-          Container(height: 1.4, color: AppColors.inkRule),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (bio.isNotEmpty) ...[
-                  Text(
-                    '“$bio”',
-                    style: text.bodyMedium?.copyWith(
-                      fontFamily: AppFonts.serif,
-                      fontFamilyFallback: const [AppFonts.arabic],
-                      fontStyle: FontStyle.italic,
-                      fontSize: 15,
+          if (bio.isNotEmpty || genres.isNotEmpty) ...[
+            Container(height: 1.4, color: AppColors.inkRule),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
+                children: [
+                  if (bio.isNotEmpty)
+                    Text(
+                      '“$bio”',
+                      style: text.bodyMedium?.copyWith(
+                        fontFamily: AppFonts.serif,
+                        fontFamilyFallback: const [AppFonts.arabic],
+                        fontStyle: FontStyle.italic,
+                        fontSize: 15,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
+                  if (genres.isNotEmpty)
+                    Text(
+                      genres.join(' · '),
+                      style: text.titleSmall
+                          ?.copyWith(color: AppColors.honeyDark),
+                    ),
                 ],
-                if (genres.isNotEmpty) ...[
-                  Text(
-                    genres.join(' · '),
-                    style:
-                        text.titleSmall?.copyWith(color: AppColors.honeyDark),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                CustomPaint(
-                  size: const Size(150, 26),
-                  painter: _BarcodePainter(code),
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
   }
-}
-
-class _BarcodePainter extends CustomPainter {
-  final String code;
-  const _BarcodePainter(this.code);
-
-  static final _ink = Paint()..color = AppColors.espresso.withAlpha(200);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    var x = 0.0;
-    for (var i = 0; x < size.width; i++) {
-      final unit = code.isEmpty ? i : code.codeUnitAt(i % code.length) + i;
-      final bar = 1.0 + unit % 3;
-      canvas.drawRect(Rect.fromLTWH(x, 0, bar, size.height), _ink);
-      x += bar + 1.5 + unit % 4;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BarcodePainter old) => old.code != code;
 }

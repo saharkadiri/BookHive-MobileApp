@@ -21,7 +21,6 @@ import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
-import '../../../community/presentation/widgets/community_highlights.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../../profile/logic/goals_cubit.dart';
@@ -92,7 +91,6 @@ class HomeScreen extends StatelessWidget {
                       child: _ContinueReadingCard(entry: activeRead),
                     ),
                   ),
-                const SliverToBoxAdapter(child: CommunityHighlights()),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: 46,
@@ -169,7 +167,6 @@ class HomeScreen extends StatelessWidget {
     return hour < 12 ? l10n.goodMorning(name) : l10n.goodAfternoon(name);
   }
 
-  /// "For you" starts with the reader's favourite genres.
   static List<BookModel> _forReader(
     BookCatalogState state,
     List<String> favorites,
@@ -186,7 +183,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// The greeting, the yearly goal and the way to the search page.
 class _WelcomeBanner extends StatelessWidget {
   final String? greeting;
   final int finished;
@@ -204,7 +200,6 @@ class _WelcomeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    // Honey by day, a reading lamp in a dark room by night.
     final ink = context.isDark ? AppColors.onWood : AppColors.espresso;
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -284,7 +279,6 @@ class _WelcomeBanner extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              // White on the banner in both themes.
               Theme(
                 data: AppTheme.lightTheme,
                 child: HiveSearchBar(

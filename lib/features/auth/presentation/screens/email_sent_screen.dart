@@ -24,7 +24,6 @@ class _EmailSentScreenState extends State<EmailSentScreen> {
 
   Future<void> _openEmailApp() async {
     final l10n = AppLocalizations.of(context);
-    // iOS can open the inbox; elsewhere the email app opens on a new message.
     final uri = Uri(
       scheme:
           defaultTargetPlatform == TargetPlatform.iOS ? 'message' : 'mailto',

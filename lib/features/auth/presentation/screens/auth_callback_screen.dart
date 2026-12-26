@@ -33,7 +33,6 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
     _authSubscription =
         supabase.Supabase.instance.client.auth.onAuthStateChange.listen(
       (data) {
-        // app.dart opens the new-password page for a recovery link.
         if (data.event == supabase.AuthChangeEvent.passwordRecovery) {
           _timeout?.cancel();
           return;

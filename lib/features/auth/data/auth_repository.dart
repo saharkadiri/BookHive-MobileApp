@@ -17,7 +17,6 @@ class AuthRepository {
       return await _loadProfile(authUser);
     } catch (error) {
       if (!isOfflineError(error)) rethrow;
-      // Still signed in: open the app with what the session knows.
       return UserModel(
         id: authUser.id,
         fullName: authUser.userMetadata?['full_name'] as String? ?? '',
@@ -71,8 +70,6 @@ class AuthRepository {
         emailRedirectTo: AppConfig.authRedirectUrl,
         data: {
           'full_name': fullName.trim(),
-          // The database copies these into the profile, so the phone number is
-          // kept even when the email must be confirmed first.
           if (phone.trim().isNotEmpty) 'phone': phone.trim(),
         },
       );
@@ -178,7 +175,6 @@ class AuthRepository {
     }
   }
 
-  /// Emails a link that opens the app on the new-password screen.
   Future<ReturnResult<void>> sendPasswordReset({required String email}) async {
     try {
       await _supabase.auth.resetPasswordForEmail(
@@ -225,7 +221,6 @@ class AuthRepository {
         'Your profile is still being created. Please try again.',
       );
     }
-    // Ratings and counts come from the same view other readers see.
     final public = await _supabase
         .from('public_profiles')
         .select()

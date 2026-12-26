@@ -232,7 +232,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLogoutRequested event,
     Emitter<AuthState> emit,
   ) async {
-    // This phone must stop receiving the alerts of the account that leaves.
     final userId = state.user?.id;
     if (userId != null) await FcmService.forgetUser(userId);
     await _authRepository.logout();

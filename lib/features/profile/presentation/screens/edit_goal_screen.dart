@@ -16,7 +16,6 @@ import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
 import '../../logic/goals_cubit.dart';
 
-/// Chooses the day a book should be finished.
 class EditGoalScreen extends StatefulWidget {
   final String bookId;
 
@@ -39,7 +38,6 @@ class _EditGoalScreenState extends State<EditGoalScreen> {
         context.read<GoalsCubit>().state.deadlineFor(widget.bookId);
     _selectedDate =
         existing ?? DateTime(today.year, today.month, today.day + 14);
-    // An overdue date stays visible, but only days from today can be chosen.
     _firstDate = _selectedDate.isBefore(today) ? _selectedDate : today;
   }
 
@@ -139,7 +137,6 @@ class _EditGoalScreenState extends State<EditGoalScreen> {
                   ),
                 ),
               ),
-              // British English starts the week on Monday, like the design.
               child: Localizations.override(
                 context: context,
                 locale:

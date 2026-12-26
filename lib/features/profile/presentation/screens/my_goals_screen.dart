@@ -51,7 +51,6 @@ class MyGoalsScreen extends StatelessWidget {
     }
   }
 
-  /// The date page adds the book, once a date is saved.
   Future<void> _addBook(
     BuildContext context,
     List<LibraryEntryModel> books,
@@ -621,7 +620,6 @@ class _BookDeadlineGoalCard extends StatelessWidget {
   }
 }
 
-/// Gives the id of the book the reader wants to finish by a date.
 class _GoalBookPicker extends StatelessWidget {
   final List<LibraryEntryModel> books;
   const _GoalBookPicker({required this.books});

@@ -29,7 +29,6 @@ import '../../data/profile_repository.dart';
 import '../widgets/seller_review_card.dart';
 import '../widgets/seller_review_sheet.dart';
 
-/// The public profile of a reader.
 class UserInfoScreen extends StatefulWidget {
   final String userId;
   const UserInfoScreen({super.key, required this.userId});
@@ -123,7 +122,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
         children: [
           ReaderCard(
-            code: reader.id,
             avatar: HexAvatar(
               initials: reader.initials,
               imageUrl: reader.avatarUrl,

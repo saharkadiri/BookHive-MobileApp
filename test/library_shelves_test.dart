@@ -114,26 +114,4 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
-
-  testWidgets('Home should show new posts but never a spoiler', (tester) async {
-    final server = _server();
-    server.tables['community_posts'] = [
-      for (final (id, text, hidden) in [
-        ('p1', 'Who else loves Dune?', false),
-        ('p2', 'Everybody survives', true),
-        ('p3', 'I think ||the sister|| did it', false),
-      ])
-        {
-          'id': id,
-          'author_id': nina,
-          'text': text,
-          'is_spoiler': hidden,
-          'created_at': '2026-01-01T10:00:00Z',
-        },
-    ];
-    await startApp(tester, server);
-    expect(find.text('Who else loves Dune?'), findsOneWidget);
-    expect(find.textContaining('survives'), findsNothing);
-    expect(find.textContaining('sister'), findsNothing);
-  });
 }

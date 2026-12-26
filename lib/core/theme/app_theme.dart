@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// The type families of the design.
 class AppFonts {
   const AppFonts._();
 
   static const String body = 'Inter';
-  static const String arabic = 'NotoSansArabic'; // the others have no Arabic
-  static const String serif = 'Lora'; // titles
+  static const String rounded = 'Nunito';
+  static const String arabic = 'NotoSansArabic';
+  static const String serif = 'Lora';
 }
 
 class AppTheme {
@@ -206,6 +206,5 @@ extension BookHiveThemeX on BuildContext {
       isDark ? AppColors.woodDarkBack : AppColors.woodLightBack;
   Color get paperColor => isDark ? AppColors.paperDim : AppColors.paper;
 
-  /// Honey that stays readable as text on both themes.
   Color get accentText => isDark ? AppColors.honey : AppColors.honeyDark;
 }

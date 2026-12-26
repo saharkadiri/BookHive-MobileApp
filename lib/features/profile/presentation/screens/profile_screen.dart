@@ -64,7 +64,6 @@ class ProfileScreen extends StatelessWidget {
       cancelLabel: l10n.cancel,
     );
     if (ok && context.mounted) {
-      // The app goes to the welcome page once the session has ended.
       context.read<AuthBloc>().add(const AuthLogoutRequested());
     }
   }
@@ -100,7 +99,6 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ReaderCard(
-                  code: user?.id ?? '',
                   avatar: GestureDetector(
                     onTap: () => _pickProfileImage(context),
                     child: ReaderCircleAvatar(

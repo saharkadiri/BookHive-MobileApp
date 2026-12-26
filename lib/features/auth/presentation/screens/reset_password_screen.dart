@@ -10,7 +10,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../logic/auth_bloc.dart';
 import '../widgets/auth_form_scaffold.dart';
 
-/// Opened by the link in the password email.
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 
