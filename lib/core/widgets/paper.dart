@@ -179,6 +179,7 @@ class _TagPainter extends CustomPainter {
 }
 
 class ReaderCard extends StatelessWidget {
+  final String label;
   final Widget avatar;
   final String name;
 
@@ -188,6 +189,7 @@ class ReaderCard extends StatelessWidget {
 
   const ReaderCard({
     super.key,
+    this.label = 'BookHive',
     required this.avatar,
     required this.name,
     required this.facts,
@@ -218,9 +220,13 @@ class ReaderCard extends StatelessWidget {
                   color: AppColors.honey,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'BookHive',
-                  style: text.titleSmall?.copyWith(color: AppColors.onWood),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleSmall?.copyWith(color: AppColors.onWood),
+                  ),
                 ),
               ],
             ),
@@ -269,8 +275,8 @@ class ReaderCard extends StatelessWidget {
                   if (genres.isNotEmpty)
                     Text(
                       genres.join(' · '),
-                      style: text.titleSmall
-                          ?.copyWith(color: AppColors.honeyDark),
+                      style:
+                          text.titleSmall?.copyWith(color: AppColors.honeyDark),
                     ),
                 ],
               ),

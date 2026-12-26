@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bookhive_mvp/core/router/app_routes.dart';
 import 'package:bookhive_mvp/core/services/profile_cache.dart';
+import 'package:bookhive_mvp/core/widgets/bookhive_artwork.dart';
 import 'package:bookhive_mvp/core/widgets/hive_app_bar.dart';
 import 'package:bookhive_mvp/core/widgets/paper.dart';
 import 'package:bookhive_mvp/core/widgets/reader_photo.dart';
@@ -56,7 +57,8 @@ Finder _field(String label) => find.descendant(
 
 void main() {
   group('My profile', () {
-    testWidgets('should show the username in the top bar only', (tester) async {
+    testWidgets('should show the logo on top and the username on the card',
+        (tester) async {
       await startApp(tester, _server());
       await tester.tap(find.text('Profile'));
       await settle(tester);
@@ -64,9 +66,10 @@ void main() {
       final name = find.textContaining('@lina.noui');
       expect(name, findsOneWidget);
       expect(
-        find.descendant(of: find.byType(HiveAppBar), matching: name),
+        find.descendant(of: find.byType(ReaderCard), matching: name),
         findsOneWidget,
       );
+      expect(find.byType(BookHiveBrandMark).hitTestable(), findsOneWidget);
     });
 
     testWidgets('should be complete without internet and reload with it',

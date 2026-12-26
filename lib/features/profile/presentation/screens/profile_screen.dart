@@ -89,10 +89,6 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: HiveAppBar(
         isProfilePage: true,
-        showBrand: false,
-        title: user?.username.isNotEmpty == true
-            ? leftToRight('@${user!.username}')
-            : null,
         onSettingsTap: () => showSettingsSheet(context),
       ),
       body: ListView(
@@ -103,6 +99,9 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ReaderCard(
+                  label: user?.username.isNotEmpty == true
+                      ? leftToRight('@${user!.username}')
+                      : 'BookHive',
                   avatar: GestureDetector(
                     onTap: () => _pickProfileImage(context),
                     child: ReaderCircleAvatar(
