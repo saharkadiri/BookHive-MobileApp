@@ -24,7 +24,7 @@ class GoalShelf extends StatelessWidget {
         completed: min(completed, target),
         target: target,
         wood: context.woodColor,
-        gap: context.textSecondary.withAlpha(120),
+        gap: context.textSecondary.withAlpha(200),
         isRtl: Directionality.of(context) == TextDirection.rtl,
       ),
     );
@@ -49,7 +49,8 @@ class _GoalPainter extends CustomPainter {
   final _fill = Paint();
   late final _outline = Paint()
     ..color = gap
-    ..style = PaintingStyle.stroke;
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.4;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -82,7 +83,7 @@ class _GoalPainter extends CustomPainter {
           );
         }
       } else {
-        canvas.drawRRect(book.deflate(0.5), _outline);
+        canvas.drawRRect(book.deflate(0.7), _outline);
       }
     }
     canvas
