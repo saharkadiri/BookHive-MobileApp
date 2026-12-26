@@ -1881,11 +1881,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get packageAdvertisingDetails =>
-      'Une formule publicitaire séparée. Elle n’inclut pas les avantages Premium.';
+      'Jusqu’à 3 publicités en ligne à la fois, pour vos annonces ou votre boutique. Elle n’inclut pas les avantages Premium : vous voyez toujours les publicités.';
 
   @override
   String get packageAdvertisingTagline =>
-      'Vos annonces dans l’espace sponsorisé de la boutique.';
+      'Créez vos publicités et montrez-les dans tout BookHive.';
 
   @override
   String get packageBasic => 'Premium Basic';
@@ -1901,7 +1901,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get packagePlusDetails =>
-      'Vos livres en vente apparaissent en haut des nouveautés et des recherches, et sont plus visibles dans la boutique.';
+      'Les livres que vous vendez passent en premier dans l’accueil, la recherche et la boutique, avec la mention En vedette.';
 
   @override
   String get packagePlusTagline =>
@@ -2447,4 +2447,230 @@ class AppLocalizationsFr extends AppLocalizations {
   String finishDayReminder(String book) {
     return 'C’est aujourd’hui que vous aviez prévu de finir $book.';
   }
+
+  @override
+  String get myAdsTitle => 'Mes publicités';
+
+  @override
+  String get myAdsSubtitle =>
+      'Montrez vos livres ou votre boutique aux lecteurs de BookHive.';
+
+  @override
+  String adsLiveCount(int count, int max) {
+    return '$count sur $max publicités en ligne';
+  }
+
+  @override
+  String get createAd => 'Créer une publicité';
+
+  @override
+  String get editAdTitle => 'Modifier la publicité';
+
+  @override
+  String get adsFull =>
+      'Vous pouvez avoir 3 publicités en ligne. Mettez-en une en pause ou supprimez-la pour en ajouter une autre.';
+
+  @override
+  String get noAdsTitle => 'Pas encore de publicité';
+
+  @override
+  String get noAdsText =>
+      'Votre première publicité sera en ligne dès sa publication.';
+
+  @override
+  String get adsPackageNeededTitle => 'Faites de la publicité sur BookHive';
+
+  @override
+  String get adsPackageNeededText =>
+      'Avec une formule Publicité active, vous pouvez avoir jusqu’à 3 publicités en ligne dans l’accueil, la recherche, la boutique et la communauté. Chaque publicité ouvre une de vos annonces ou votre boutique. Vos publicités déjà créées restent enregistrées ici.';
+
+  @override
+  String get adOptions => 'Options de la publicité';
+
+  @override
+  String get adSeeBook => 'Voir le livre';
+
+  @override
+  String get adOpenStore => 'Voir la boutique';
+
+  @override
+  String get adStatusLive => 'En ligne';
+
+  @override
+  String get adStatusPaused => 'En pause';
+
+  @override
+  String get adStatusEnded => 'Formule terminée';
+
+  @override
+  String get adStatusEndedHelp =>
+      'Cette publicité reviendra quand vous renouvellerez la formule Publicité.';
+
+  @override
+  String get adStatusUnavailable => 'Livre non disponible';
+
+  @override
+  String get adStatusUnavailableHelp =>
+      'Le livre est vendu, réservé ou supprimé. Modifiez la publicité pour en choisir un autre.';
+
+  @override
+  String get adStatusBlocked => 'Bloquée';
+
+  @override
+  String get adStatusBlockedHelp =>
+      'L’équipe BookHive a arrêté cette publicité.';
+
+  @override
+  String get pauseAd => 'Mettre en pause';
+
+  @override
+  String get resumeAd => 'Reprendre';
+
+  @override
+  String get adPaused => 'Publicité en pause.';
+
+  @override
+  String get adResumed => 'Publicité relancée.';
+
+  @override
+  String get deleteAd => 'Supprimer la publicité';
+
+  @override
+  String get deleteAdQuestion => 'Supprimer cette publicité ?';
+
+  @override
+  String get deleteAdWarning =>
+      'Les lecteurs ne la verront plus. Cette action est définitive.';
+
+  @override
+  String get adDeleted => 'Publicité supprimée.';
+
+  @override
+  String get adPublished => 'Votre publicité est en ligne.';
+
+  @override
+  String get adSaved => 'Publicité enregistrée.';
+
+  @override
+  String get adNotFound => 'Cette publicité n’existe plus.';
+
+  @override
+  String get adFormHelp => 'Votre publicité est en ligne dès sa publication.';
+
+  @override
+  String get adOpensLabel => 'Que doit-elle ouvrir ?';
+
+  @override
+  String get adOpensListing => 'Une de mes annonces';
+
+  @override
+  String get adOpensStore => 'Ma boutique';
+
+  @override
+  String get adChooseListing => 'Choisissez une annonce';
+
+  @override
+  String get adNoListings =>
+      'Vous n’avez pas d’annonce disponible. Ajoutez un livre ou faites la publicité de votre boutique.';
+
+  @override
+  String get adTitleLabel => 'Titre';
+
+  @override
+  String get adTitleHint => 'Votre prochain livre préféré';
+
+  @override
+  String get adBodyLabel => 'Texte';
+
+  @override
+  String get adBodyHint => 'Dites aux lecteurs pourquoi ils vont l’aimer.';
+
+  @override
+  String get adImageLabel => 'Image';
+
+  @override
+  String get adImageHelp =>
+      'La photo de l’annonce est utilisée, sauf si vous ajoutez la vôtre.';
+
+  @override
+  String get adStoreNeedsPhoto =>
+      'Ajoutez une photo pour la publicité de votre boutique.';
+
+  @override
+  String get adMyPhoto => 'Utiliser ma photo';
+
+  @override
+  String get adChangePhoto => 'Changer la photo';
+
+  @override
+  String get adListingPhoto => 'Utiliser la photo de l’annonce';
+
+  @override
+  String get adPreview => 'Aperçu';
+
+  @override
+  String get publishAd => 'Publier';
+
+  @override
+  String get saveAd => 'Enregistrer';
+
+  @override
+  String get reportAd => 'Signaler la publicité';
+
+  @override
+  String get reportAdQuestion =>
+      'Pourquoi signalez-vous cette publicité ? Elle sera aussi masquée pour vous.';
+
+  @override
+  String get reportAdMisleading => 'Fausse ou trompeuse';
+
+  @override
+  String get reportAdOffensive => 'Offensante ou inappropriée';
+
+  @override
+  String get reportAdNotInterested => 'Je ne veux pas voir cette publicité';
+
+  @override
+  String get reportAdSent =>
+      'Signalement envoyé. Cette publicité est masquée pour vous.';
+
+  @override
+  String get houseAdTitle => 'Votre publicité ici';
+
+  @override
+  String get houseAdText =>
+      'Montrez vos livres ou votre boutique à tous les lecteurs.';
+
+  @override
+  String get houseAdButton => 'Voir la formule Publicité';
+
+  @override
+  String get housePremiumTitle => 'Lire sans publicité';
+
+  @override
+  String get housePremiumText => 'Premium Basic retire toutes les publicités.';
+
+  @override
+  String get housePremiumButton => 'Voir Premium Basic';
+
+  @override
+  String get featuredLabel => 'En vedette';
+
+  @override
+  String get packageBasicNow => 'Les publicités sont désactivées.';
+
+  @override
+  String get packagePlusNow =>
+      'Les publicités sont désactivées et vos livres sont en vedette.';
+
+  @override
+  String get errorNeedsAdvertising =>
+      'Il vous faut une formule Publicité active.';
+
+  @override
+  String get errorAdListing => 'Choisissez une de vos annonces disponibles.';
+
+  @override
+  String get errorNotReady =>
+      'Ce n’est pas encore disponible. Réessayez plus tard.';
 }

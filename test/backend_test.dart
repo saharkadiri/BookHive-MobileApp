@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bookhive_mvp/core/database/db_helper.dart';
+import 'package:bookhive_mvp/core/models/ad_model.dart';
 import 'package:bookhive_mvp/core/models/book_model.dart';
 import 'package:bookhive_mvp/core/models/exchange_proposal_model.dart';
 import 'package:bookhive_mvp/core/models/library_entry_model.dart';
@@ -505,6 +506,28 @@ void main() {
       throwsA(isA<PostgrestException>()),
     );
     expect((await packages.cancel(order.data!)).success, isTrue);
+  });
+
+  test('Ads cannot be created or unblocked without the package', () async {
+    lina = await _logIn('lina');
+    final ads = ServiceLocator.ads;
+    expect(await ads.fetchAds(), isEmpty);
+    expect(await ads.fetchMyAds(), isEmpty);
+    final result = await ads.save(
+      title: 'My shop',
+      body: 'Visit me',
+      opens: AdTarget.store,
+      imagePath: '${lina.id}/photo.jpg',
+    );
+    expect(result.success, isFalse);
+    expect(result.message, 'You need an active Advertising package.');
+    await expectLater(
+      sl<SupabaseClient>().rpc<void>(
+        'block_ad',
+        params: {'ad': lina.id, 'blocked': false},
+      ),
+      throwsA(isA<PostgrestException>()),
+    );
   });
 
   test('Alerts are read, marked and removed', () async {

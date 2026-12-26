@@ -3259,13 +3259,13 @@ abstract class AppLocalizations {
   /// No description provided for @packageAdvertisingDetails.
   ///
   /// In en, this message translates to:
-  /// **'A separate advertising package. It does not include the Premium benefits.'**
+  /// **'Up to 3 live ads at a time, for your listings or your store. It does not include the Premium benefits: you still see ads.'**
   String get packageAdvertisingDetails;
 
   /// No description provided for @packageAdvertisingTagline.
   ///
   /// In en, this message translates to:
-  /// **'Show your listings in the sponsored spot of the store.'**
+  /// **'Create your own ads and show them across BookHive.'**
   String get packageAdvertisingTagline;
 
   /// No description provided for @packageBasic.
@@ -3295,7 +3295,7 @@ abstract class AppLocalizations {
   /// No description provided for @packagePlusDetails.
   ///
   /// In en, this message translates to:
-  /// **'The books you sell appear near the top of recent books and search results, and get more visibility in the store.'**
+  /// **'The books you sell come first on Home, in search results and in the store, with a Featured label.'**
   String get packagePlusDetails;
 
   /// No description provided for @packagePlusTagline.
@@ -4203,6 +4203,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today is the day you planned to finish {book}.'**
   String finishDayReminder(String book);
+
+  /// No description provided for @myAdsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My ads'**
+  String get myAdsTitle;
+
+  /// No description provided for @myAdsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your books or your store to readers across BookHive.'**
+  String get myAdsSubtitle;
+
+  /// No description provided for @adsLiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} ads live'**
+  String adsLiveCount(int count, int max);
+
+  /// No description provided for @createAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an ad'**
+  String get createAd;
+
+  /// No description provided for @editAdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your ad'**
+  String get editAdTitle;
+
+  /// No description provided for @adsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have 3 live ads. Pause or delete one to add another.'**
+  String get adsFull;
+
+  /// No description provided for @noAdsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads yet'**
+  String get noAdsTitle;
+
+  /// No description provided for @noAdsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first ad goes live as soon as you publish it.'**
+  String get noAdsText;
+
+  /// No description provided for @adsPackageNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertise on BookHive'**
+  String get adsPackageNeededTitle;
+
+  /// No description provided for @adsPackageNeededText.
+  ///
+  /// In en, this message translates to:
+  /// **'With an active Advertising package you can have up to 3 live ads on Home, in Search, in the Store and in Community. Each ad opens one of your listings or your store. Ads you already made stay saved here.'**
+  String get adsPackageNeededText;
+
+  /// No description provided for @adOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad options'**
+  String get adOptions;
+
+  /// No description provided for @adSeeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'See the book'**
+  String get adSeeBook;
+
+  /// No description provided for @adOpenStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit the store'**
+  String get adOpenStore;
+
+  /// No description provided for @adStatusLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get adStatusLive;
+
+  /// No description provided for @adStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get adStatusPaused;
+
+  /// No description provided for @adStatusEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Package ended'**
+  String get adStatusEnded;
+
+  /// No description provided for @adStatusEndedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This ad returns when you renew the Advertising package.'**
+  String get adStatusEndedHelp;
+
+  /// No description provided for @adStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Book not available'**
+  String get adStatusUnavailable;
+
+  /// No description provided for @adStatusUnavailableHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The book is sold, reserved or removed. Edit the ad to choose another one.'**
+  String get adStatusUnavailableHelp;
+
+  /// No description provided for @adStatusBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get adStatusBlocked;
+
+  /// No description provided for @adStatusBlockedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The BookHive team stopped this ad.'**
+  String get adStatusBlockedHelp;
+
+  /// No description provided for @pauseAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseAd;
+
+  /// No description provided for @resumeAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeAd;
+
+  /// No description provided for @adPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad paused.'**
+  String get adPaused;
+
+  /// No description provided for @adResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad resumed.'**
+  String get adResumed;
+
+  /// No description provided for @deleteAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete ad'**
+  String get deleteAd;
+
+  /// No description provided for @deleteAdQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this ad?'**
+  String get deleteAdQuestion;
+
+  /// No description provided for @deleteAdWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers will no longer see it. You cannot undo this.'**
+  String get deleteAdWarning;
+
+  /// No description provided for @adDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad deleted.'**
+  String get adDeleted;
+
+  /// No description provided for @adPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ad is live.'**
+  String get adPublished;
+
+  /// No description provided for @adSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad saved.'**
+  String get adSaved;
+
+  /// No description provided for @adNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This ad no longer exists.'**
+  String get adNotFound;
+
+  /// No description provided for @adFormHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ad goes live as soon as you publish it.'**
+  String get adFormHelp;
+
+  /// No description provided for @adOpensLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What does it open?'**
+  String get adOpensLabel;
+
+  /// No description provided for @adOpensListing.
+  ///
+  /// In en, this message translates to:
+  /// **'One of my listings'**
+  String get adOpensListing;
+
+  /// No description provided for @adOpensStore.
+  ///
+  /// In en, this message translates to:
+  /// **'My store'**
+  String get adOpensStore;
+
+  /// No description provided for @adChooseListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a listing'**
+  String get adChooseListing;
+
+  /// No description provided for @adNoListings.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no available listing. Add a book first, or advertise your store.'**
+  String get adNoListings;
+
+  /// No description provided for @adTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get adTitleLabel;
+
+  /// No description provided for @adTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next favourite book'**
+  String get adTitleHint;
+
+  /// No description provided for @adBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get adBodyLabel;
+
+  /// No description provided for @adBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell readers why they will love it.'**
+  String get adBodyHint;
+
+  /// No description provided for @adImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get adImageLabel;
+
+  /// No description provided for @adImageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo of the listing is used unless you add your own.'**
+  String get adImageHelp;
+
+  /// No description provided for @adStoreNeedsPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo to advertise your store.'**
+  String get adStoreNeedsPhoto;
+
+  /// No description provided for @adMyPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my own photo'**
+  String get adMyPhoto;
+
+  /// No description provided for @adChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get adChangePhoto;
+
+  /// No description provided for @adListingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the listing photo'**
+  String get adListingPhoto;
+
+  /// No description provided for @adPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get adPreview;
+
+  /// No description provided for @publishAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish ad'**
+  String get publishAd;
+
+  /// No description provided for @saveAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveAd;
+
+  /// No description provided for @reportAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Report ad'**
+  String get reportAd;
+
+  /// No description provided for @reportAdQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this ad? It will also be hidden for you.'**
+  String get reportAdQuestion;
+
+  /// No description provided for @reportAdMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake or misleading'**
+  String get reportAdMisleading;
+
+  /// No description provided for @reportAdOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive or inappropriate'**
+  String get reportAdOffensive;
+
+  /// No description provided for @reportAdNotInterested.
+  ///
+  /// In en, this message translates to:
+  /// **'I don’t want to see this ad'**
+  String get reportAdNotInterested;
+
+  /// No description provided for @reportAdSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. This ad is hidden for you.'**
+  String get reportAdSent;
+
+  /// No description provided for @houseAdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ad here'**
+  String get houseAdTitle;
+
+  /// No description provided for @houseAdText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your books or your store to every reader.'**
+  String get houseAdText;
+
+  /// No description provided for @houseAdButton.
+  ///
+  /// In en, this message translates to:
+  /// **'See the Advertising package'**
+  String get houseAdButton;
+
+  /// No description provided for @housePremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read without ads'**
+  String get housePremiumTitle;
+
+  /// No description provided for @housePremiumText.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Basic turns off every ad.'**
+  String get housePremiumText;
+
+  /// No description provided for @housePremiumButton.
+  ///
+  /// In en, this message translates to:
+  /// **'See Premium Basic'**
+  String get housePremiumButton;
+
+  /// No description provided for @featuredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get featuredLabel;
+
+  /// No description provided for @packageBasicNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads are off.'**
+  String get packageBasicNow;
+
+  /// No description provided for @packagePlusNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads are off and your books are featured.'**
+  String get packagePlusNow;
+
+  /// No description provided for @errorNeedsAdvertising.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an active Advertising package for this.'**
+  String get errorNeedsAdvertising;
+
+  /// No description provided for @errorAdListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one of your available listings.'**
+  String get errorAdListing;
+
+  /// No description provided for @errorNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not available yet. Try again later.'**
+  String get errorNotReady;
 }
 
 class _AppLocalizationsDelegate

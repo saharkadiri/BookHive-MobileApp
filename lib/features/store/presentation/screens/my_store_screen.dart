@@ -43,8 +43,7 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
     try {
       final details = await ServiceLocator.profiles.fetchReader(userId);
       if (mounted) setState(() => _shop = details?.reader);
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   List<StoreListingModel> _sorted(
@@ -118,6 +117,15 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
       height: 46,
       borderRadius: 12,
       onPressed: () => context.push(AppRoutes.exchangeProposals),
+    );
+
+    final adsButton = HiveButton(
+      label: l10n.myAdsTitle,
+      leadingIcon: Icons.campaign_outlined,
+      variant: HiveButtonVariant.outlined,
+      height: 46,
+      borderRadius: 12,
+      onPressed: () => context.push(AppRoutes.myAds),
     );
 
     Widget listHeader(String title, {Widget? sort}) => Padding(
@@ -195,6 +203,8 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
             ),
             const SizedBox(height: 10),
             proposalsButton,
+            const SizedBox(height: 10),
+            adsButton,
             const SizedBox(height: 14),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -280,7 +290,11 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
                 SellerReviewCard(review: review),
             ],
           ],
-          if (listings.isEmpty) proposalsButton,
+          if (listings.isEmpty) ...[
+            proposalsButton,
+            const SizedBox(height: 10),
+            adsButton,
+          ],
         ],
       ),
     );

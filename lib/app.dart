@@ -7,12 +7,15 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'core/localization/locale_cubit.dart';
 import 'core/bloc/async_status.dart';
+import 'core/models/package_model.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/services/fcm_service.dart';
 import 'core/services/service_locator.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
+import 'features/ads/logic/ads_cubit.dart';
+import 'features/ads/logic/my_ads_cubit.dart';
 import 'features/auth/logic/auth_bloc.dart';
 import 'features/community/logic/community_bloc.dart';
 import 'features/discovery/logic/book_catalog_bloc.dart';
@@ -99,6 +102,8 @@ class _BookHiveAppState extends State<BookHiveApp> {
         BlocProvider(create: (_) => GoalsCubit(ServiceLocator.profiles)),
         BlocProvider(create: (_) => ExchangeCubit(ServiceLocator.exchanges)),
         BlocProvider(create: (_) => PackagesCubit(ServiceLocator.packages)),
+        BlocProvider(create: (_) => AdsCubit(ServiceLocator.ads)),
+        BlocProvider(create: (_) => MyAdsCubit(ServiceLocator.ads)),
       ],
       child: _AccountDataLoader(
         child: BlocBuilder<ThemeCubit, ThemeMode>(
@@ -145,6 +150,7 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
   DateTime _loadedAt = DateTime.now();
 
   Set<String>? _libraryBooks;
+  bool? _isFeatured;
 
   @override
   void initState() {
@@ -160,7 +166,10 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
 
   void _onResume() {
     if (context.read<AuthBloc>().state.user == null) return;
-    if (DateTime.now().difference(_loadedAt) < _refreshAfter) return;
+    if (DateTime.now().difference(_loadedAt) < _refreshAfter) {
+      context.read<PackagesCubit>().load();
+      return;
+    }
     _load(accountChanged: false);
   }
 
@@ -181,6 +190,8 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
       community.add(const CommunityLoadRequested(reset: true));
       exchanges.load(reset: true);
       packages.clear();
+      context.read<MyAdsCubit>().clear();
+      _isFeatured = null;
       notifications.add(const NotificationsLoadRequested());
       _libraryBooks = null;
     }
@@ -234,6 +245,26 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
     ));
   }
 
+  void _onPackagesChanged(PackagesState packages) {
+    final ads = context.read<AdsCubit>();
+    final canSeeAds = packages.isKnown && !packages.isAdFree;
+    if (!canSeeAds) ads.clear();
+    if (canSeeAds && (packages.status.isLoading || ads.state.ads == null)) {
+      ads.load();
+    }
+    if (!packages.isKnown || !packages.status.isSuccess) return;
+    final myAds = context.read<MyAdsCubit>();
+    if (packages.runningOrder(BookHivePackage.advertising) != null ||
+        myAds.state.ads != null) {
+      myAds.load();
+    }
+    final isFeatured = packages.runningOrder(BookHivePackage.plus) != null;
+    if (_isFeatured != null && _isFeatured != isFeatured) {
+      context.read<StoreBloc>().add(const StoreLoadRequested());
+    }
+    _isFeatured = isFeatured;
+  }
+
   void _planReminders() {
     final auth = context.read<AuthBloc>().state;
     final user = auth.user;
@@ -276,6 +307,9 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
             listener: (_, __) => _planReminders()),
         BlocListener<LibraryBloc, LibraryState>(
           listener: (_, __) => _planReminders(),
+        ),
+        BlocListener<PackagesCubit, PackagesState>(
+          listener: (_, packages) => _onPackagesChanged(packages),
         ),
         BlocListener<GoalsCubit, GoalsState>(
           listener: (_, __) => _planReminders(),

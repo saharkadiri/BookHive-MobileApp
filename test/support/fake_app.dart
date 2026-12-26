@@ -6,6 +6,7 @@ import 'package:bookhive_mvp/core/services/media_service.dart';
 import 'package:bookhive_mvp/core/services/reading_reminders.dart';
 import 'package:bookhive_mvp/core/services/service_locator.dart';
 import 'package:bookhive_mvp/core/services/sync_service.dart';
+import 'package:bookhive_mvp/features/ads/data/ad_repository.dart';
 import 'package:bookhive_mvp/features/auth/data/auth_repository.dart';
 import 'package:bookhive_mvp/features/community/data/community_repository.dart';
 import 'package:bookhive_mvp/features/discovery/data/book_repository.dart';
@@ -130,6 +131,8 @@ class FakeAlarms implements PhoneAlarms {
 class FakeServer {
   final Map<String, List<Row>> tables;
 
+  final Map<String, Object? Function()> functions = {};
+
   final List<(String, Object?)> changes = [];
 
   bool isOffline = false;
@@ -148,6 +151,20 @@ class FakeServer {
     if (isOffline) throw http.ClientException('No internet');
     final table = request.url.pathSegments.last;
     final body = request.body.isEmpty ? null : jsonDecode(request.body);
+    if (const {'get_ads', 'my_ads'}.contains(table)) {
+      final function = functions[table];
+      return http.Response(
+        jsonEncode(function == null
+            ? {
+                'code': 'PGRST202',
+                'message': 'Could not find the function public.$table',
+              }
+            : function()),
+        function == null ? 404 : 200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+        request: request,
+      );
+    }
     var result = rows(table)
         .where((row) => _matches(row, request.url.queryParameters))
         .toList();
@@ -250,7 +267,6 @@ Future<void> startApp(
   String language = 'en',
   bool dark = false,
   FakeAlarms? alarms,
-
   bool restart = false,
 }) async {
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -287,6 +303,7 @@ Future<void> startApp(
     await sl.resetLazySingleton<ExchangeRepository>();
     await sl.resetLazySingleton<ProfileRepository>();
     await sl.resetLazySingleton<PackageRepository>();
+    await sl.resetLazySingleton<AdRepository>();
     if (restart) return;
     DbHelper.instance
       ..pendingMutations.clear()

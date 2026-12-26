@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../features/ads/data/ad_repository.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/community/data/community_repository.dart';
 import '../../features/discovery/data/book_repository.dart';
@@ -80,6 +81,9 @@ class ServiceLocator {
       )
       ..registerLazySingleton<PackageRepository>(
         () => PackageRepository(sl<SupabaseClient>()),
+      )
+      ..registerLazySingleton<AdRepository>(
+        () => AdRepository(sl<SupabaseClient>(), sl<MediaService>()),
       );
 
     _ready = true;
@@ -98,6 +102,7 @@ class ServiceLocator {
   static ExchangeRepository get exchanges => sl<ExchangeRepository>();
   static ProfileRepository get profiles => sl<ProfileRepository>();
   static PackageRepository get packages => sl<PackageRepository>();
+  static AdRepository get ads => sl<AdRepository>();
   static ReadingReminders get reminders => sl<ReadingReminders>();
   static SyncService get sync => sl<SyncService>();
 }

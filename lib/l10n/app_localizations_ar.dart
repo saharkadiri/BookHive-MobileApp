@@ -1879,11 +1879,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get packageAdvertisingDetails =>
-      'باقة إعلانية منفصلة. لا تشمل مزايا Premium.';
+      'ما يصل إلى 3 إعلانات معروضة في الوقت نفسه لعروضك أو متجرك. لا تشمل مزايا Premium: ستظل ترى الإعلانات.';
 
   @override
   String get packageAdvertisingTagline =>
-      'اعرض إعلاناتك في المساحة الممولة من المتجر.';
+      'أنشئ إعلاناتك واعرضها في كل أقسام BookHive.';
 
   @override
   String get packageBasic => 'Premium Basic';
@@ -1899,7 +1899,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get packagePlusDetails =>
-      'تظهر الكتب التي تبيعها في أعلى الكتب الحديثة ونتائج البحث، مع ظهور أكبر في المتجر.';
+      'تظهر الكتب التي تبيعها أولًا في الرئيسية ونتائج البحث والمتجر، مع علامة «مميز».';
 
   @override
   String get packagePlusTagline => 'تصفح دون إعلانات + ظهور أكبر لمبيعاتك.';
@@ -2448,4 +2448,219 @@ class AppLocalizationsAr extends AppLocalizations {
   String finishDayReminder(String book) {
     return 'اليوم هو الموعد الذي خططت فيه لإنهاء $book.';
   }
+
+  @override
+  String get myAdsTitle => 'إعلاناتي';
+
+  @override
+  String get myAdsSubtitle => 'اعرض كتبك أو متجرك على قرّاء BookHive.';
+
+  @override
+  String adsLiveCount(int count, int max) {
+    return '$count من $max إعلانات معروضة';
+  }
+
+  @override
+  String get createAd => 'إنشاء إعلان';
+
+  @override
+  String get editAdTitle => 'تعديل الإعلان';
+
+  @override
+  String get adsFull =>
+      'يمكنك عرض 3 إعلانات. أوقف أحدها مؤقتًا أو احذفه لإضافة إعلان آخر.';
+
+  @override
+  String get noAdsTitle => 'لا توجد إعلانات بعد';
+
+  @override
+  String get noAdsText => 'يُعرض إعلانك الأول فور نشره.';
+
+  @override
+  String get adsPackageNeededTitle => 'أعلن على BookHive';
+
+  @override
+  String get adsPackageNeededText =>
+      'مع باقة إعلانات مفعّلة يمكنك عرض ما يصل إلى 3 إعلانات في الرئيسية والبحث والمتجر والمجتمع. يفتح كل إعلان أحد عروضك أو متجرك. تبقى إعلاناتك السابقة محفوظة هنا.';
+
+  @override
+  String get adOptions => 'خيارات الإعلان';
+
+  @override
+  String get adSeeBook => 'عرض الكتاب';
+
+  @override
+  String get adOpenStore => 'زيارة المتجر';
+
+  @override
+  String get adStatusLive => 'معروض';
+
+  @override
+  String get adStatusPaused => 'متوقف مؤقتًا';
+
+  @override
+  String get adStatusEnded => 'انتهت الباقة';
+
+  @override
+  String get adStatusEndedHelp => 'يعود هذا الإعلان عند تجديد باقة الإعلانات.';
+
+  @override
+  String get adStatusUnavailable => 'الكتاب غير متاح';
+
+  @override
+  String get adStatusUnavailableHelp =>
+      'الكتاب مُباع أو محجوز أو محذوف. عدّل الإعلان لاختيار كتاب آخر.';
+
+  @override
+  String get adStatusBlocked => 'محظور';
+
+  @override
+  String get adStatusBlockedHelp => 'أوقف فريق BookHive هذا الإعلان.';
+
+  @override
+  String get pauseAd => 'إيقاف مؤقت';
+
+  @override
+  String get resumeAd => 'استئناف';
+
+  @override
+  String get adPaused => 'تم إيقاف الإعلان مؤقتًا.';
+
+  @override
+  String get adResumed => 'تم استئناف الإعلان.';
+
+  @override
+  String get deleteAd => 'حذف الإعلان';
+
+  @override
+  String get deleteAdQuestion => 'هل تريد حذف هذا الإعلان؟';
+
+  @override
+  String get deleteAdWarning =>
+      'لن يراه القرّاء بعد الآن. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get adDeleted => 'تم حذف الإعلان.';
+
+  @override
+  String get adPublished => 'إعلانك معروض الآن.';
+
+  @override
+  String get adSaved => 'تم حفظ الإعلان.';
+
+  @override
+  String get adNotFound => 'لم يعد هذا الإعلان موجودًا.';
+
+  @override
+  String get adFormHelp => 'يُعرض إعلانك فور نشره.';
+
+  @override
+  String get adOpensLabel => 'ماذا يفتح الإعلان؟';
+
+  @override
+  String get adOpensListing => 'أحد عروضي';
+
+  @override
+  String get adOpensStore => 'متجري';
+
+  @override
+  String get adChooseListing => 'اختر عرضًا';
+
+  @override
+  String get adNoListings =>
+      'ليس لديك عرض متاح. أضف كتابًا أولًا أو أعلن عن متجرك.';
+
+  @override
+  String get adTitleLabel => 'العنوان';
+
+  @override
+  String get adTitleHint => 'كتابك المفضل القادم';
+
+  @override
+  String get adBodyLabel => 'النص';
+
+  @override
+  String get adBodyHint => 'أخبر القرّاء لماذا سيحبونه.';
+
+  @override
+  String get adImageLabel => 'الصورة';
+
+  @override
+  String get adImageHelp => 'تُستخدم صورة العرض ما لم تضف صورتك.';
+
+  @override
+  String get adStoreNeedsPhoto => 'أضف صورة للإعلان عن متجرك.';
+
+  @override
+  String get adMyPhoto => 'استخدام صورتي';
+
+  @override
+  String get adChangePhoto => 'تغيير الصورة';
+
+  @override
+  String get adListingPhoto => 'استخدام صورة العرض';
+
+  @override
+  String get adPreview => 'معاينة';
+
+  @override
+  String get publishAd => 'نشر الإعلان';
+
+  @override
+  String get saveAd => 'حفظ التغييرات';
+
+  @override
+  String get reportAd => 'الإبلاغ عن الإعلان';
+
+  @override
+  String get reportAdQuestion =>
+      'لماذا تبلّغ عن هذا الإعلان؟ سيتم إخفاؤه عنك أيضًا.';
+
+  @override
+  String get reportAdMisleading => 'مزيف أو مضلل';
+
+  @override
+  String get reportAdOffensive => 'مسيء أو غير لائق';
+
+  @override
+  String get reportAdNotInterested => 'لا أريد رؤية هذا الإعلان';
+
+  @override
+  String get reportAdSent => 'تم إرسال البلاغ. أُخفي هذا الإعلان عنك.';
+
+  @override
+  String get houseAdTitle => 'إعلانك هنا';
+
+  @override
+  String get houseAdText => 'اعرض كتبك أو متجرك على كل القرّاء.';
+
+  @override
+  String get houseAdButton => 'عرض باقة الإعلانات';
+
+  @override
+  String get housePremiumTitle => 'اقرأ دون إعلانات';
+
+  @override
+  String get housePremiumText => 'توقف باقة Premium Basic كل الإعلانات.';
+
+  @override
+  String get housePremiumButton => 'عرض Premium Basic';
+
+  @override
+  String get featuredLabel => 'مميز';
+
+  @override
+  String get packageBasicNow => 'الإعلانات متوقفة.';
+
+  @override
+  String get packagePlusNow => 'الإعلانات متوقفة وكتبك مميزة.';
+
+  @override
+  String get errorNeedsAdvertising => 'تحتاج إلى باقة إعلانات مفعّلة.';
+
+  @override
+  String get errorAdListing => 'اختر أحد عروضك المتاحة.';
+
+  @override
+  String get errorNotReady => 'هذا غير متاح بعد. حاول لاحقًا.';
 }

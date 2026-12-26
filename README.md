@@ -21,7 +21,7 @@ flutter run
 To use another Supabase project, add `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`.
 
 ## Set up the database
-The app needs the three files in `supabase/migrations/`, run in order.
+The app needs the files in `supabase/migrations/`, run in order. The last one adds the ads; without it the app works, but shows no ads.
 
 1. **Back up the database first.** The migrations keep existing rows, but they replace the access rules (RLS policies) of the app's tables.
 2. Run them with `supabase db push`, or paste them one by one in the SQL editor.
@@ -36,6 +36,17 @@ select id, user_id, package, months, total_dzd from package_orders where status 
 select public.activate_package_order('<order id>');
 ```
 Readers cannot call this function. Prices are in the `package_prices` table.
+
+## Block an ad
+Ads go live without a check. In the SQL editor, list the reported ads, then block or unblock one:
+```sql
+select a.id, a.title, a.body, a.is_blocked, count(*) as reports,
+       array_agg(distinct r.reason) as reasons
+  from ads a join ad_reports r on r.ad_id = a.id group by a.id order by reports desc;
+select public.block_ad('<ad id>');
+select public.block_ad('<ad id>', false);
+```
+Readers cannot call this function either.
 
 ## Push notifications
 Alerts always appear inside the app. To also send them to Android phones:
@@ -66,7 +77,7 @@ flutter test test/backend_test.dart \
 ```
 `node supabase/tests/send_push_test.mjs` checks the push function without contacting Supabase or Firebase.
 
-`supabase/tests/bookhive_test.sql` checks the access rules on a local database.
+`supabase/tests/bookhive_test.sql` and `supabase/tests/ads_test.sql` check the access rules on a local database.
 
 ## Sign a release
 The Android app id is `com.bookhivedz.app`. Release builds need your own key, and stop with an error when `android/key.properties` is missing.

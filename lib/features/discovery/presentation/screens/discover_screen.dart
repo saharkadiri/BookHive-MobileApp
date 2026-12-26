@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/featured_order.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/models/user_model.dart';
@@ -15,6 +18,9 @@ import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../core/widgets/sort_menu.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../ads/logic/ads_cubit.dart';
+import '../../../ads/presentation/widgets/ad_slot.dart';
+import '../../../store/logic/store_bloc.dart';
 import '../../logic/book_catalog_bloc.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -26,6 +32,8 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final _searchCtrl = TextEditingController();
+  static const _booksBeforeAd = 5;
+
   String _readerSort = 'All';
 
   void _clearSearch() {
@@ -47,13 +55,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final listings = context.select((StoreBloc b) => b.state.listings);
 
     return Scaffold(
       appBar: const HiveAppBar(),
       body: BlocBuilder<BookCatalogBloc, BookCatalogState>(
         builder: (context, state) {
           final showBooks = !state.showReaders;
-          final books = state.discoverResults;
+          final books = state.sortBy == 'All'
+              ? featuredBooksFirst(state.discoverResults, listings)
+              : state.discoverResults;
           final readers = state.readerResults(_readerSort);
           final searchFields = {
             BookSearchField.all: l10n.sortAll,
@@ -179,11 +190,24 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 const SizedBox(height: 12),
                             itemBuilder: (context, index) {
                               final book = books[index];
-                              return BookListCard(
+                              final card = BookListCard(
                                 book: book,
                                 onTap: () => context.push(
                                   AppRoutes.bookDetailsPath(book.id),
                                 ),
+                              );
+                              if (index !=
+                                  min(_booksBeforeAd, books.length) - 1) {
+                                return card;
+                              }
+                              return Column(
+                                children: [
+                                  card,
+                                  const AdSlot(
+                                    page: AdPage.search,
+                                    padding: EdgeInsets.only(top: 12),
+                                  ),
+                                ],
                               );
                             },
                           ))

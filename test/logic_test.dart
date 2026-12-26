@@ -1,12 +1,15 @@
 import 'package:bookhive_mvp/core/localization/error_localization.dart';
+import 'package:bookhive_mvp/core/models/ad_model.dart';
 import 'package:bookhive_mvp/core/models/book_model.dart';
 import 'package:bookhive_mvp/core/models/library_entry_model.dart';
 import 'package:bookhive_mvp/core/models/listing_model.dart';
 import 'package:bookhive_mvp/core/models/notification_model.dart';
 import 'package:bookhive_mvp/core/models/package_model.dart';
+import 'package:bookhive_mvp/core/utils/featured_order.dart';
 import 'package:bookhive_mvp/core/utils/formatters.dart';
 import 'package:bookhive_mvp/core/utils/spoiler_markup.dart';
 import 'package:bookhive_mvp/core/utils/validators.dart';
+import 'package:bookhive_mvp/features/ads/logic/ads_cubit.dart';
 import 'package:bookhive_mvp/features/discovery/data/open_library_service.dart';
 import 'package:bookhive_mvp/features/library/logic/library_bloc.dart';
 import 'package:bookhive_mvp/features/notifications/logic/notification_target.dart';
@@ -16,6 +19,12 @@ import 'package:bookhive_mvp/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+BookModel _bookWithId(String id) => BookModel.fromRow({
+      'id': id,
+      'title': 'Book',
+      'author': 'Author',
+    });
 
 const _book = BookModel(
   id: 'b1',
@@ -37,12 +46,12 @@ StoreListingModel _listing(
   ListingStatus status = ListingStatus.available,
   int? price = 1000,
   String seller = 'u1',
+  String bookId = 'b1',
   bool isBoosted = false,
-  bool isSponsored = false,
 }) =>
     StoreListingModel(
       id: id,
-      bookId: 'b1',
+      bookId: bookId,
       title: 'Book',
       author: 'Author',
       description: '',
@@ -57,7 +66,6 @@ StoreListingModel _listing(
       sellerCity: '',
       sellerPhone: '',
       isBoosted: isBoosted,
-      isSponsored: isSponsored,
       coverStartColor: Colors.amber,
       coverEndColor: Colors.brown,
     );
@@ -139,24 +147,82 @@ void main() {
     });
   });
 
-  test('Store filters, boosted sellers and the sponsored slot', () {
+  test('Store filters and featured sellers', () {
     final state = StoreState(
       listings: [
         _listing('cheap', price: 500),
         _listing('boosted', price: 2000, isBoosted: true),
         _listing('swap', type: ListingType.exchange),
         _listing('sold', status: ListingStatus.sold),
-        _listing('ad', seller: 'u2', isSponsored: true),
+        _listing('other', seller: 'u2'),
       ],
     );
-    expect(_ids(state.browseListings), ['boosted', 'cheap', 'swap', 'ad']);
+    expect(_ids(state.browseListings), ['boosted', 'cheap', 'swap', 'other']);
     expect(
       _ids(state.copyWith(activeFilter: 'For exchange').browseListings),
       ['swap'],
     );
     expect(_ids(state.copyWith(maxPriceDa: 600).browseListings), ['cheap']);
-    expect(_ids(state.sponsoredFor('u1')), ['ad']);
-    expect(state.sponsoredFor('u2'), isEmpty);
+  });
+
+  test('Featured sellers take turns, and the first one changes every day', () {
+    final listings = [
+      _listing('plain', seller: 'z'),
+      for (final seller in ['a', 'b', 'c'])
+        for (final n in [1, 2])
+          _listing('$seller$n', seller: seller, isBoosted: true),
+    ];
+    final firsts = <String>{};
+    for (var day = 1; day <= 3; day++) {
+      final ids = _ids(featuredFirst(listings, today: DateTime(2026, 3, day)));
+      expect(ids.last, 'plain');
+      expect({for (final id in ids.take(3)) id[0]}, {'a', 'b', 'c'});
+      firsts.add(ids.first);
+    }
+    expect(firsts, {'a1', 'b1', 'c1'});
+  });
+
+  test('Only available books for sale are featured, up to the maximum', () {
+    final books = [for (var i = 1; i <= 8; i++) _bookWithId('b$i')];
+    StoreListingModel sold(
+      int book, {
+      ListingStatus status = ListingStatus.available,
+      ListingType type = ListingType.sale,
+    }) =>
+        _listing('l$book',
+            bookId: 'b$book', isBoosted: true, status: status, type: type);
+    final listings = [
+      sold(8),
+      sold(7, status: ListingStatus.sold),
+      sold(6, type: ListingType.exchange),
+      sold(5),
+      sold(9),
+    ];
+    List<String> order({int? max}) => [
+          for (final book in featuredBooksFirst(books, listings, max: max))
+            book.id,
+        ];
+    expect(order(), ['b8', 'b5', 'b1', 'b2', 'b3', 'b4', 'b6', 'b7']);
+    expect(order(max: 1).take(2), ['b8', 'b1']);
+  });
+
+  test('Ads rotate between advertisers and never repeat on a page', () {
+    AdModel ad(String id, String owner) => AdModel(
+          id: id,
+          ownerId: owner,
+          title: id,
+          body: '',
+          opens: AdTarget.store,
+          until: DateTime.now().add(const Duration(days: 1)),
+        );
+    final state = AdsState([ad('a1', 'a'), ad('b1', 'b'), ad('a2', 'a')]);
+    expect(state.adFor(AdPage.home)!.id, 'a1');
+    expect(state.adFor(AdPage.search)!.id, 'b1');
+    expect(state.adFor(AdPage.store)!.id, 'a1');
+    final community = [
+      for (var i = 0; i < 4; i++) state.adFor(AdPage.community, i)?.id,
+    ];
+    expect(community, ['b1', 'a1', 'a2', null]);
   });
 
   test('Open Library answers become books', () {

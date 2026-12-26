@@ -31,7 +31,6 @@ class StoreListingModel extends Equatable {
   final String? photoUrl;
   final String? coverUrl;
   final bool isBoosted;
-  final bool isSponsored;
   final Color coverStartColor;
   final Color coverEndColor;
   final Color coverTextColor;
@@ -61,7 +60,6 @@ class StoreListingModel extends Equatable {
     this.photoUrl,
     this.coverUrl,
     this.isBoosted = false,
-    this.isSponsored = false,
     required this.coverStartColor,
     required this.coverEndColor,
     this.coverTextColor = Colors.white,
@@ -118,7 +116,6 @@ class StoreListingModel extends Equatable {
       photoUrl: photoUrl ?? this.photoUrl,
       coverUrl: coverUrl,
       isBoosted: isBoosted,
-      isSponsored: isSponsored,
       coverStartColor: coverStartColor,
       coverEndColor: coverEndColor,
       coverTextColor: coverTextColor,
@@ -157,7 +154,6 @@ class StoreListingModel extends Equatable {
       photoUrl: json['photoUrl'] as String?,
       coverUrl: json['coverUrl'] as String?,
       isBoosted: json['isBoosted'] as bool? ?? false,
-      isSponsored: json['isSponsored'] as bool? ?? false,
       coverStartColor:
           Color((json['coverStartColor'] as num?)?.toInt() ?? 0xFFD9958F),
       coverEndColor:
@@ -192,7 +188,6 @@ class StoreListingModel extends Equatable {
         'photoUrl': photoUrl,
         'coverUrl': coverUrl,
         'isBoosted': isBoosted,
-        'isSponsored': isSponsored,
         'coverStartColor': coverStartColor.toARGB32(),
         'coverEndColor': coverEndColor.toARGB32(),
         'coverTextColor': coverTextColor.toARGB32(),

@@ -1876,11 +1876,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packageAdvertisingDetails =>
-      'A separate advertising package. It does not include the Premium benefits.';
+      'Up to 3 live ads at a time, for your listings or your store. It does not include the Premium benefits: you still see ads.';
 
   @override
   String get packageAdvertisingTagline =>
-      'Show your listings in the sponsored spot of the store.';
+      'Create your own ads and show them across BookHive.';
 
   @override
   String get packageBasic => 'Premium Basic';
@@ -1896,7 +1896,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packagePlusDetails =>
-      'The books you sell appear near the top of recent books and search results, and get more visibility in the store.';
+      'The books you sell come first on Home, in search results and in the store, with a Featured label.';
 
   @override
   String get packagePlusTagline => 'Ad-free browsing + selling visibility.';
@@ -2444,4 +2444,223 @@ class AppLocalizationsEn extends AppLocalizations {
   String finishDayReminder(String book) {
     return 'Today is the day you planned to finish $book.';
   }
+
+  @override
+  String get myAdsTitle => 'My ads';
+
+  @override
+  String get myAdsSubtitle =>
+      'Show your books or your store to readers across BookHive.';
+
+  @override
+  String adsLiveCount(int count, int max) {
+    return '$count of $max ads live';
+  }
+
+  @override
+  String get createAd => 'Create an ad';
+
+  @override
+  String get editAdTitle => 'Edit your ad';
+
+  @override
+  String get adsFull =>
+      'You can have 3 live ads. Pause or delete one to add another.';
+
+  @override
+  String get noAdsTitle => 'No ads yet';
+
+  @override
+  String get noAdsText => 'Your first ad goes live as soon as you publish it.';
+
+  @override
+  String get adsPackageNeededTitle => 'Advertise on BookHive';
+
+  @override
+  String get adsPackageNeededText =>
+      'With an active Advertising package you can have up to 3 live ads on Home, in Search, in the Store and in Community. Each ad opens one of your listings or your store. Ads you already made stay saved here.';
+
+  @override
+  String get adOptions => 'Ad options';
+
+  @override
+  String get adSeeBook => 'See the book';
+
+  @override
+  String get adOpenStore => 'Visit the store';
+
+  @override
+  String get adStatusLive => 'Live';
+
+  @override
+  String get adStatusPaused => 'Paused';
+
+  @override
+  String get adStatusEnded => 'Package ended';
+
+  @override
+  String get adStatusEndedHelp =>
+      'This ad returns when you renew the Advertising package.';
+
+  @override
+  String get adStatusUnavailable => 'Book not available';
+
+  @override
+  String get adStatusUnavailableHelp =>
+      'The book is sold, reserved or removed. Edit the ad to choose another one.';
+
+  @override
+  String get adStatusBlocked => 'Blocked';
+
+  @override
+  String get adStatusBlockedHelp => 'The BookHive team stopped this ad.';
+
+  @override
+  String get pauseAd => 'Pause';
+
+  @override
+  String get resumeAd => 'Resume';
+
+  @override
+  String get adPaused => 'Ad paused.';
+
+  @override
+  String get adResumed => 'Ad resumed.';
+
+  @override
+  String get deleteAd => 'Delete ad';
+
+  @override
+  String get deleteAdQuestion => 'Delete this ad?';
+
+  @override
+  String get deleteAdWarning =>
+      'Readers will no longer see it. You cannot undo this.';
+
+  @override
+  String get adDeleted => 'Ad deleted.';
+
+  @override
+  String get adPublished => 'Your ad is live.';
+
+  @override
+  String get adSaved => 'Ad saved.';
+
+  @override
+  String get adNotFound => 'This ad no longer exists.';
+
+  @override
+  String get adFormHelp => 'Your ad goes live as soon as you publish it.';
+
+  @override
+  String get adOpensLabel => 'What does it open?';
+
+  @override
+  String get adOpensListing => 'One of my listings';
+
+  @override
+  String get adOpensStore => 'My store';
+
+  @override
+  String get adChooseListing => 'Choose a listing';
+
+  @override
+  String get adNoListings =>
+      'You have no available listing. Add a book first, or advertise your store.';
+
+  @override
+  String get adTitleLabel => 'Title';
+
+  @override
+  String get adTitleHint => 'Your next favourite book';
+
+  @override
+  String get adBodyLabel => 'Text';
+
+  @override
+  String get adBodyHint => 'Tell readers why they will love it.';
+
+  @override
+  String get adImageLabel => 'Image';
+
+  @override
+  String get adImageHelp =>
+      'The photo of the listing is used unless you add your own.';
+
+  @override
+  String get adStoreNeedsPhoto => 'Add a photo to advertise your store.';
+
+  @override
+  String get adMyPhoto => 'Use my own photo';
+
+  @override
+  String get adChangePhoto => 'Change photo';
+
+  @override
+  String get adListingPhoto => 'Use the listing photo';
+
+  @override
+  String get adPreview => 'Preview';
+
+  @override
+  String get publishAd => 'Publish ad';
+
+  @override
+  String get saveAd => 'Save changes';
+
+  @override
+  String get reportAd => 'Report ad';
+
+  @override
+  String get reportAdQuestion =>
+      'Why are you reporting this ad? It will also be hidden for you.';
+
+  @override
+  String get reportAdMisleading => 'Fake or misleading';
+
+  @override
+  String get reportAdOffensive => 'Offensive or inappropriate';
+
+  @override
+  String get reportAdNotInterested => 'I don’t want to see this ad';
+
+  @override
+  String get reportAdSent => 'Report sent. This ad is hidden for you.';
+
+  @override
+  String get houseAdTitle => 'Your ad here';
+
+  @override
+  String get houseAdText => 'Show your books or your store to every reader.';
+
+  @override
+  String get houseAdButton => 'See the Advertising package';
+
+  @override
+  String get housePremiumTitle => 'Read without ads';
+
+  @override
+  String get housePremiumText => 'Premium Basic turns off every ad.';
+
+  @override
+  String get housePremiumButton => 'See Premium Basic';
+
+  @override
+  String get featuredLabel => 'Featured';
+
+  @override
+  String get packageBasicNow => 'Ads are off.';
+
+  @override
+  String get packagePlusNow => 'Ads are off and your books are featured.';
+
+  @override
+  String get errorNeedsAdvertising =>
+      'You need an active Advertising package for this.';
+
+  @override
+  String get errorAdListing => 'Choose one of your available listings.';
+
+  @override
+  String get errorNotReady => 'This is not available yet. Try again later.';
 }

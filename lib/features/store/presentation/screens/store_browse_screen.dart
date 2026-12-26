@@ -16,6 +16,8 @@ import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../core/widgets/store_listing_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/logic/auth_bloc.dart';
+import '../../../ads/logic/ads_cubit.dart';
+import '../../../ads/presentation/widgets/ad_slot.dart';
 import '../../../premium/logic/packages_cubit.dart';
 import '../../logic/store_bloc.dart';
 
@@ -36,6 +38,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
   }
 
   Future<void> _refresh() async {
+    context.read<PackagesCubit>().load();
     final bloc = context.read<StoreBloc>()..add(const StoreLoadRequested());
     await bloc.stream.firstWhere((state) => !state.status.isLoading);
   }
@@ -45,10 +48,8 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final userId = context.select((AuthBloc bloc) => bloc.state.user?.id);
-    final isAdFree = context.select((PackagesCubit c) => c.state.isAdFree);
     final state = context.watch<StoreBloc>().state;
     final listings = state.browseListings;
-    final sponsored = isAdFree ? null : state.sponsoredFor(userId).firstOrNull;
 
     final query = state.query.trim().toLowerCase();
     final owners = <String, StoreListingModel>{};
@@ -63,13 +64,11 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
       }
     }
 
-    Widget card(StoreListingModel listing, {bool isSponsored = false}) =>
-        Padding(
+    Widget card(StoreListingModel listing) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: StoreListingCard(
             listing: listing,
             isOwnListing: listing.sellerId == userId,
-            isSponsored: isSponsored,
             actionLabel: l10n.viewBookDetails,
             onActionTap: () =>
                 context.push(AppRoutes.listingDetailsPath(listing.id)),
@@ -127,7 +126,10 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            if (sponsored != null) card(sponsored, isSponsored: true),
+            const AdSlot(
+              page: AdPage.store,
+              padding: EdgeInsets.only(bottom: 18),
+            ),
             Text(l10n.fromTheHive, style: text.titleLarge),
             const SizedBox(height: 10),
             if (state.listings.isEmpty && state.status.isLoading)

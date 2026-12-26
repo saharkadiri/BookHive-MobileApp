@@ -96,7 +96,6 @@ class StoreRepository {
               (seller['seller_review_count'] as num?)?.toInt() ?? 0,
           sellerAvatarUrl: seller['avatar_url'] as String?,
           isBoosted: package['is_boosted'] as bool? ?? false,
-          isSponsored: package['is_advertiser'] as bool? ?? false,
           coverStartColor: book.coverStartColor,
           coverEndColor: book.coverEndColor,
           coverTextColor: book.coverTextColor,

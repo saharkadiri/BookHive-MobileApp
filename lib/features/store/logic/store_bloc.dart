@@ -4,6 +4,7 @@ import '../../../core/bloc/async_status.dart';
 import '../../../core/models/listing_model.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/services/media_service.dart';
+import '../../../core/utils/featured_order.dart';
 import '../../../core/utils/network_errors.dart';
 import '../data/store_repository.dart';
 
@@ -143,23 +144,8 @@ class StoreState extends Equatable {
     for (final listing in visible) {
       unique.putIfAbsent(listing.id, () => listing);
     }
-    return _boostedFirst(unique.values);
+    return featuredFirst(unique.values);
   }
-
-  static List<StoreListingModel> _boostedFirst(
-    Iterable<StoreListingModel> items,
-  ) =>
-      [
-        ...items.where((l) => l.isBoosted),
-        ...items.where((l) => !l.isBoosted),
-      ];
-
-  List<StoreListingModel> sponsoredFor(String? viewerId) => listings
-      .where((l) =>
-          l.isSponsored &&
-          l.status == ListingStatus.available &&
-          l.sellerId != viewerId)
-      .toList();
 
   List<StoreListingModel> listingsForUser(String userId) {
     final unique = <String, StoreListingModel>{};
@@ -179,7 +165,7 @@ class StoreState extends Equatable {
     }
     final byPrice = unique.values.toList()
       ..sort((a, b) => (a.priceDa ?? 0).compareTo(b.priceDa ?? 0));
-    return _boostedFirst(byPrice);
+    return featuredFirst(byPrice);
   }
 
   StoreListingModel? findById(String id) {

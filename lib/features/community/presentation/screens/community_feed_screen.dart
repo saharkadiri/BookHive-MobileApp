@@ -6,6 +6,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hive_app_bar.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../ads/logic/ads_cubit.dart';
+import '../../../ads/presentation/widgets/ad_slot.dart';
+import '../../../premium/logic/packages_cubit.dart';
 import '../../logic/community_bloc.dart';
 import '../widgets/add_post_bottom_sheet.dart';
 import '../widgets/post_composer_prompt.dart';
@@ -14,7 +17,10 @@ import '../widgets/post_list_item.dart';
 class CommunityFeedScreen extends StatelessWidget {
   const CommunityFeedScreen({super.key});
 
+  static const _postsPerAd = 8;
+
   Future<void> _refresh(BuildContext context) async {
+    context.read<PackagesCubit>().load();
     final bloc = context.read<CommunityBloc>()
       ..add(const CommunityLoadRequested());
     await bloc.stream.firstWhere((state) => !state.status.isLoading);
@@ -67,8 +73,15 @@ class CommunityFeedScreen extends StatelessWidget {
                     subtitle: l10n.communityEmptySubtitle,
                   )
                 else
-                  for (final post in posts)
+                  for (final (index, post) in posts.indexed) ...[
                     PostListItem(key: ValueKey(post.id), post: post),
+                    if ((index + 1) % _postsPerAd == 0)
+                      AdSlot(
+                        page: AdPage.community,
+                        index: index ~/ _postsPerAd,
+                        padding: const EdgeInsets.only(bottom: 12),
+                      ),
+                  ],
               ],
             ),
           );

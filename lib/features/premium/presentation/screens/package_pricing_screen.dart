@@ -69,7 +69,7 @@ class _PackagePricingScreenState extends State<PackagePricingScreen> {
     final selected = prices.where((p) => p.months == _months).firstOrNull;
     final monthly = prices.where((p) => p.months == 1).firstOrNull?.totalDzd;
     final pending = state.pendingOrder(package);
-    final running = state.runningOrder(package);
+    final activeUntil = state.activeUntil(package);
 
     return Scaffold(
       appBar: AppBar(
@@ -111,7 +111,7 @@ class _PackagePricingScreenState extends State<PackagePricingScreen> {
                       )
                     else
                       MyProgressButton(
-                        label: running == null
+                        label: activeUntil == null
                             ? l10n.orderPackage
                             : l10n.extendPackage,
                         onPressedAsync: () => _order(selected),
@@ -179,8 +179,8 @@ class _PackagePricingScreenState extends State<PackagePricingScreen> {
           HiveCard(
             color: context.surfaceAltColor,
             child: Text(
-              running != null
-                  ? l10n.packageActiveUntil(fullDate(context, running.endsAt!))
+              activeUntil != null
+                  ? l10n.packageActiveUntil(fullDate(context, activeUntil))
                   : pending != null
                       ? l10n.orderPendingHelp
                       : l10n.paymentHelp,

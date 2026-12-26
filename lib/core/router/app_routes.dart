@@ -65,6 +65,11 @@ class AppRoutes {
   static const String manageListing = '/manage-listing/:id';
   static String manageListingPath(String id) => '/manage-listing/$id';
 
+  static const String myAds = '/my-ads';
+  static const String createAd = '/my-ads/new';
+  static const String editAd = '/my-ads/edit/:id';
+  static String editAdPath(String id) => '/my-ads/edit/$id';
+
   static const String storefront = '/storefront/:id';
   static String storefrontPath(String sellerId) => '/storefront/$sellerId';
 

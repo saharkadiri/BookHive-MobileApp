@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../theme/app_theme.dart';
+import '../../features/ads/presentation/screens/ad_form_screen.dart';
+import '../../features/ads/presentation/screens/my_ads_screen.dart';
 import '../../features/auth/presentation/screens/auth_callback_screen.dart';
 import '../../features/auth/presentation/screens/email_sent_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -260,6 +262,19 @@ class AppRouter {
               builder: (_, __) => const MyStoreScreen(),
             ),
             GoRoute(
+              path: AppRoutes.myAds,
+              builder: (_, __) => const MyAdsScreen(),
+            ),
+            GoRoute(
+              path: AppRoutes.createAd,
+              builder: (_, __) => const AdFormScreen(),
+            ),
+            GoRoute(
+              path: AppRoutes.editAd,
+              builder: (_, state) =>
+                  AdFormScreen(adId: state.pathParameters['id']),
+            ),
+            GoRoute(
               path: AppRoutes.addListing,
               builder: (_, state) => AddListingScreen(
                 isExchange: state.uri.queryParameters['type'] == 'exchange',
@@ -332,6 +347,7 @@ class _DetailsShell extends StatelessWidget {
   int get _currentIndex => switch (Uri.parse(path).pathSegments.firstOrNull) {
         'store' ||
         'my-store' ||
+        'my-ads' ||
         'storefront' ||
         'listing' ||
         'add-listing' ||

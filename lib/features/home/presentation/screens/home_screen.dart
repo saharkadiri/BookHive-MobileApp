@@ -10,6 +10,7 @@ import '../../../../core/models/library_entry_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/featured_order.dart';
 import '../../../../core/widgets/book_cards.dart';
 import '../../../../core/widgets/book_cover_art.dart';
 import '../../../../core/widgets/book_progress.dart';
@@ -20,13 +21,20 @@ import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_empty_state.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../ads/logic/ads_cubit.dart';
+import '../../../ads/presentation/widgets/ad_slot.dart';
 import '../../../auth/logic/auth_bloc.dart';
 import '../../../discovery/logic/book_catalog_bloc.dart';
 import '../../../library/logic/library_bloc.dart';
+import '../../../premium/logic/packages_cubit.dart';
 import '../../../profile/logic/goals_cubit.dart';
+import '../../../store/logic/store_bloc.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  static const _booksBeforeAd = 4;
+  static const _maxFeatured = 4;
 
   Future<void> _openFilters(BuildContext context) async {
     final applied = await context.push<bool>(AppRoutes.discoverFilters);
@@ -46,6 +54,8 @@ class HomeScreen extends StatelessWidget {
     final yearlyGoal =
         context.select((GoalsCubit cubit) => cubit.state.yearlyTarget);
 
+    final listings = context.select((StoreBloc b) => b.state.listings);
+
     return Scaffold(
       appBar: const HiveAppBar(),
       body: BlocBuilder<BookCatalogBloc, BookCatalogState>(
@@ -64,10 +74,16 @@ class HomeScreen extends StatelessWidget {
                   .add(const BooksLoadRequested()),
             );
           }
-          final books = _forReader(state, user?.favoriteGenres ?? const []);
+          final books = featuredBooksFirst(
+            _forReader(state, user?.favoriteGenres ?? const []),
+            listings,
+            max: _maxFeatured,
+          );
 
           return RefreshIndicator(
             onRefresh: () async {
+              context.read<PackagesCubit>().load();
+              context.read<StoreBloc>().add(const StoreLoadRequested());
               final bloc = context.read<BookCatalogBloc>()
                 ..add(const BooksLoadRequested());
               await bloc.stream.firstWhere((s) => !s.status.isLoading);
@@ -129,30 +145,15 @@ class HomeScreen extends StatelessWidget {
                       subtitle: l10n.homeNoBooks,
                     ),
                   ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                  sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 20,
-                      crossAxisSpacing: 20,
-                      childAspectRatio: 0.58,
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final book = books[index];
-                        return BookCoverCard(
-                          book: book,
-                          onTap: () => context.push(
-                            AppRoutes.bookDetailsPath(book.id),
-                          ),
-                        );
-                      },
-                      childCount: books.length,
+                _BookGrid(books: books.take(_booksBeforeAd).toList()),
+                if (books.isNotEmpty)
+                  const SliverToBoxAdapter(
+                    child: AdSlot(
+                      page: AdPage.home,
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 20),
                     ),
                   ),
-                ),
+                _BookGrid(books: books.skip(_booksBeforeAd).toList()),
               ],
             ),
           );
@@ -181,6 +182,36 @@ class HomeScreen extends StatelessWidget {
       ...state.homeBooks.where((book) => !isFavorite(book)),
     ];
   }
+}
+
+class _BookGrid extends StatelessWidget {
+  final List<BookModel> books;
+  const _BookGrid({required this.books});
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+        padding: books.isEmpty
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(16, 0, 16, 20),
+        sliver: SliverGrid(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 20,
+            crossAxisSpacing: 20,
+            childAspectRatio: 0.58,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final book = books[index];
+              return BookCoverCard(
+                book: book,
+                onTap: () => context.push(AppRoutes.bookDetailsPath(book.id)),
+              );
+            },
+            childCount: books.length,
+          ),
+        ),
+      );
 }
 
 class _WelcomeBanner extends StatelessWidget {

@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../localization/listing_localization.dart';
 import '../../l10n/app_localizations.dart';
 import 'book_cover_art.dart';
+import 'card_badge.dart';
 import 'hex_avatar.dart';
 import 'hive_button.dart';
 import 'hive_card.dart';
@@ -17,7 +18,6 @@ class StoreListingCard extends StatelessWidget {
 
   final Widget? trailing;
   final bool isOwnListing;
-  final bool isSponsored;
 
   const StoreListingCard({
     super.key,
@@ -26,7 +26,6 @@ class StoreListingCard extends StatelessWidget {
     this.onActionTap,
     this.trailing,
     this.isOwnListing = false,
-    this.isSponsored = false,
   });
 
   @override
@@ -54,27 +53,13 @@ class StoreListingCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: listing.isForSale
-                            ? AppColors.honeySoft
-                            : context.surfaceAltColor,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        isSponsored ? l10n.sponsoredLabel : badgeLabel,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: listing.isForSale
-                              ? AppColors.espresso
-                              : context.textPrimary,
-                        ),
-                      ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        CardBadge(label: badgeLabel, isWarm: listing.isForSale),
+                        if (listing.isBoosted) const _FeaturedBadge(),
+                      ],
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -123,6 +108,16 @@ class StoreListingCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FeaturedBadge extends StatelessWidget {
+  const _FeaturedBadge();
+
+  @override
+  Widget build(BuildContext context) => CardBadge(
+        label: AppLocalizations.of(context).featuredLabel,
+        icon: Icons.star_outline_rounded,
+      );
 }
 
 class SellerRowCard extends StatelessWidget {
@@ -176,6 +171,10 @@ class SellerRowCard extends StatelessWidget {
                         ].join(' · '),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
+                      if (listing.isBoosted) ...[
+                        const SizedBox(height: 4),
+                        const _FeaturedBadge(),
+                      ],
                     ],
                   ),
                 ),

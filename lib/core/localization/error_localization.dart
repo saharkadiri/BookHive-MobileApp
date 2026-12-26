@@ -5,6 +5,10 @@ String localizedError(AppLocalizations l10n, String message) {
   bool has(String part) => text.contains(part);
 
   if (has('no connection')) return l10n.errorOffline;
+  if (has('active advertising package')) return l10n.errorNeedsAdvertising;
+  if (has('already have 3 live ads')) return l10n.adsFull;
+  if (has('active listings for this ad')) return l10n.errorAdListing;
+  if (has('could not find the')) return l10n.errorNotReady;
   if (has('invalid login credentials')) return l10n.errorWrongLogin;
   if (has('email not confirmed')) return l10n.errorEmailNotConfirmed;
   if (has('already registered') || has('already been registered')) {

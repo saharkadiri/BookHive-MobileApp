@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/localization/date_localization.dart';
+import '../../../../core/models/ad_model.dart';
 import '../../../../core/models/package_model.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -9,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/bookhive_artwork.dart';
 import '../../../../core/widgets/hive_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../ads/logic/my_ads_cubit.dart';
 import '../../logic/packages_cubit.dart';
 import '../package_texts.dart';
 
@@ -24,8 +26,10 @@ class _PackagesScreenState extends State<PackagesScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<PackagesCubit>().load();
+    _refresh();
   }
+
+  Future<void> _refresh() => context.read<PackagesCubit>().load();
 
   @override
   Widget build(BuildContext context) {
@@ -48,43 +52,47 @@ class _PackagesScreenState extends State<PackagesScreen> {
               ),
         title: const BookHiveBrandMark(),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-        children: [
-          if (widget.isWelcome) ...[
-            Text(l10n.packagesWelcome, style: text.labelSmall),
-            const SizedBox(height: 8),
-          ],
-          Text(
-            l10n.packagesTitle,
-            style: text.headlineLarge,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.packagesSubtitle,
-            style: text.bodyMedium?.copyWith(color: context.textSecondary),
-          ),
-          const SizedBox(height: 22),
-          Text(
-            l10n.choosePackage,
-            style: text.headlineSmall,
-          ),
-          const SizedBox(height: 12),
-          for (final package in BookHivePackage.values)
-            _PackageCard(
-              package: package,
-              running: state.runningOrder(package),
-              pending: state.pendingOrder(package),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+          children: [
+            if (widget.isWelcome) ...[
+              Text(l10n.packagesWelcome, style: text.labelSmall),
+              const SizedBox(height: 8),
+            ],
+            Text(
+              l10n.packagesTitle,
+              style: text.headlineLarge,
             ),
-          if (widget.isWelcome) ...[
-            const SizedBox(height: 8),
-            HiveButton(
-              label: l10n.continueFree,
-              variant: HiveButtonVariant.outlined,
-              onPressed: () => context.go(AppRoutes.home),
+            const SizedBox(height: 10),
+            Text(
+              l10n.packagesSubtitle,
+              style: text.bodyMedium?.copyWith(color: context.textSecondary),
             ),
+            const SizedBox(height: 22),
+            Text(
+              l10n.choosePackage,
+              style: text.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            for (final package in BookHivePackage.values)
+              _PackageCard(
+                package: package,
+                activeUntil: state.activeUntil(package),
+                pending: state.pendingOrder(package),
+              ),
+            if (widget.isWelcome) ...[
+              const SizedBox(height: 8),
+              HiveButton(
+                label: l10n.continueFree,
+                variant: HiveButtonVariant.outlined,
+                onPressed: () => context.go(AppRoutes.home),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -92,9 +100,9 @@ class _PackagesScreenState extends State<PackagesScreen> {
 
 class _PackageCard extends StatelessWidget {
   final BookHivePackage package;
-  final PackageOrder? running;
+  final DateTime? activeUntil;
   final PackageOrder? pending;
-  const _PackageCard({required this.package, this.running, this.pending});
+  const _PackageCard({required this.package, this.activeUntil, this.pending});
 
   @override
   Widget build(BuildContext context) {
@@ -102,8 +110,8 @@ class _PackageCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isHighlighted = package == BookHivePackage.plus;
     final radius = BorderRadius.circular(18);
-    final status = running != null
-        ? l10n.packageActiveUntil(fullDate(context, running!.endsAt!))
+    final status = activeUntil != null
+        ? l10n.packageActiveUntil(fullDate(context, activeUntil!))
         : pending != null
             ? l10n.packagePending
             : null;
@@ -157,11 +165,57 @@ class _PackageCard extends StatelessWidget {
                     style: text.titleSmall?.copyWith(color: context.accentText),
                   ),
                 ],
+                if (activeUntil != null) _ActiveNow(package: package),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ActiveNow extends StatelessWidget {
+  final BookHivePackage package;
+  const _ActiveNow({required this.package});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ads = context.watch<MyAdsCubit>().state;
+    final (effect, button, route) = switch (package) {
+      BookHivePackage.basic => (l10n.packageBasicNow, null, null),
+      BookHivePackage.plus => (
+          l10n.packagePlusNow,
+          l10n.viewMyStore,
+          AppRoutes.myStore
+        ),
+      BookHivePackage.advertising => (
+          ads.ads == null
+              ? null
+              : l10n.adsLiveCount(ads.liveCount, AdModel.maxLive),
+          l10n.myAdsTitle,
+          AppRoutes.myAds
+        ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (effect != null) ...[
+          const SizedBox(height: 2),
+          Text(effect, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+        if (route != null) ...[
+          const SizedBox(height: 10),
+          HiveButton(
+            label: button!,
+            variant: HiveButtonVariant.outlined,
+            height: 42,
+            borderRadius: 12,
+            onPressed: () => context.push(route),
+          ),
+        ],
+      ],
     );
   }
 }
