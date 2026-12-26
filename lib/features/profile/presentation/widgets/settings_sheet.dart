@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/fcm_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_cubit.dart';
@@ -20,9 +21,35 @@ Future<void> showSettingsSheet(BuildContext context) => showHiveSheet<void>(
       ),
     );
 
-class _SettingsSheet extends StatelessWidget {
+class _SettingsSheet extends StatefulWidget {
   final ValueChanged<String> onOpen;
   const _SettingsSheet({required this.onOpen});
+
+  @override
+  State<_SettingsSheet> createState() => _SettingsSheetState();
+}
+
+class _SettingsSheetState extends State<_SettingsSheet> {
+  late final AppLifecycleListener _lifecycle;
+  bool _alertsAreOff = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _checkAlerts);
+    _checkAlerts();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _checkAlerts() async {
+    final areOff = await FcmService.alertsAreOff();
+    if (mounted) setState(() => _alertsAreOff = areOff);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,8 +99,16 @@ class _SettingsSheet extends StatelessWidget {
           icon: Icons.workspace_premium_outlined,
           title: l10n.packagesSettings,
           subtitle: l10n.packagesSettingsHelp,
-          onTap: () => onOpen(AppRoutes.packages),
+          onTap: () => widget.onOpen(AppRoutes.packages),
         ),
+        if (_alertsAreOff)
+          tile(
+            icon: Icons.notifications_off_outlined,
+            title: l10n.alertsOff,
+            subtitle: l10n.alertsOffHelp,
+            trailing: const Icon(Icons.open_in_new_rounded, size: 20),
+            onTap: FcmService.openPhoneSettings,
+          ),
         const Divider(height: 20),
         Text(l10n.languageLabel, style: text.titleSmall),
         const SizedBox(height: 10),
@@ -98,12 +133,12 @@ class _SettingsSheet extends StatelessWidget {
         tile(
           icon: Icons.description_outlined,
           title: l10n.termsOfService,
-          onTap: () => onOpen(AppRoutes.terms),
+          onTap: () => widget.onOpen(AppRoutes.terms),
         ),
         tile(
           icon: Icons.privacy_tip_outlined,
           title: l10n.privacyPolicy,
-          onTap: () => onOpen(AppRoutes.privacy),
+          onTap: () => widget.onOpen(AppRoutes.privacy),
         ),
       ],
     );

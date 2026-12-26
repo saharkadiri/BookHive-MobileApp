@@ -515,7 +515,6 @@
   "acceptSwap": "Accept exchange",
   "acceptSwapHelp": "Both listed copies will be reserved, and you will each see the other's phone number.",
   "acceptSwapQuestion": "Accept this exchange?",
-  "addAnotherExchange": "Add another exchange proposal",
   "addBookTo": "Add a book to {shelf}",
   "@addBookTo": {
     "placeholders": {
@@ -827,14 +826,13 @@
   "enterPasswordHint": "Enter your password",
   "enterValidEmail": "Enter a valid email address.",
   "enterValidNumber": "Enter a valid number.",
-  "enterValidPhone": "Enter a valid phone number.",
+  "enterValidPhone": "Enter an Algerian number, like 0551 23 45 67 or 021 23 45 67.",
   "enterValidPrice": "Enter a price above 0.",
   "enterYourName": "Enter your name.",
   "exchangeAcceptedStatus": "Accepted",
   "exchangeBooksTab": "Exchange Books",
   "exchangeDeclinedStatus": "Declined",
   "exchangeDetailsTitle": "Exchange details",
-  "exchangeIsLive": "Your exchange listing is live",
   "exchangeListingTitle": "Exchange listing",
   "exchangeMessageHint": "Would you be interested in this book? I think you might love it!",
   "exchangePending": "Awaiting reply",
@@ -860,7 +858,6 @@
       }
     }
   },
-  "followOfferInStore": "You can follow your offer in My Store.",
   "forgotPassword": "Forgot password?",
   "forgotPasswordHelp": "Enter the email you used to join. We'll send you a link to choose a new password.",
   "forgotPasswordSubtitle": "Let's get you back to your hive.",
@@ -869,7 +866,6 @@
   "formatPaperback": "Paperback",
   "fullNameHint": "Your name",
   "generalNote": "General note",
-  "goToMyStore": "Go to My Store",
   "goalDateSaved": "Finish-by date set to {date}.",
   "@goalDateSaved": {
     "placeholders": {
@@ -917,7 +913,6 @@
   "handoverLabel": "Handover preference",
   "homeNoBooks": "There are no books in this category yet.",
   "homeSearchHint": "Search books, authors...",
-  "keepBrowsing": "Keep browsing",
   "lastRead": "Last read: {when}",
   "@lastRead": {
     "placeholders": {
@@ -980,7 +975,6 @@
   "newPasswordSubtitle": "Choose a new password for your account.",
   "newPasswordTitle": "A fresh start.",
   "newToBookHive": "New to BookHive?",
-  "nextChapterStarts": "Your book's next chapter starts here.",
   "nextPage": "Next page",
   "noActiveListingsOf": "{username} has no active listings right now.",
   "@noActiveListingsOf": {
@@ -1051,21 +1045,6 @@
   "@offerNotFinal": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "offerOnItsWay": "Your offer is on its way",
-  "offerOnItsWayHelp": "{name} will review {offered} in exchange for {wanted}. You'll get a notification when they reply.",
-  "@offerOnItsWayHelp": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "offered": {
-        "type": "String"
-      },
-      "wanted": {
         "type": "String"
       }
     }
@@ -1232,8 +1211,6 @@
   },
   "bookNotSpecified": "Book not specified",
   "proposalNotFound": "This proposal is no longer available.",
-  "proposalPublishedTitle": "Proposal published",
-  "proposalSentTitle": "Proposal sent",
   "proposeExchange": "Propose an Exchange",
   "proposeExchangeSubtitle": "Choose what you'll offer and say hello.",
   "proposeExchangeTitle": "Propose an exchange",
@@ -1257,7 +1234,6 @@
     }
   },
   "readerRatings": "Reader ratings",
-  "readersCanPropose": "Readers can now propose a book swap. We'll let you know when an offer arrives.",
   "readingDeadline": "Reading deadline",
   "readingEyebrow": "BETWEEN THE PAGES",
   "receivedTab": "Received · {n}",
@@ -1352,7 +1328,6 @@
   "usernameLabel": "Username",
   "usernameRule": "Use 3 to 30 letters, numbers, dots or underscores.",
   "verificationSentTo": "Link sent to",
-  "viewExchangeProposals": "View exchange proposals",
   "viewProposal": "View proposal",
   "viewPublicProfile": "View public profile",
   "viewStoreOf": "View {name}'s Store",
@@ -1407,7 +1382,6 @@
   "errorOffline": "No connection. Check your internet and try again.",
   "errorWrongLogin": "Wrong email or password.",
   "errorEmailNotConfirmed": "Confirm your email first. Check your inbox.",
-  "errorEmailTaken": "An account already uses this email.",
   "errorUsernameTaken": "This username is already taken.",
   "errorTooManyTries": "Too many tries. Wait a minute and try again.",
   "errorSamePassword": "Choose a password you have not used before.",
@@ -1528,5 +1502,13 @@
   "packagePlusNow": "Ads are off and your books are featured.",
   "errorNeedsAdvertising": "You need an active Advertising package for this.",
   "errorAdListing": "Choose one of your available listings.",
-  "errorNotReady": "This is not available yet. Try again later."
+  "errorNotReady": "This is not available yet. Try again later.",
+  "accountAlreadyExists": "An account with this email already exists.",
+  "resetPasswordAction": "Reset the password",
+  "exchangePublished": "Your book is published for exchange.",
+  "proposalSent": "Proposal sent",
+  "addMissingPages": "Open Library doesn't give the number of pages. Please add it.",
+  "errorNeedsPages": "A book needs its number of pages.",
+  "alertsOff": "Notifications are off",
+  "alertsOffHelp": "Turn them on in your phone's settings."
 }

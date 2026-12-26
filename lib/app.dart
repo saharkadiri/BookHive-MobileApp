@@ -61,6 +61,7 @@ class _BookHiveAppState extends State<BookHiveApp> {
             _router.go(AppRoutes.resetPassword);
           case AuthChangeEvent.signedOut:
             unawaited(ServiceLocator.reminders.cancelAll());
+            unawaited(ServiceLocator.auth.forgetProfile());
             _router.go(AppRoutes.welcome);
           default:
         }
@@ -106,6 +107,7 @@ class _BookHiveAppState extends State<BookHiveApp> {
         BlocProvider(create: (_) => MyAdsCubit(ServiceLocator.ads)),
       ],
       child: _AccountDataLoader(
+        router: _router,
         child: BlocBuilder<ThemeCubit, ThemeMode>(
           builder: (context, themeMode) {
             return BlocBuilder<LocaleCubit, Locale>(
@@ -136,8 +138,9 @@ class _BookHiveAppState extends State<BookHiveApp> {
 }
 
 class _AccountDataLoader extends StatefulWidget {
+  final GoRouter router;
   final Widget child;
-  const _AccountDataLoader({required this.child});
+  const _AccountDataLoader({required this.router, required this.child});
 
   @override
   State<_AccountDataLoader> createState() => _AccountDataLoaderState();
@@ -145,9 +148,12 @@ class _AccountDataLoader extends StatefulWidget {
 
 class _AccountDataLoaderState extends State<_AccountDataLoader> {
   static const _refreshAfter = Duration(minutes: 2);
+  static const _retryAfter = Duration(seconds: 10);
 
   late final AppLifecycleListener _lifecycle;
   DateTime _loadedAt = DateTime.now();
+  Timer? _retry;
+  bool _wasOffline = false;
 
   Set<String>? _libraryBooks;
   bool? _isFeatured;
@@ -160,12 +166,48 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
 
   @override
   void dispose() {
+    _retry?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
 
+  void _onSavedCopyChanged(AuthState auth) {
+    if (auth.isSavedCopy) {
+      if (auth.status.isLoading) return;
+      _wasOffline = true;
+      _retry ??= Timer.periodic(_retryAfter, (_) => _reloadProfile());
+      return;
+    }
+    _retry?.cancel();
+    _retry = null;
+    if (_wasOffline && auth.user != null) _load(accountChanged: false);
+    _wasOffline = false;
+  }
+
+  void _reloadProfile() {
+    final phase = WidgetsBinding.instance.lifecycleState;
+    if (phase != null && phase != AppLifecycleState.resumed) return;
+    final auth = context.read<AuthBloc>();
+    if (auth.state.isSavedCopy && !auth.state.status.isLoading) {
+      auth.add(const AuthCheckRequested());
+    }
+  }
+
+  void _openWaitingLink() {
+    final link = AppRouter.takeWaitingLink();
+    if (link == null) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => widget.router.push(link))
+      ..ensureVisualUpdate();
+  }
+
   void _onResume() {
-    if (context.read<AuthBloc>().state.user == null) return;
+    final auth = context.read<AuthBloc>().state;
+    if (auth.user == null) return;
+    if (auth.isSavedCopy) {
+      _reloadProfile();
+      return;
+    }
     if (DateTime.now().difference(_loadedAt) < _refreshAfter) {
       context.read<PackagesCubit>().load();
       return;
@@ -298,7 +340,15 @@ class _AccountDataLoaderState extends State<_AccountDataLoader> {
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (previous, current) =>
               previous.user?.id != current.user?.id,
-          listener: (_, __) => _load(accountChanged: true),
+          listener: (_, auth) {
+            _load(accountChanged: true);
+            if (auth.user != null) _openWaitingLink();
+          },
+        ),
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) =>
+              previous.isSavedCopy || current.isSavedCopy,
+          listener: (_, auth) => _onSavedCopyChanged(auth),
         ),
         BlocListener<LibraryBloc, LibraryState>(
           listener: (_, library) => _onLibraryChanged(library),

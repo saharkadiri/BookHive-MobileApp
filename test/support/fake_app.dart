@@ -151,7 +151,8 @@ class FakeServer {
     if (isOffline) throw http.ClientException('No internet');
     final table = request.url.pathSegments.last;
     final body = request.body.isEmpty ? null : jsonDecode(request.body);
-    if (const {'get_ads', 'my_ads'}.contains(table)) {
+    if (const {'get_ads', 'my_ads'}.contains(table) ||
+        functions.containsKey(table)) {
       final function = functions[table];
       return http.Response(
         jsonEncode(function == null
@@ -222,17 +223,25 @@ class FakeServer {
         return true;
       });
 
-  Future<SupabaseClient> signedInClient() async {
+  Future<SupabaseClient> client({required bool isSignedIn}) async {
     final client = SupabaseClient(
       'http://localhost',
       'key',
-      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      authOptions: const AuthClientOptions(
+        autoRefreshToken: false,
+        authFlowType: AuthFlowType.implicit,
+      ),
       httpClient: MockClient(answer),
     );
+    if (isSignedIn) await client.auth.setInitialSession(jsonEncode(session()));
+    return client;
+  }
+
+  static Map<String, dynamic> session() {
     String part(Object value) =>
         base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
     final expires = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600;
-    await client.auth.setInitialSession(jsonEncode({
+    return {
       'access_token':
           '${part({'alg': 'HS256'})}.${part({'sub': me, 'exp': expires})}.x',
       'token_type': 'bearer',
@@ -246,8 +255,7 @@ class FakeServer {
         'user_metadata': <String, dynamic>{},
         'created_at': '2026-01-01T10:00:00Z',
       },
-    }));
-    return client;
+    };
   }
 }
 
@@ -260,6 +268,16 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
+Future<void> wait(WidgetTester tester, int seconds) async {
+  for (var i = 0; i < seconds; i++) {
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+  }
+  await settle(tester);
+}
+
 Future<void> startApp(
   WidgetTester tester,
   FakeServer server, {
@@ -268,6 +286,7 @@ Future<void> startApp(
   bool dark = false,
   FakeAlarms? alarms,
   bool restart = false,
+  bool isSignedIn = true,
 }) async {
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     const MethodChannel('com.llfbandit.app_links/events'),
@@ -287,7 +306,7 @@ Future<void> startApp(
   }
   await tester.runAsync(() async {
     await ServiceLocator.setup();
-    final client = await server.signedInClient();
+    final client = await server.client(isSignedIn: isSignedIn);
     await sl.unregister<SupabaseClient>();
     sl.registerSingleton<SupabaseClient>(client);
     await sl.unregister<ReadingReminders>();

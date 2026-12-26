@@ -976,9 +976,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get acceptSwapQuestion => 'Accepter cet échange ?';
 
   @override
-  String get addAnotherExchange => 'Ajouter une autre proposition d’échange';
-
-  @override
   String addBookTo(String shelf) {
     return 'Ajouter un livre à $shelf';
   }
@@ -1420,7 +1417,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enterValidNumber => 'Entrez un nombre valide.';
 
   @override
-  String get enterValidPhone => 'Entrez un numéro de téléphone valide.';
+  String get enterValidPhone =>
+      'Entrez un numéro algérien, comme 0551 23 45 67 ou 021 23 45 67.';
 
   @override
   String get enterValidPrice => 'Entrez un prix supérieur à 0.';
@@ -1439,9 +1437,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exchangeDetailsTitle => 'Détails de l’échange';
-
-  @override
-  String get exchangeIsLive => 'Votre annonce d’échange est en ligne';
 
   @override
   String get exchangeListingTitle => 'Annonce d’échange';
@@ -1503,9 +1498,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get followOfferInStore => 'Suivez votre offre dans Ma boutique.';
-
-  @override
   String get forgotPassword => 'Mot de passe oublié ?';
 
   @override
@@ -1529,9 +1521,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get generalNote => 'Note générale';
-
-  @override
-  String get goToMyStore => 'Aller à ma boutique';
 
   @override
   String goalDateSaved(String date) {
@@ -1570,9 +1559,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeSearchHint => 'Livres, auteurs...';
-
-  @override
-  String get keepBrowsing => 'Continuer à parcourir';
 
   @override
   String lastRead(String when) {
@@ -1658,10 +1644,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newToBookHive => 'Nouveau sur BookHive ?';
-
-  @override
-  String get nextChapterStarts =>
-      'Le prochain chapitre de votre livre commence ici.';
 
   @override
   String get nextPage => 'Page suivante';
@@ -1807,14 +1789,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String offerNotFinal(String name) {
     return 'L’envoi d’une offre ne conclut pas l’échange. $name doit d’abord accepter ou refuser.';
-  }
-
-  @override
-  String get offerOnItsWay => 'Votre offre est en route';
-
-  @override
-  String offerOnItsWayHelp(String name, String offered, String wanted) {
-    return '$name va étudier $offered en échange de $wanted. Vous recevrez une notification à sa réponse.';
   }
 
   @override
@@ -2064,12 +2038,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get proposalNotFound => 'Cette proposition n’est plus disponible.';
 
   @override
-  String get proposalPublishedTitle => 'Proposition publiée';
-
-  @override
-  String get proposalSentTitle => 'Proposition envoyée';
-
-  @override
   String get proposeExchange => 'Proposer un échange';
 
   @override
@@ -2101,10 +2069,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get readerRatings => 'Notes des lecteurs';
-
-  @override
-  String get readersCanPropose =>
-      'Les lecteurs peuvent maintenant proposer un échange. Nous vous préviendrons à chaque offre.';
 
   @override
   String get readingDeadline => 'Date de fin de lecture';
@@ -2279,9 +2243,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get verificationSentTo => 'Lien envoyé à';
 
   @override
-  String get viewExchangeProposals => 'Voir les propositions d’échange';
-
-  @override
   String get viewProposal => 'Voir la proposition';
 
   @override
@@ -2362,9 +2323,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorEmailNotConfirmed =>
       'Confirmez d’abord votre e-mail. Regardez votre boîte de réception.';
-
-  @override
-  String get errorEmailTaken => 'Un compte utilise déjà cet e-mail.';
 
   @override
   String get errorUsernameTaken => 'Ce nom d’utilisateur est déjà pris.';
@@ -2673,4 +2631,29 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorNotReady =>
       'Ce n’est pas encore disponible. Réessayez plus tard.';
+
+  @override
+  String get accountAlreadyExists => 'Un compte avec cet e-mail existe déjà.';
+
+  @override
+  String get resetPasswordAction => 'Réinitialiser le mot de passe';
+
+  @override
+  String get exchangePublished => 'Votre livre est publié pour échange.';
+
+  @override
+  String get proposalSent => 'Proposition envoyée';
+
+  @override
+  String get addMissingPages =>
+      'Open Library n’indique pas le nombre de pages. Ajoutez-le.';
+
+  @override
+  String get errorNeedsPages => 'Indiquez le nombre de pages du livre.';
+
+  @override
+  String get alertsOff => 'Les notifications sont désactivées';
+
+  @override
+  String get alertsOffHelp => 'Activez-les dans les réglages du téléphone.';
 }

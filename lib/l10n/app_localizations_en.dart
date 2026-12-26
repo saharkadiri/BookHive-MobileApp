@@ -980,9 +980,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acceptSwapQuestion => 'Accept this exchange?';
 
   @override
-  String get addAnotherExchange => 'Add another exchange proposal';
-
-  @override
   String addBookTo(String shelf) {
     return 'Add a book to $shelf';
   }
@@ -1422,7 +1419,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterValidNumber => 'Enter a valid number.';
 
   @override
-  String get enterValidPhone => 'Enter a valid phone number.';
+  String get enterValidPhone =>
+      'Enter an Algerian number, like 0551 23 45 67 or 021 23 45 67.';
 
   @override
   String get enterValidPrice => 'Enter a price above 0.';
@@ -1441,9 +1439,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exchangeDetailsTitle => 'Exchange details';
-
-  @override
-  String get exchangeIsLive => 'Your exchange listing is live';
 
   @override
   String get exchangeListingTitle => 'Exchange listing';
@@ -1504,9 +1499,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get followOfferInStore => 'You can follow your offer in My Store.';
-
-  @override
   String get forgotPassword => 'Forgot password?';
 
   @override
@@ -1530,9 +1522,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generalNote => 'General note';
-
-  @override
-  String get goToMyStore => 'Go to My Store';
 
   @override
   String goalDateSaved(String date) {
@@ -1570,9 +1559,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSearchHint => 'Search books, authors...';
-
-  @override
-  String get keepBrowsing => 'Keep browsing';
 
   @override
   String lastRead(String when) {
@@ -1657,9 +1643,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newToBookHive => 'New to BookHive?';
-
-  @override
-  String get nextChapterStarts => 'Your book\'s next chapter starts here.';
 
   @override
   String get nextPage => 'Next page';
@@ -1802,14 +1785,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String offerNotFinal(String name) {
     return 'Sending an offer doesn\'t complete the exchange. $name can accept or decline first.';
-  }
-
-  @override
-  String get offerOnItsWay => 'Your offer is on its way';
-
-  @override
-  String offerOnItsWayHelp(String name, String offered, String wanted) {
-    return '$name will review $offered in exchange for $wanted. You\'ll get a notification when they reply.';
   }
 
   @override
@@ -2057,12 +2032,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proposalNotFound => 'This proposal is no longer available.';
 
   @override
-  String get proposalPublishedTitle => 'Proposal published';
-
-  @override
-  String get proposalSentTitle => 'Proposal sent';
-
-  @override
   String get proposeExchange => 'Propose an Exchange';
 
   @override
@@ -2094,10 +2063,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerRatings => 'Reader ratings';
-
-  @override
-  String get readersCanPropose =>
-      'Readers can now propose a book swap. We\'ll let you know when an offer arrives.';
 
   @override
   String get readingDeadline => 'Reading deadline';
@@ -2272,9 +2237,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verificationSentTo => 'Link sent to';
 
   @override
-  String get viewExchangeProposals => 'View exchange proposals';
-
-  @override
   String get viewProposal => 'View proposal';
 
   @override
@@ -2355,9 +2317,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorEmailNotConfirmed =>
       'Confirm your email first. Check your inbox.';
-
-  @override
-  String get errorEmailTaken => 'An account already uses this email.';
 
   @override
   String get errorUsernameTaken => 'This username is already taken.';
@@ -2663,4 +2622,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNotReady => 'This is not available yet. Try again later.';
+
+  @override
+  String get accountAlreadyExists =>
+      'An account with this email already exists.';
+
+  @override
+  String get resetPasswordAction => 'Reset the password';
+
+  @override
+  String get exchangePublished => 'Your book is published for exchange.';
+
+  @override
+  String get proposalSent => 'Proposal sent';
+
+  @override
+  String get addMissingPages =>
+      'Open Library doesn\'t give the number of pages. Please add it.';
+
+  @override
+  String get errorNeedsPages => 'A book needs its number of pages.';
+
+  @override
+  String get alertsOff => 'Notifications are off';
+
+  @override
+  String get alertsOffHelp => 'Turn them on in your phone\'s settings.';
 }

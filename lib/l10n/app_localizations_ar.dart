@@ -966,9 +966,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acceptSwapQuestion => 'هل تقبل هذا التبادل؟';
 
   @override
-  String get addAnotherExchange => 'إضافة عرض تبادل آخر';
-
-  @override
   String addBookTo(String shelf) {
     return 'إضافة كتاب إلى $shelf';
   }
@@ -1427,7 +1424,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterValidNumber => 'أدخل رقمًا صحيحًا.';
 
   @override
-  String get enterValidPhone => 'أدخل رقم هاتف صحيحًا.';
+  String get enterValidPhone =>
+      'أدخل رقمًا جزائريًا، مثل 0551234567 أو 021234567.';
 
   @override
   String get enterValidPrice => 'أدخل سعرًا أكبر من 0.';
@@ -1446,9 +1444,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exchangeDetailsTitle => 'تفاصيل التبادل';
-
-  @override
-  String get exchangeIsLive => 'إعلان التبادل الخاص بك منشور الآن';
 
   @override
   String get exchangeListingTitle => 'إعلان تبادل';
@@ -1508,9 +1503,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get followOfferInStore => 'يمكنك متابعة عرضك في متجري.';
-
-  @override
   String get forgotPassword => 'نسيت كلمة المرور؟';
 
   @override
@@ -1534,9 +1526,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get generalNote => 'ملاحظة عامة';
-
-  @override
-  String get goToMyStore => 'الذهاب إلى متجري';
 
   @override
   String goalDateSaved(String date) {
@@ -1574,9 +1563,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeSearchHint => 'ابحث عن كتب أو مؤلفين...';
-
-  @override
-  String get keepBrowsing => 'متابعة التصفح';
 
   @override
   String lastRead(String when) {
@@ -1660,9 +1646,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newToBookHive => 'جديد في BookHive؟';
-
-  @override
-  String get nextChapterStarts => 'الفصل القادم من كتابك يبدأ هنا.';
 
   @override
   String get nextPage => 'الصفحة التالية';
@@ -1804,14 +1787,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String offerNotFinal(String name) {
     return 'إرسال العرض لا يُتم التبادل. يمكن لـ $name القبول أو الرفض أولًا.';
-  }
-
-  @override
-  String get offerOnItsWay => 'عرضك في الطريق';
-
-  @override
-  String offerOnItsWayHelp(String name, String offered, String wanted) {
-    return 'سيراجع $name كتاب $offered مقابل $wanted. سيصلك إشعار عند الرد.';
   }
 
   @override
@@ -2063,12 +2038,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proposalNotFound => 'هذا العرض لم يعد متاحًا.';
 
   @override
-  String get proposalPublishedTitle => 'تم نشر العرض';
-
-  @override
-  String get proposalSentTitle => 'تم إرسال العرض';
-
-  @override
   String get proposeExchange => 'اقتراح تبادل';
 
   @override
@@ -2099,10 +2068,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readerRatings => 'تقييمات القراء';
-
-  @override
-  String get readersCanPropose =>
-      'يمكن للقراء الآن اقتراح تبادل. سنخبرك عند وصول عرض.';
 
   @override
   String get readingDeadline => 'موعد إنهاء القراءة';
@@ -2276,9 +2241,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verificationSentTo => 'أُرسل الرابط إلى';
 
   @override
-  String get viewExchangeProposals => 'عرض عروض التبادل';
-
-  @override
   String get viewProposal => 'عرض التفاصيل';
 
   @override
@@ -2357,9 +2319,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorEmailNotConfirmed =>
       'أكد بريدك الإلكتروني أولًا. تحقق من بريدك الوارد.';
-
-  @override
-  String get errorEmailTaken => 'يوجد حساب بهذا البريد الإلكتروني.';
 
   @override
   String get errorUsernameTaken => 'اسم المستخدم هذا مستعمل بالفعل.';
@@ -2663,4 +2622,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorNotReady => 'هذا غير متاح بعد. حاول لاحقًا.';
+
+  @override
+  String get accountAlreadyExists => 'يوجد حساب بهذا البريد الإلكتروني بالفعل.';
+
+  @override
+  String get resetPasswordAction => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get exchangePublished => 'تم نشر كتابك للتبادل.';
+
+  @override
+  String get proposalSent => 'تم إرسال العرض';
+
+  @override
+  String get addMissingPages =>
+      'لا توفر Open Library عدد الصفحات. يرجى إضافته.';
+
+  @override
+  String get errorNeedsPages => 'يجب إدخال عدد صفحات الكتاب.';
+
+  @override
+  String get alertsOff => 'الإشعارات متوقفة';
+
+  @override
+  String get alertsOffHelp => 'فعّلها من إعدادات الهاتف.';
 }

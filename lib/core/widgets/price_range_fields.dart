@@ -5,11 +5,13 @@ import '../../l10n/app_localizations.dart';
 class PriceRangeFields extends StatelessWidget {
   final TextEditingController minController;
   final TextEditingController maxController;
+  final bool enabled;
 
   const PriceRangeFields({
     super.key,
     required this.minController,
     required this.maxController,
+    this.enabled = true,
   });
 
   @override
@@ -18,6 +20,7 @@ class PriceRangeFields extends StatelessWidget {
     Widget field(TextEditingController controller, String label) => Expanded(
           child: TextField(
             controller: controller,
+            enabled: enabled,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(labelText: label, suffixText: 'DA'),

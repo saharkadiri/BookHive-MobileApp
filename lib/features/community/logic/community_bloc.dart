@@ -165,6 +165,7 @@ class CommunityState extends Equatable {
 
 class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
   final CommunityRepository _repository;
+  String? _openedPostId;
 
   CommunityBloc(this._repository) : super(const CommunityState()) {
     on<CommunityLoadRequested>(_onLoad);
@@ -212,9 +213,14 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     try {
       final hidden = await _repository.fetchHiddenPostIds();
       final posts = await _repository.fetchPosts();
+      final openedId = _openedPostId;
+      final opened =
+          openedId == null || posts.any((post) => post.id == openedId)
+              ? null
+              : await _repository.fetchPost(openedId);
       emit(state.copyWith(
         status: AsyncStatus.success,
-        posts: posts,
+        posts: [...posts, if (opened != null) opened],
         hiddenPostIds: hidden,
       ));
     } catch (error) {
@@ -230,8 +236,10 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
     Emitter<CommunityState> emit,
   ) async {
     emit(state.copyWith(status: AsyncStatus.loading));
+    _openedPostId = null;
     try {
       final post = await _repository.fetchPost(event.postId);
+      _openedPostId = post?.id;
       final others = state.posts.where((p) => p.id != event.postId);
       emit(state.copyWith(
         status: AsyncStatus.success,

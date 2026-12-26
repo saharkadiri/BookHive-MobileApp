@@ -11,10 +11,12 @@ import '../localization/genre_localization.dart';
 import '../models/book_model.dart';
 import '../theme/app_theme.dart';
 import '../utils/bloc_result.dart';
+import '../utils/validators.dart';
 import 'book_cover_art.dart';
 import 'hive_button.dart';
 import 'hive_sheet.dart';
 import 'hive_text_field.dart';
+import 'page_count_field.dart';
 import 'progress_button.dart';
 import 'snack_bar.dart';
 
@@ -40,7 +42,7 @@ class _BookPickerState extends State<_BookPicker> {
   final _queryCtrl = TextEditingController();
   List<NewBook>? _found;
   bool _isBusy = false;
-  bool _isTyping = false;
+  NewBook? _typed;
 
   @override
   void dispose() {
@@ -63,6 +65,10 @@ class _BookPickerState extends State<_BookPicker> {
 
   Future<void> _add(NewBook book) async {
     if (_isBusy) return;
+    if (!isValidPageCount(book.pages)) {
+      setState(() => _typed = book);
+      return;
+    }
     setState(() => _isBusy = true);
     final result = await addAndWait(
       context.read<BookCatalogBloc>(),
@@ -81,8 +87,8 @@ class _BookPickerState extends State<_BookPicker> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (_isTyping) {
-      return _NewBookForm(initialTitle: _queryCtrl.text.trim(), onSubmit: _add);
+    if (_typed case final book?) {
+      return _NewBookForm(initial: book, onSubmit: _add);
     }
 
     final query = _queryCtrl.text.trim().toLowerCase();
@@ -181,7 +187,14 @@ class _BookPickerState extends State<_BookPicker> {
           leadingIcon: Icons.edit_outlined,
           variant: HiveButtonVariant.outlined,
           borderRadius: 14,
-          onPressed: _isBusy ? null : () => setState(() => _isTyping = true),
+          onPressed: _isBusy
+              ? null
+              : () => setState(
+                    () => _typed = NewBook(
+                      title: _queryCtrl.text.trim(),
+                      author: '',
+                    ),
+                  ),
         ),
       ],
     );
@@ -210,9 +223,9 @@ class _BookPickerState extends State<_BookPicker> {
 }
 
 class _NewBookForm extends StatefulWidget {
-  final String initialTitle;
+  final NewBook initial;
   final Future<void> Function(NewBook book) onSubmit;
-  const _NewBookForm({required this.initialTitle, required this.onSubmit});
+  const _NewBookForm({required this.initial, required this.onSubmit});
 
   @override
   State<_NewBookForm> createState() => _NewBookFormState();
@@ -220,12 +233,16 @@ class _NewBookForm extends StatefulWidget {
 
 class _NewBookFormState extends State<_NewBookForm> {
   final _formKey = GlobalKey<FormState>();
-  late final _titleCtrl = TextEditingController(text: widget.initialTitle);
-  final _authorCtrl = TextEditingController();
+  late final _titleCtrl = TextEditingController(text: widget.initial.title);
+  late final _authorCtrl = TextEditingController(text: widget.initial.author);
   final _pagesCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
-  String _genre = AppGenres.bookCategories.first;
-  String _language = AppGenres.bookLanguages.first;
+  late String _genre = widget.initial.genre.isEmpty
+      ? AppGenres.bookCategories.first
+      : widget.initial.genre;
+  late String _language = widget.initial.language.isEmpty
+      ? AppGenres.bookLanguages.first
+      : widget.initial.language;
 
   @override
   void dispose() {
@@ -246,6 +263,9 @@ class _NewBookFormState extends State<_NewBookForm> {
         genre: _genre,
         language: _language,
         pages: int.parse(_pagesCtrl.text.trim()),
+        year: widget.initial.year,
+        isbn: widget.initial.isbn,
+        coverUrl: widget.initial.coverUrl,
       ),
     );
   }
@@ -262,6 +282,13 @@ class _NewBookFormState extends State<_NewBookForm> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           HiveSheetHeader(title: l10n.newBookTitle),
+          if (widget.initial.author.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              l10n.addMissingPages,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           const SizedBox(height: 8),
           HiveTextField(
             label: l10n.bookTitleLabel,
@@ -279,19 +306,7 @@ class _NewBookFormState extends State<_NewBookForm> {
             validator: required,
           ),
           const SizedBox(height: 12),
-          HiveTextField(
-            label: l10n.pageCountLabel,
-            hint: '320',
-            controller: _pagesCtrl,
-            isRequired: true,
-            keyboardType: TextInputType.number,
-            validator: (value) {
-              final pages = int.tryParse(value?.trim() ?? '');
-              return pages == null || pages <= 0 || pages > 20000
-                  ? l10n.enterValidNumber
-                  : null;
-            },
-          ),
+          PageCountField(controller: _pagesCtrl),
           const SizedBox(height: 12),
           HiveTextField(
             label: l10n.descriptionLabel,

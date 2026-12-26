@@ -93,10 +93,68 @@ void main() {
     expect(isStrongPassword('short1'), isFalse);
     expect(isStrongPassword('longenough'), isFalse);
     expect(isStrongPassword('longenough1'), isTrue);
-    expect(isValidPhone('+213 551 23 45 67'), isTrue);
-    expect(isValidPhone('call me'), isFalse);
     expect(isValidUsername('lina.reads'), isTrue);
     expect(isValidUsername('li'), isFalse);
+  });
+
+  test('Only Algerian phone numbers are accepted', () {
+    for (final number in [
+      '0551234567',
+      '06 61.23-45 67',
+      '0770123456',
+      '021234567',
+      '031 23 45 67',
+      '041234567',
+      '+213 551 23 45 67',
+      '00213551234567',
+      '+21321234567',
+      '0021321234567',
+    ]) {
+      expect(isValidPhone(number), isTrue, reason: number);
+    }
+    for (final number in [
+      '',
+      'call me',
+      '055123456',
+      '05512345678',
+      '0851234567',
+      '0212345678',
+      '+2130551234567',
+      '+33612345678',
+      '551234567',
+    ]) {
+      expect(isValidPhone(number), isFalse, reason: number);
+    }
+  });
+
+  test('A phone number stops at its full length while typing', () {
+    String typed(String text) {
+      var value = TextEditingValue.empty;
+      for (final char in text.split('')) {
+        final next = value.text + char;
+        value = const PhoneInputFormatter().formatEditUpdate(
+          value,
+          TextEditingValue(
+            text: next,
+            selection: TextSelection.collapsed(offset: next.length),
+          ),
+        );
+      }
+      return value.text;
+    }
+
+    expect(typed('0551 23 45 67 89'), '0551 23 45 67');
+    expect(typed('021 23 45 67 89'), '021 23 45 67');
+    expect(typed('+213 551 23 45 67 8'), '+213 551 23 45 67');
+    expect(typed('00213 21 23 45 678'), '00213 21 23 45 67');
+    expect(typed('a05x5+1'), '0551');
+
+    const old = TextEditingValue(text: '123456789012345');
+    const shorter = TextEditingValue(text: '12345678901234');
+    expect(
+      const PhoneInputFormatter().formatEditUpdate(old, shorter),
+      shorter,
+    );
   });
 
   group('A book in the library', () {
@@ -162,7 +220,14 @@ void main() {
       _ids(state.copyWith(activeFilter: 'For exchange').browseListings),
       ['swap'],
     );
-    expect(_ids(state.copyWith(maxPriceDa: 600).browseListings), ['cheap']);
+
+    final priced = state.copyWith(maxPriceDa: 600);
+    expect(_ids(priced.browseListings), ['cheap', 'swap']);
+    expect(priced.activeFilterCount, 1);
+
+    final swapsOnly = priced.copyWith(activeFilter: 'For exchange');
+    expect(_ids(swapsOnly.browseListings), ['swap']);
+    expect(swapsOnly.activeFilterCount, 0);
   });
 
   test('Featured sellers take turns, and the first one changes every day', () {

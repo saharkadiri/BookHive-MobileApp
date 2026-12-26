@@ -104,11 +104,13 @@ class StoreState extends Equatable {
     this.lastResult,
   });
 
+  bool get isExchangeOnly => activeFilter == 'For exchange';
+
   int get activeFilterCount {
     int count = 0;
     if (filterGenre != 'All genres') count++;
     if (filterCondition != 'Any') count++;
-    if (minPriceDa != null || maxPriceDa != null) count++;
+    if (!isExchangeOnly && (minPriceDa != null || maxPriceDa != null)) count++;
     return count;
   }
 
@@ -118,7 +120,7 @@ class StoreState extends Equatable {
       if (l.status != ListingStatus.available) return false;
       final typeOk = activeFilter == 'All listings' ||
           (activeFilter == 'For sale' && l.isForSale) ||
-          (activeFilter == 'For exchange' && l.isForExchange);
+          (isExchangeOnly && l.isForExchange);
 
       final queryOk = q.isEmpty ||
           l.title.toLowerCase().contains(q) ||
@@ -132,7 +134,7 @@ class StoreState extends Equatable {
       final condOk = filterCondition == 'Any' ||
           l.condition.toLowerCase() == filterCondition.toLowerCase();
 
-      bool priceOk = l.isForSale || (minPriceDa == null && maxPriceDa == null);
+      bool priceOk = true;
       if (l.isForSale && l.priceDa != null) {
         if (minPriceDa != null && l.priceDa! < minPriceDa!) priceOk = false;
         if (maxPriceDa != null && l.priceDa! > maxPriceDa!) priceOk = false;

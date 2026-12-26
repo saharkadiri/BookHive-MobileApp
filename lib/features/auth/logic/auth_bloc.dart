@@ -69,12 +69,14 @@ final class AuthLogoutRequested extends AuthEvent {
 class AuthState extends Equatable {
   final AsyncStatus status;
   final UserModel? user;
+  final bool isSavedCopy;
   final String? errorMessage;
   final ReturnResult<UserModel>? lastResult;
 
   const AuthState({
     this.status = AsyncStatus.initial,
     this.user,
+    this.isSavedCopy = false,
     this.errorMessage,
     this.lastResult,
   });
@@ -85,19 +87,22 @@ class AuthState extends Equatable {
     AsyncStatus? status,
     UserModel? user,
     bool clearUser = false,
+    bool? isSavedCopy,
     String? errorMessage,
     ReturnResult<UserModel>? lastResult,
   }) {
     return AuthState(
       status: status ?? this.status,
       user: clearUser ? null : (user ?? this.user),
+      isSavedCopy: isSavedCopy ?? this.isSavedCopy,
       errorMessage: errorMessage,
       lastResult: lastResult,
     );
   }
 
   @override
-  List<Object?> get props => [status, user, errorMessage, lastResult];
+  List<Object?> get props =>
+      [status, user, isSavedCopy, errorMessage, lastResult];
 }
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
@@ -117,18 +122,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthCheckRequested event,
     Emitter<AuthState> emit,
   ) async {
-    emit(state.copyWith(status: AsyncStatus.loading));
+    final saved =
+        state.user == null ? await _authRepository.savedProfile() : null;
+    emit(state.copyWith(
+      status: AsyncStatus.loading,
+      user: saved,
+      isSavedCopy: saved == null ? null : true,
+    ));
     try {
-      final user = await _authRepository.restoreSession();
+      final session = await _authRepository.restoreSession();
+      final isOlder = (session?.isSavedCopy ?? false) &&
+          !state.isSavedCopy &&
+          state.user?.id == session?.user.id;
       emit(state.copyWith(
         status: AsyncStatus.success,
-        user: user,
-        clearUser: user == null,
+        user: isOlder ? null : session?.user,
+        clearUser: session == null,
+        isSavedCopy: !isOlder && (session?.isSavedCopy ?? false),
       ));
     } on Exception catch (error) {
       emit(state.copyWith(
         status: AsyncStatus.failure,
-        clearUser: true,
+        clearUser: !state.isSavedCopy,
         errorMessage: errorMessage(error),
       ));
     }
@@ -147,6 +162,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(state.copyWith(
         status: AsyncStatus.success,
         user: result.data,
+        isSavedCopy: false,
         lastResult: result,
       ));
     } else {
@@ -174,6 +190,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         status: AsyncStatus.success,
         user: result.data,
         clearUser: result.data == null,
+        isSavedCopy: false,
         lastResult: result,
       ));
     } else {
@@ -209,6 +226,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(state.copyWith(
       status: result.success ? AsyncStatus.success : AsyncStatus.failure,
       user: result.data ?? state.user,
+      isSavedCopy: result.data == null ? null : false,
       errorMessage: result.success ? null : result.message,
       lastResult: result,
     ));
@@ -223,6 +241,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(state.copyWith(
       status: result.success ? AsyncStatus.success : AsyncStatus.failure,
       user: result.data ?? state.user,
+      isSavedCopy: result.data == null ? null : false,
       errorMessage: result.success ? null : result.message,
       lastResult: result,
     ));

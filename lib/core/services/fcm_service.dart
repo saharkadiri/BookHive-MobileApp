@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-import '../config/app_config.dart';
+import '../utils/network_errors.dart';
 import 'push_registration.dart';
 import 'reading_reminders.dart';
 import 'service_locator.dart';
@@ -37,6 +37,7 @@ class FcmService {
     importance: Importance.high,
     priority: Priority.high,
   );
+  static const _phone = MethodChannel('bookhive/notifications');
   static final _localNotifications = FlutterLocalNotificationsPlugin();
   static final _taps = StreamController<Map<String, dynamic>>.broadcast();
   static final _foregroundMessages =
@@ -45,7 +46,7 @@ class FcmService {
   static final _registration = PushRegistration(
     register: () => FirebaseMessaging.instance.register(),
     save: _saveDevice,
-    isOnline: _isOnline,
+    isOnline: hasInternet,
     currentUserId: () => Supabase.instance.client.auth.currentUser?.id,
   );
 
@@ -88,32 +89,49 @@ class FcmService {
     } catch (error) {
       debugPrint('Local notification startup failed: $error');
     }
-    try {
-      if (_hasPush) {
-        await _startMessaging();
-        final settings = await FirebaseMessaging.instance.requestPermission();
-        _allow(settings);
+    if (_hasPush) {
+      final messaging = _startMessaging().catchError(
+        (Object error) => debugPrint('Firebase startup failed: $error'),
+      );
+      try {
+        await _askOnce();
+      } catch (error) {
+        debugPrint('Notification question failed: $error');
       }
-    } catch (error) {
-      debugPrint('Firebase startup failed: $error');
+      await messaging;
+      await _checkAllowed();
     }
     _starting = false;
+  }
+
+  static Future<void> _askOnce() async {
+    if (await alertsAllowed()) return;
+    if (await _phone.invokeMethod<bool>('isFirstAsk') ?? false) {
+      await _android?.requestNotificationsPermission();
+    }
+  }
+
+  static Future<void> openPhoneSettings() async {
+    try {
+      await _phone.invokeMethod<void>('openSettings');
+    } catch (error) {
+      debugPrint('Notification settings did not open: $error');
+    }
   }
 
   static Future<void> _onResume() async {
     if (!_hasPush) return;
     if (!_listening) return start();
+    await _checkAllowed();
+  }
+
+  static Future<void> _checkAllowed() async {
     try {
-      _allow(await FirebaseMessaging.instance.getNotificationSettings());
+      _allowed = _listening && await alertsAllowed();
+      if (_allowed) unawaited(_registration.resume());
     } catch (error) {
       debugPrint('Push check skipped: $error');
     }
-  }
-
-  static void _allow(NotificationSettings settings) {
-    _allowed = settings.authorizationStatus == AuthorizationStatus.authorized ||
-        settings.authorizationStatus == AuthorizationStatus.provisional;
-    if (_allowed) unawaited(_registration.resume());
   }
 
   static Future<void> _startMessaging() async {
@@ -217,11 +235,21 @@ class FcmService {
     }
   }
 
-  static Future<bool> _alertsAllowed() async {
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _localNotifications.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+
+  static Future<bool> alertsAreOff() async {
+    try {
+      return _hasPush && !await alertsAllowed();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> alertsAllowed() async {
     if (!_hasAlerts) return false;
-    final android = _localNotifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    return await android?.areNotificationsEnabled() ?? true;
+    return await _android?.areNotificationsEnabled() ?? true;
   }
 
   static Future<void> _scheduleAlert({
@@ -247,17 +275,6 @@ class FcmService {
     if (!_hasAlerts) return;
     await _startLocalNotifications();
     await _localNotifications.cancel(id: id);
-  }
-
-  static Future<bool> _isOnline() async {
-    try {
-      final host = Uri.parse(AppConfig.supabaseUrl).host;
-      final found = await InternetAddress.lookup(host)
-          .timeout(const Duration(seconds: 5));
-      return found.isNotEmpty;
-    } catch (_) {
-      return false;
-    }
   }
 
   static void syncUser() {
@@ -295,7 +312,7 @@ class LocalAlarms implements PhoneAlarms {
   const LocalAlarms();
 
   @override
-  Future<bool> isAllowed() => FcmService._alertsAllowed();
+  Future<bool> isAllowed() => FcmService.alertsAllowed();
 
   @override
   Future<void> schedule({

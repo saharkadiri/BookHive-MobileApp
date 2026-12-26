@@ -159,7 +159,11 @@ class _ProposeExchangeScreenState extends State<ProposeExchangeScreen> {
         );
     if (!mounted) return;
     if (result.success) {
-      context.pushReplacement(AppRoutes.proposalSentPath(result.data!));
+      MySnackBar.showSuccess(
+        context,
+        AppLocalizations.of(context).proposalSent,
+      );
+      context.go(AppRoutes.store);
     } else {
       MySnackBar.showError(context, result.message);
     }

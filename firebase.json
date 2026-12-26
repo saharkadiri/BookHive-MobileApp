@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "public": "hosting",
+    "rewrites": [{ "source": "/post/**", "destination": "/index.html" }],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Referrer-Policy", "value": "no-referrer" },
+          { "key": "X-Robots-Tag", "value": "noindex" }
+        ]
+      }
+    ]
+  }
+}

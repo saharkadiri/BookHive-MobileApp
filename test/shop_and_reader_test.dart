@@ -54,7 +54,8 @@ void main() {
       expect(find.byType(ListingDetailsScreen), findsOneWidget);
     });
 
-    testWidgets('should give way to a message in an empty shop', (tester) async {
+    testWidgets('should give way to a message in an empty shop',
+        (tester) async {
       await startApp(
         tester,
         _server(hasListings: false),

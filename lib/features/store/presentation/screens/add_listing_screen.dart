@@ -19,6 +19,7 @@ import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_chip.dart';
 import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../core/widgets/hive_text_field.dart';
+import '../../../../core/widgets/page_count_field.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/widgets/progress_button.dart';
 import '../../../../core/widgets/snack_bar.dart';
@@ -40,6 +41,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleCtrl = TextEditingController();
   final _authorCtrl = TextEditingController();
+  final _pagesCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _priceCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
@@ -58,6 +60,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
   void dispose() {
     _titleCtrl.dispose();
     _authorCtrl.dispose();
+    _pagesCtrl.dispose();
     _descCtrl.dispose();
     _priceCtrl.dispose();
     _noteCtrl.dispose();
@@ -106,6 +109,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
             author: _authorCtrl.text,
             genre: _genre,
             language: _language,
+            pages: int.parse(_pagesCtrl.text.trim()),
           ),
         ),
         resultOf: (state) => state.lastResult,
@@ -159,7 +163,13 @@ class _AddListingScreenState extends State<AddListingScreen> {
     }
     context.read<BookCatalogBloc>().add(const BooksLoadRequested());
     if (widget.isExchange) {
-      context.pushReplacement(AppRoutes.exchangePublishedPath(listing.id));
+      MySnackBar.showSuccess(
+        context,
+        AppLocalizations.of(context).exchangePublished,
+      );
+      context
+        ..go(AppRoutes.store)
+        ..push(AppRoutes.myStore);
     } else {
       MySnackBar.showSuccess(
         context,
@@ -245,6 +255,8 @@ class _AddListingScreenState extends State<AddListingScreen> {
                 onChanged: (_) => setState(() {}),
                 validator: required,
               ),
+              const SizedBox(height: 14),
+              PageCountField(controller: _pagesCtrl),
               const SizedBox(height: 14),
               Text('${l10n.filterCategoryGenre} *', style: text.titleSmall),
               const SizedBox(height: 8),
@@ -352,6 +364,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
               controller: _phoneCtrl,
               isRequired: true,
               keyboardType: TextInputType.phone,
+              inputFormatters: const [PhoneInputFormatter()],
               validator: (value) =>
                   isValidPhone(value) ? null : l10n.enterValidPhone,
             ),

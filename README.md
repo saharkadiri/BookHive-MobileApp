@@ -11,6 +11,7 @@ It uses `flutter_bloc`, `go_router` and `get_it`, Supabase for accounts and data
 - `supabase/migrations/`: tables, rules, triggers and storage
 - `supabase/functions/send-push/`: sends alerts to phones
 - `supabase/tests/`: checks for the database rules
+- `hosting/`: the web page behind shared post links
 
 ## Run the app
 ```
@@ -21,13 +22,13 @@ flutter run
 To use another Supabase project, add `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`.
 
 ## Set up the database
-The app needs the files in `supabase/migrations/`, run in order. The last one adds the ads; without it the app works, but shows no ads.
+The app needs the files in `supabase/migrations/`, run in order. `…_ads.sql` adds the ads; without it the app works, but shows no ads. `…_confirmed_readers.sql` hides the accounts whose email is not confirmed.
 
 1. **Back up the database first.** The migrations keep existing rows, but they replace the access rules (RLS policies) of the app's tables.
 2. Run them with `supabase db push`, or paste them one by one in the SQL editor.
 3. In *Authentication > URL Configuration*, add `com.example.bookhive://login-callback` to the redirect URLs. Email confirmation and password reset need it.
 
-They can be run again safely, and they upgrade tables of an older layout: rows and old columns are kept. Duplicates where a key is needed stop them before anything changes. After the first file, new tables stay locked until the second one has run, so run all three.
+They can be run again safely, and they upgrade tables of an older layout: rows and old columns are kept. Duplicates where a key is needed stop them before anything changes. After the first file, new tables stay locked until the second one has run, so run them all.
 
 ## Activate a package order
 The app takes no payment. An order waits until the team has received the money. Then, in the SQL editor:
@@ -64,6 +65,14 @@ The function reads the readers' devices with the project's `default` secret key,
 
 Never commit the JSON file. Push on iOS still needs a Firebase iOS app and an Apple push key.
 
+## Post links
+Shared links look like `https://bookhive-9333c.web.app/post/<id>`. Android opens them in BookHive; without the app, `hosting/index.html` explains what BookHive is. The page never shows the post. Publish it with:
+```
+firebase login
+firebase deploy --only hosting
+```
+`hosting/.well-known/assetlinks.json` holds the SHA-256 of the signing certificate. When the app is on Google Play, add the one shown in *Play Console > App integrity* as well.
+
 ## Tests
 ```
 flutter test
@@ -77,7 +86,7 @@ flutter test test/backend_test.dart \
 ```
 `node supabase/tests/send_push_test.mjs` checks the push function without contacting Supabase or Firebase.
 
-`supabase/tests/bookhive_test.sql` and `supabase/tests/ads_test.sql` check the access rules on a local database.
+`bookhive_test.sql`, `ads_test.sql` and `confirmed_readers_test.sql` in `supabase/tests/` check the access rules on a local database.
 
 ## Sign a release
 The Android app id is `com.bookhivedz.app`. Release builds need your own key, and stop with an error when `android/key.properties` is missing.

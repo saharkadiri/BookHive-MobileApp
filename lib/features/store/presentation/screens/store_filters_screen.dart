@@ -161,7 +161,11 @@ class _StoreFiltersScreenState extends State<StoreFiltersScreen> {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
-          PriceRangeFields(minController: _minCtrl, maxController: _maxCtrl),
+          PriceRangeFields(
+            minController: _minCtrl,
+            maxController: _maxCtrl,
+            enabled: _listingType != 'For exchange',
+          ),
           const SizedBox(height: 6),
           Text(
             l10n.filterExchangeNoPrice,

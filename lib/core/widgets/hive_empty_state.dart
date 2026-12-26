@@ -11,8 +11,6 @@ class HiveEmptyState extends StatelessWidget {
   final VoidCallback? onSecondaryTap;
   final String? tertiaryLabel;
   final VoidCallback? onTertiaryTap;
-
-  final Widget? details;
   final bool isHappy;
 
   const HiveEmptyState({
@@ -25,7 +23,6 @@ class HiveEmptyState extends StatelessWidget {
     this.onSecondaryTap,
     this.tertiaryLabel,
     this.onTertiaryTap,
-    this.details,
     this.isHappy = false,
   });
 
@@ -56,10 +53,6 @@ class HiveEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (details != null) ...[
-              const SizedBox(height: 22),
-              details!,
-            ],
             if (primaryLabel != null && onPrimaryTap != null) ...[
               const SizedBox(height: 22),
               HiveButton(

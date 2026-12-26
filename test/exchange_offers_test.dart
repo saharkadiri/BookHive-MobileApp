@@ -136,7 +136,7 @@ void main() {
   });
 
   for (final (screen, name) in [
-    (const ExchangeProposalsScreen(showSent: true), 'list'),
+    (const ExchangeProposalsScreen(), 'list'),
     (const ExchangeProposalScreen(proposalId: 'typed'), 'details'),
     (const ExchangeProposalScreen(proposalId: 'unknown'), 'details, no title'),
   ]) {

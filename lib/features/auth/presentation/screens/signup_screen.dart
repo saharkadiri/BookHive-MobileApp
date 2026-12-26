@@ -5,9 +5,12 @@ import '../../../../core/bloc/async_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/hive_button.dart';
+import '../../../../core/widgets/hive_card.dart';
 import '../../../../core/widgets/hive_text_field.dart';
 import '../../../../core/widgets/snack_bar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/auth_repository.dart';
 import '../../logic/auth_bloc.dart';
 import '../widgets/auth_form_scaffold.dart';
 
@@ -25,6 +28,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
+  String? _takenEmail;
 
   @override
   void dispose() {
@@ -55,7 +59,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state.status.isFailure && state.errorMessage != null) {
+        if (state.status.isFailure &&
+            state.errorMessage == AuthRepository.emailTaken) {
+          setState(() => _takenEmail = _emailCtrl.text.trim());
+        } else if (state.status.isFailure && state.errorMessage != null) {
           MySnackBar.showError(context, state.errorMessage!);
         } else if (state.isAuthenticated) {
           context.go(AppRoutes.packagesWelcome);
@@ -93,6 +100,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               hint: 'you@example.com',
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
+              onChanged: (_) => setState(() => _takenEmail = null),
               suffixIcon: Icons.mail_outline_rounded,
               validator: (v) => isValidEmail(v) ? null : l10n.enterValidEmail,
             ),
@@ -102,6 +110,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               hint: '+213 551 23 45 67',
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
+              inputFormatters: const [PhoneInputFormatter()],
               suffixIcon: Icons.phone_outlined,
               validator: (v) => (v?.trim().isEmpty ?? true) || isValidPhone(v)
                   ? null
@@ -129,7 +138,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
           belowFields: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (state.status.isSuccess &&
+              if (_takenEmail case final email?)
+                _EmailTakenCard(email: email)
+              else if (state.status.isSuccess &&
                   state.lastResult?.success == true &&
                   state.user == null) ...[
                 Text(
@@ -152,6 +163,44 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _EmailTakenCard extends StatelessWidget {
+  final String email;
+  const _EmailTakenCard({required this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String route(String path) =>
+        Uri(path: path, queryParameters: {'email': email}).toString();
+    return HiveCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.accountAlreadyExists,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 12),
+          HiveButton(
+            label: l10n.logIn,
+            height: 46,
+            borderRadius: 14,
+            onPressed: () => context.pushReplacement(route(AppRoutes.login)),
+          ),
+          const SizedBox(height: 8),
+          HiveButton(
+            label: l10n.resetPasswordAction,
+            variant: HiveButtonVariant.outlined,
+            height: 46,
+            borderRadius: 14,
+            onPressed: () => context.push(route(AppRoutes.forgotPassword)),
+          ),
+        ],
+      ),
     );
   }
 }

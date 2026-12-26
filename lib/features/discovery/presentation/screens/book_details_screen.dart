@@ -49,8 +49,18 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    _loadSharedNotes();
+  }
+
+  void _loadSharedNotes() {
     _sharedNotes = ServiceLocator.books.fetchSharedNotes(widget.bookId);
   }
+
+  String _ownSharedNotes(LibraryState library) => [
+        for (final note in library.entryForBook(widget.bookId)?.notes ??
+            const <ReadingNote>[])
+          if (!note.isPrivate) '${note.id} ${note.pageNumber} ${note.text}',
+      ].join('\n');
 
   Future<void> _share(BookModel book) async {
     final l10n = AppLocalizations.of(context);
@@ -436,7 +446,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ),
             ),
           ),
-          SharedNotesSection(notes: _sharedNotes),
+          BlocListener<LibraryBloc, LibraryState>(
+            listenWhen: (previous, current) =>
+                _ownSharedNotes(previous) != _ownSharedNotes(current),
+            listener: (_, __) => setState(_loadSharedNotes),
+            child: SharedNotesSection(notes: _sharedNotes),
+          ),
         ],
       ),
     );

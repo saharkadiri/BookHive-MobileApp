@@ -114,10 +114,12 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             hint: '+213 551 23 45 67',
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,
-            validator: (value) =>
-                (value?.trim().isEmpty ?? true) || isValidPhone(value)
-                    ? null
-                    : l10n.enterValidPhone,
+            inputFormatters: const [PhoneInputFormatter()],
+            validator: (value) => (value?.trim().isEmpty ?? true) ||
+                    value!.trim() == widget.user.phone.trim() ||
+                    isValidPhone(value)
+                ? null
+                : l10n.enterValidPhone,
           ),
           const SizedBox(height: 14),
           Text(

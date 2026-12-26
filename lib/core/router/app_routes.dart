@@ -1,3 +1,4 @@
+import '../config/app_config.dart';
 import '../models/library_entry_model.dart';
 import '../models/package_model.dart';
 
@@ -47,7 +48,7 @@ class AppRoutes {
   static const String postDetails = '/post/:id';
   static String postDetailsPath(String id) => '/post/$id';
 
-  static String postLink(String id) => 'com.example.bookhive://app/post/$id';
+  static String postLink(String id) => '${AppConfig.linkUrl}/post/$id';
 
   static const String userInfo = '/user/:id';
   static String userInfoPath(String id) => '/user/$id';
@@ -76,13 +77,7 @@ class AppRoutes {
   static const String proposeExchange = '/exchange/propose/:id';
   static String proposeExchangePath(String listingId) =>
       '/exchange/propose/$listingId';
-  static const String exchangePublished = '/exchange/published/:id';
-  static String exchangePublishedPath(String listingId) =>
-      '/exchange/published/$listingId';
-  static const String proposalSent = '/exchange/sent/:id';
-  static String proposalSentPath(String id) => '/exchange/sent/$id';
   static const String exchangeProposals = '/exchange/proposals';
-  static const String sentProposals = '/exchange/proposals?tab=sent';
   static const String exchangeProposal = '/exchange/proposals/:id';
   static String exchangeProposalPath(String id) => '/exchange/proposals/$id';
 

@@ -32,7 +32,6 @@ import '../../features/profile/presentation/screens/your_posts_screen.dart';
 import '../../features/store/presentation/screens/add_listing_screen.dart';
 import '../../features/store/presentation/screens/exchange_proposal_screen.dart';
 import '../../features/store/presentation/screens/exchange_proposals_screen.dart';
-import '../../features/store/presentation/screens/exchange_result_screens.dart';
 import '../../features/store/presentation/screens/listing_details_screen.dart';
 import '../../features/store/presentation/screens/manage_listing_screen.dart';
 import '../../features/store/presentation/screens/my_store_screen.dart';
@@ -53,14 +52,26 @@ class AppRouter {
   static final GlobalKey<NavigatorState> _rootNavigatorKey =
       GlobalKey<NavigatorState>(debugLabel: 'root');
 
+  static String? _waitingLink;
+
+  static String? takeWaitingLink() {
+    final link = _waitingLink;
+    _waitingLink = null;
+    return link;
+  }
+
   static GoRouter createRouter({required bool initiallyLoggedIn}) {
     return GoRouter(
       navigatorKey: _rootNavigatorKey,
       initialLocation: initiallyLoggedIn ? AppRoutes.home : AppRoutes.welcome,
-      redirect: (_, state) => ServiceLocator.isAuthenticated ||
-              AppRoutes.public.contains(state.uri.path)
-          ? null
-          : AppRoutes.welcome,
+      redirect: (_, state) {
+        final path = state.uri.path;
+        if (ServiceLocator.isAuthenticated || AppRoutes.public.contains(path)) {
+          return null;
+        }
+        if (path.startsWith('/post/')) _waitingLink = path;
+        return AppRoutes.welcome;
+      },
       routes: [
         GoRoute(
           path: '/',
@@ -82,7 +93,9 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.login,
-          builder: (_, __) => const LoginScreen(),
+          builder: (_, state) => LoginScreen(
+            initialEmail: state.uri.queryParameters['email'] ?? '',
+          ),
         ),
         GoRoute(
           path: AppRoutes.signUp,
@@ -113,8 +126,10 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.packages,
-          builder: (_, state) => PackagesScreen(
-            isWelcome: state.uri.queryParameters.containsKey('welcome'),
+          builder: (_, state) => _BackToHome(
+            child: PackagesScreen(
+              isWelcome: state.uri.queryParameters.containsKey('welcome'),
+            ),
           ),
         ),
         GoRoute(
@@ -192,21 +207,8 @@ class AppRouter {
                   ProposeExchangeScreen(listingId: state.pathParameters['id']!),
             ),
             GoRoute(
-              path: AppRoutes.exchangePublished,
-              builder: (_, state) => ExchangePublishedScreen(
-                  listingId: state.pathParameters['id']!),
-            ),
-            GoRoute(
-              path: AppRoutes.proposalSent,
-              builder: (_, state) =>
-                  ProposalSentScreen(proposalId: state.pathParameters['id']!),
-            ),
-            GoRoute(
               path: AppRoutes.exchangeProposals,
-              builder: (_, state) => ExchangeProposalsScreen(
-                showSent:
-                    state.uri.queryParameters['tab'] == 'sent' ? true : null,
-              ),
+              builder: (_, __) => const ExchangeProposalsScreen(),
             ),
             GoRoute(
               path: AppRoutes.exchangeProposal,
@@ -318,17 +320,37 @@ class _BookHiveNavShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: _HiveNavBar(
-        currentIndex: navigationShell.currentIndex,
-        onTap: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
+    return PopScope(
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) navigationShell.goBranch(0);
+      },
+      child: Scaffold(
+        body: navigationShell,
+        bottomNavigationBar: _HiveNavBar(
+          currentIndex: navigationShell.currentIndex,
+          onTap: (index) => navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          ),
         ),
       ),
     );
   }
+}
+
+class _BackToHome extends StatelessWidget {
+  final Widget child;
+  const _BackToHome({required this.child});
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: Navigator.of(context).canPop(),
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) context.go(AppRoutes.home);
+        },
+        child: child,
+      );
 }
 
 class _DetailsShell extends StatelessWidget {
@@ -361,11 +383,13 @@ class _DetailsShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: _HiveNavBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => context.go(_tabs[index]),
+    return _BackToHome(
+      child: Scaffold(
+        body: child,
+        bottomNavigationBar: _HiveNavBar(
+          currentIndex: _currentIndex,
+          onTap: (index) => context.go(_tabs[index]),
+        ),
       ),
     );
   }

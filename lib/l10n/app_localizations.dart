@@ -1804,12 +1804,6 @@ abstract class AppLocalizations {
   /// **'Accept this exchange?'**
   String get acceptSwapQuestion;
 
-  /// No description provided for @addAnotherExchange.
-  ///
-  /// In en, this message translates to:
-  /// **'Add another exchange proposal'**
-  String get addAnotherExchange;
-
   /// No description provided for @addBookTo.
   ///
   /// In en, this message translates to:
@@ -2497,7 +2491,7 @@ abstract class AppLocalizations {
   /// No description provided for @enterValidPhone.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid phone number.'**
+  /// **'Enter an Algerian number, like 0551 23 45 67 or 021 23 45 67.'**
   String get enterValidPhone;
 
   /// No description provided for @enterValidPrice.
@@ -2535,12 +2529,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exchange details'**
   String get exchangeDetailsTitle;
-
-  /// No description provided for @exchangeIsLive.
-  ///
-  /// In en, this message translates to:
-  /// **'Your exchange listing is live'**
-  String get exchangeIsLive;
 
   /// No description provided for @exchangeListingTitle.
   ///
@@ -2650,12 +2638,6 @@ abstract class AppLocalizations {
   /// **'{book} · Finishing goal'**
   String finishingGoalOf(String book);
 
-  /// No description provided for @followOfferInStore.
-  ///
-  /// In en, this message translates to:
-  /// **'You can follow your offer in My Store.'**
-  String get followOfferInStore;
-
   /// No description provided for @forgotPassword.
   ///
   /// In en, this message translates to:
@@ -2703,12 +2685,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General note'**
   String get generalNote;
-
-  /// No description provided for @goToMyStore.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to My Store'**
-  String get goToMyStore;
 
   /// No description provided for @goalDateSaved.
   ///
@@ -2763,12 +2739,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search books, authors...'**
   String get homeSearchHint;
-
-  /// No description provided for @keepBrowsing.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep browsing'**
-  String get keepBrowsing;
 
   /// No description provided for @lastRead.
   ///
@@ -2913,12 +2883,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New to BookHive?'**
   String get newToBookHive;
-
-  /// No description provided for @nextChapterStarts.
-  ///
-  /// In en, this message translates to:
-  /// **'Your book\'s next chapter starts here.'**
-  String get nextChapterStarts;
 
   /// No description provided for @nextPage.
   ///
@@ -3153,18 +3117,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending an offer doesn\'t complete the exchange. {name} can accept or decline first.'**
   String offerNotFinal(String name);
-
-  /// No description provided for @offerOnItsWay.
-  ///
-  /// In en, this message translates to:
-  /// **'Your offer is on its way'**
-  String get offerOnItsWay;
-
-  /// No description provided for @offerOnItsWayHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} will review {offered} in exchange for {wanted}. You\'ll get a notification when they reply.'**
-  String offerOnItsWayHelp(String name, String offered, String wanted);
 
   /// No description provided for @offerWithdrawn.
   ///
@@ -3538,18 +3490,6 @@ abstract class AppLocalizations {
   /// **'This proposal is no longer available.'**
   String get proposalNotFound;
 
-  /// No description provided for @proposalPublishedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Proposal published'**
-  String get proposalPublishedTitle;
-
-  /// No description provided for @proposalSentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Proposal sent'**
-  String get proposalSentTitle;
-
   /// No description provided for @proposeExchange.
   ///
   /// In en, this message translates to:
@@ -3609,12 +3549,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reader ratings'**
   String get readerRatings;
-
-  /// No description provided for @readersCanPropose.
-  ///
-  /// In en, this message translates to:
-  /// **'Readers can now propose a book swap. We\'ll let you know when an offer arrives.'**
-  String get readersCanPropose;
 
   /// No description provided for @readingDeadline.
   ///
@@ -3928,12 +3862,6 @@ abstract class AppLocalizations {
   /// **'Link sent to'**
   String get verificationSentTo;
 
-  /// No description provided for @viewExchangeProposals.
-  ///
-  /// In en, this message translates to:
-  /// **'View exchange proposals'**
-  String get viewExchangeProposals;
-
   /// No description provided for @viewProposal.
   ///
   /// In en, this message translates to:
@@ -4071,12 +3999,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm your email first. Check your inbox.'**
   String get errorEmailNotConfirmed;
-
-  /// No description provided for @errorEmailTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'An account already uses this email.'**
-  String get errorEmailTaken;
 
   /// No description provided for @errorUsernameTaken.
   ///
@@ -4617,6 +4539,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is not available yet. Try again later.'**
   String get errorNotReady;
+
+  /// No description provided for @accountAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get accountAlreadyExists;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the password'**
+  String get resetPasswordAction;
+
+  /// No description provided for @exchangePublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book is published for exchange.'**
+  String get exchangePublished;
+
+  /// No description provided for @proposalSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal sent'**
+  String get proposalSent;
+
+  /// No description provided for @addMissingPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Library doesn\'t give the number of pages. Please add it.'**
+  String get addMissingPages;
+
+  /// No description provided for @errorNeedsPages.
+  ///
+  /// In en, this message translates to:
+  /// **'A book needs its number of pages.'**
+  String get errorNeedsPages;
+
+  /// No description provided for @alertsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get alertsOff;
+
+  /// No description provided for @alertsOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn them on in your phone\'s settings.'**
+  String get alertsOffHelp;
 }
 
 class _AppLocalizationsDelegate

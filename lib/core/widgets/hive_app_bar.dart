@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_cubit.dart';
 import 'bookhive_artwork.dart';
+import 'reader_photo.dart';
 
 class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -150,12 +151,10 @@ class HiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                   alignment: Alignment.center,
                   clipBehavior: Clip.antiAlias,
                   child: avatarUrl.isNotEmpty
-                      ? Image.network(
-                          avatarUrl,
-                          width: 36,
-                          height: 36,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
+                      ? ReaderPhoto(
+                          url: avatarUrl,
+                          size: 36,
+                          placeholder:
                               const Icon(Icons.person_rounded, size: 18),
                         )
                       : Text(

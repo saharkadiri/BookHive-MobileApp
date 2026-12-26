@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import 'reader_photo.dart';
 
 class HexAvatar extends StatelessWidget {
   final String initials;
@@ -27,15 +28,7 @@ class HexAvatar extends StatelessWidget {
       clipper: _HexClipper(),
       child: url.isEmpty
           ? letters
-          : Image.network(
-              url,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              loadingBuilder: (_, child, progress) =>
-                  progress == null ? child : letters,
-              errorBuilder: (_, __, ___) => letters,
-            ),
+          : ReaderPhoto(url: url, size: size, placeholder: letters),
     );
   }
 
@@ -114,15 +107,10 @@ class ReaderCircleAvatar extends StatelessWidget {
             child: imageUrl == null || imageUrl!.isEmpty
                 ? _initials(initials, radius)
                 : ClipOval(
-                    child: Image.network(
-                      imageUrl!,
-                      width: radius * 2,
-                      height: radius * 2,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (_, child, progress) => progress == null
-                          ? child
-                          : _initials(initials, radius),
-                      errorBuilder: (_, __, ___) => _initials(initials, radius),
+                    child: ReaderPhoto(
+                      url: imageUrl!,
+                      size: radius * 2,
+                      placeholder: _initials(initials, radius),
                     ),
                   ),
           ),

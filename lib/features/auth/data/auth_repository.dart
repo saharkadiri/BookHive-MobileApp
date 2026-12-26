@@ -1,28 +1,45 @@
+import 'dart:async';
+
 import '../../../core/config/app_config.dart';
 import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/services/media_service.dart';
+import '../../../core/services/profile_cache.dart';
 import '../../../core/utils/network_errors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthRepository {
+  static const emailTaken = 'An account with this email already exists.';
+
   final SupabaseClient _supabase;
+  final ProfileCache _cache;
 
-  AuthRepository(this._supabase);
+  AuthRepository(this._supabase, [ProfileCache? cache])
+      : _cache = cache ?? ProfileCache();
 
-  Future<UserModel?> restoreSession() async {
+  Future<UserModel?> savedProfile() async {
+    final id = _supabase.auth.currentUser?.id;
+    return id == null ? null : _cache.read(id);
+  }
+
+  Future<({UserModel user, bool isSavedCopy})?> restoreSession() async {
     final authUser = _supabase.auth.currentUser;
     if (authUser == null) return null;
     try {
-      return await _loadProfile(authUser);
+      return (user: await _loadProfile(authUser), isSavedCopy: false);
     } catch (error) {
       if (!isOfflineError(error)) rethrow;
-      return UserModel(
-        id: authUser.id,
-        fullName: authUser.userMetadata?['full_name'] as String? ?? '',
-        username: '',
-        email: authUser.email ?? '',
-        phone: '',
+      final saved = await _cache.read(authUser.id);
+      return (
+        user: saved ??
+            UserModel(
+              id: authUser.id,
+              fullName: authUser.userMetadata?['full_name'] as String? ?? '',
+              username: '',
+              email: authUser.email ?? '',
+              phone: '',
+            ),
+        isSavedCopy: true,
       );
     }
   }
@@ -77,6 +94,9 @@ class AuthRepository {
       if (authUser == null) {
         return ReturnResult.error('Account creation did not return a user.');
       }
+      if (response.session == null && (authUser.identities?.isEmpty ?? false)) {
+        return ReturnResult.error(emailTaken);
+      }
       if (response.session == null) {
         return ReturnResult.ok(
           message: 'Check your email to confirm your account, then log in.',
@@ -84,6 +104,9 @@ class AuthRepository {
       }
       final user = await _loadProfile(authUser);
       return ReturnResult.ok(message: 'Account created!', data: user);
+    } on AuthException catch (error) {
+      final isTaken = error.message.toLowerCase().contains('already');
+      return ReturnResult.error(isTaken ? emailTaken : errorMessage(error));
     } on Exception catch (error) {
       return ReturnResult.error(errorMessage(error));
     }
@@ -201,8 +224,11 @@ class AuthRepository {
     }
   }
 
+  Future<void> forgetProfile() => _cache.clear();
+
   Future<ReturnResult<void>> logout() async {
     try {
+      await forgetProfile();
       await _supabase.auth.signOut(scope: SignOutScope.local);
       return ReturnResult.ok(message: 'Signed out from BookHive.');
     } on Exception catch (error) {
@@ -227,9 +253,13 @@ class AuthRepository {
         .eq('id', authUser.id)
         .maybeSingle();
     final stats = UserModel.fromPublicRow({...?public, ...profile});
-    return stats.copyWith(
+    final user = stats.copyWith(
       email: authUser.email ?? '',
       phone: profile['phone'] as String? ?? '',
     );
+    if (_supabase.auth.currentUser?.id == user.id) {
+      unawaited(_cache.save(user));
+    }
+    return user;
   }
 }

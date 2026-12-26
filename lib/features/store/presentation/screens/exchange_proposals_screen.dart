@@ -19,8 +19,7 @@ import '../../../auth/logic/auth_bloc.dart';
 import '../../logic/exchange_cubit.dart';
 
 class ExchangeProposalsScreen extends StatefulWidget {
-  final bool? showSent;
-  const ExchangeProposalsScreen({super.key, this.showSent});
+  const ExchangeProposalsScreen({super.key});
 
   @override
   State<ExchangeProposalsScreen> createState() =>
@@ -28,7 +27,7 @@ class ExchangeProposalsScreen extends StatefulWidget {
 }
 
 class _ExchangeProposalsScreenState extends State<ExchangeProposalsScreen> {
-  late bool? _showSent = widget.showSent;
+  bool? _showSent;
 
   @override
   void initState() {

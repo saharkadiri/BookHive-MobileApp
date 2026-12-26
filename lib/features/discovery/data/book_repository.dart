@@ -7,6 +7,7 @@ import '../../../core/models/return_result.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/network_errors.dart';
+import '../../../core/utils/validators.dart';
 
 class NewBook {
   final String title;
@@ -282,6 +283,9 @@ class BookRepository {
     final author = book.author.trim();
     if (title.isEmpty || author.isEmpty) {
       return ReturnResult.error('A book needs a title and an author.');
+    }
+    if (!isValidPageCount(book.pages)) {
+      return ReturnResult.error('A book needs its number of pages.');
     }
     try {
       final same = await _supabase

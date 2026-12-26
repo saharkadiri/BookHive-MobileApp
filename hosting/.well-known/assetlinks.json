@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bookhivedz.app",
+      "sha256_cert_fingerprints": [
+        "83:83:6B:A5:DC:E6:E3:2A:45:EF:25:03:3C:03:67:AE:84:E8:FF:D2:69:92:D2:2C:77:C3:04:00:78:67:07:C8"
+      ]
+    }
+  }
+]

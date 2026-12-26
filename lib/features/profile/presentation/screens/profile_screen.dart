@@ -89,6 +89,10 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: HiveAppBar(
         isProfilePage: true,
+        showBrand: false,
+        title: user?.username.isNotEmpty == true
+            ? leftToRight('@${user!.username}')
+            : null,
         onSettingsTap: () => showSettingsSheet(context),
       ),
       body: ListView(
@@ -111,8 +115,6 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   name: user?.fullName ?? '',
                   facts: [
-                    if (user?.username.isNotEmpty == true)
-                      leftToRight('@${user!.username}'),
                     if (user?.city.isNotEmpty == true) user!.city,
                   ],
                   bio: user?.bio ?? '',

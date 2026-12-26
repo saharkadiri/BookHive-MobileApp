@@ -51,6 +51,7 @@ class NoteCard extends StatelessWidget {
           success: isShared ? l10n.noteShared : l10n.notePrivateAgain,
         );
       case _NoteAction.post:
+        context = Navigator.of(context).context;
         final page = note.pageNumber;
         final result = await addAndWait(
           context.read<CommunityBloc>(),
@@ -63,10 +64,20 @@ class NoteCard extends StatelessWidget {
           resultOf: (state) => state.lastResult,
         );
         if (!context.mounted) return;
-        if (result.success) {
-          MySnackBar.showSuccess(context, l10n.postPublished);
-        } else {
+        if (!result.success) {
           MySnackBar.showError(context, result.message);
+        } else if (note.isPrivate) {
+          await runLibraryAction(
+            context,
+            LibraryNoteSharingChanged(
+              bookId: book.id,
+              noteId: note.id,
+              isShared: true,
+            ),
+            success: l10n.postPublished,
+          );
+        } else {
+          MySnackBar.showSuccess(context, l10n.postPublished);
         }
       case _NoteAction.delete:
         final confirmed = await MyConfirmationDialog.show(
