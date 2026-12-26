@@ -56,3 +56,6 @@ key.properties
 # Sprint 1 Python backend artifacts
 backend/__pycache__/
 backend/*.db
+
+# Firebase deploy cache
+.firebase/
