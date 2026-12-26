@@ -24,9 +24,8 @@ To use another Supabase project, add `--dart-define=SUPABASE_URL=...` and `--dar
 The app needs the three files in `supabase/migrations/`, run in order.
 
 1. **Back up the database first.** The migrations keep existing rows, but they replace the access rules (RLS policies) of the app's tables.
-2. On a database that is already in use, run `supabase/checks/preflight.sql` in the SQL editor first. It only reads, and shows the present tables, rules and duplicates.
-3. Run them with `supabase db push`, or paste them one by one in the SQL editor.
-4. In *Authentication > URL Configuration*, add `com.example.bookhive://login-callback` to the redirect URLs. Email confirmation and password reset need it.
+2. Run them with `supabase db push`, or paste them one by one in the SQL editor.
+3. In *Authentication > URL Configuration*, add `com.example.bookhive://login-callback` to the redirect URLs. Email confirmation and password reset need it.
 
 They can be run again safely, and they upgrade tables of an older layout: rows and old columns are kept. Duplicates where a key is needed stop them before anything changes. After the first file, new tables stay locked until the second one has run, so run all three.
 
@@ -68,8 +67,6 @@ flutter test test/backend_test.dart \
 `node supabase/tests/send_push_test.mjs` checks the push function without contacting Supabase or Firebase.
 
 `supabase/tests/bookhive_test.sql` checks the access rules on a local database.
-
-To test an upgrade, run `supabase/tests/live_layout.sql` (the layout of the live project) on an empty local database, then the migrations, then `supabase/tests/after_live_layout_test.sql`. `old_layout.sql` and `after_old_layout_test.sql` do the same for an older, assumed layout.
 
 ## Sign a release
 The Android app id is `com.bookhivedz.app`. Release builds need your own key, and stop with an error when `android/key.properties` is missing.
