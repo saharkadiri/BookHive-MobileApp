@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../localization/error_localization.dart';
-import '../models/return_result.dart';
 import '../theme/app_colors.dart';
 
 class MySnackBar {
@@ -55,15 +54,6 @@ class MySnackBar {
       onAction: onAction,
       duration: duration,
     );
-  }
-
-  static void showFromResult(
-      BuildContext context, ReturnResult<dynamic> result) {
-    if (result.success) {
-      showSuccess(context, result.message);
-    } else {
-      showError(context, result.message);
-    }
   }
 
   static void _show(

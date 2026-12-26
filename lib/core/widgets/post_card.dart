@@ -210,69 +210,74 @@ class PostCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              InkWell(
-                onTap: onLikeTap,
+              _CountButton(
                 key: ValueKey('like_${post.id}'),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-                  child: Row(
-                    children: [
-                      Icon(
-                        post.isLiked
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        size: 19,
-                        color: post.isLiked
-                            ? AppColors.danger
-                            : context.accentText,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${post.likesCount}',
-                        semanticsLabel: l10n.likesCount(post.likesCount),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: context.textPrimary,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
+                onTap: onLikeTap,
+                icon: post.isLiked
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                iconSize: 19,
+                iconColor: post.isLiked ? AppColors.danger : context.accentText,
+                count: post.likesCount,
+                semanticsLabel: l10n.likesCount(post.likesCount),
               ),
               const SizedBox(width: 10),
-              InkWell(
-                onTap: onCommentTap,
+              _CountButton(
                 key: ValueKey('comments_${post.id}'),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        size: 18,
-                        color: context.textSecondary,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${post.comments.length}',
-                        semanticsLabel:
-                            l10n.commentsCount(post.comments.length),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: context.textPrimary,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
+                onTap: onCommentTap,
+                icon: Icons.chat_bubble_outline_rounded,
+                iconSize: 18,
+                iconColor: context.textSecondary,
+                count: post.comments.length,
+                semanticsLabel: l10n.commentsCount(post.comments.length),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CountButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final IconData icon;
+  final double iconSize;
+  final Color iconColor;
+  final int count;
+  final String semanticsLabel;
+
+  const _CountButton({
+    super.key,
+    required this.onTap,
+    required this.icon,
+    required this.iconSize,
+    required this.iconColor,
+    required this.count,
+    required this.semanticsLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        child: Row(
+          children: [
+            Icon(icon, size: iconSize, color: iconColor),
+            const SizedBox(width: 5),
+            Text(
+              '$count',
+              semanticsLabel: semanticsLabel,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: context.textPrimary,
+                  ),
+            ),
+          ],
+        ),
       ),
     );
   }

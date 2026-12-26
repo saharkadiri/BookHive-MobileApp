@@ -97,19 +97,11 @@ class _BookRating extends StatelessWidget {
 class BookListCard extends StatelessWidget {
   final BookModel book;
   final VoidCallback onTap;
-  final bool showPrice;
-  final String? statusSubtitle;
-  final String? metaFooter;
-  final Widget? trailing;
 
   const BookListCard({
     super.key,
     required this.book,
     required this.onTap,
-    this.showPrice = true,
-    this.statusSubtitle,
-    this.metaFooter,
-    this.trailing,
   });
 
   @override
@@ -136,7 +128,7 @@ class BookListCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (badge != null && showPrice) ...[
+                if (badge != null) ...[
                   Text(
                     badge,
                     style: TextStyle(
@@ -162,25 +154,13 @@ class BookListCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
-                if (statusSubtitle != null)
-                  Text(
-                    statusSubtitle!,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                  )
-                else
-                  _BookRating(book: book),
+                _BookRating(book: book),
                 const SizedBox(height: 6),
-                if (metaFooter != null)
-                  Text(metaFooter!,
-                      style: Theme.of(context).textTheme.bodySmall)
-                else if (showPrice && book.lowestPriceDa != null)
+                if (book.lowestPriceDa != null)
                   PriceTag(label: formatDa(book.lowestPriceDa!)),
               ],
             ),
           ),
-          if (trailing != null) trailing!,
         ],
       ),
     );

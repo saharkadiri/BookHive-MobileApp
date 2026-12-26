@@ -67,8 +67,6 @@ class DbHelper {
   String? libraryCacheOwnerId;
   String? notificationCacheOwnerId;
 
-  bool get isSqliteActive => _sqlite != null;
-
   Future<void> init() async {
     if (_initialized) return;
     _prefs = await SharedPreferences.getInstance();

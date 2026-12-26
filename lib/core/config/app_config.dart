@@ -1,9 +1,6 @@
 class AppConfig {
   const AppConfig._();
 
-  static const String appName = 'BookHive';
-  static const String currencySymbol = 'DA';
-  static const bool enableDarkModeToggle = true;
   static const bool enableSpoilerBlurInPosts = true;
 
   static const String supabaseUrl = String.fromEnvironment(
@@ -16,7 +13,4 @@ class AppConfig {
   );
   static const String linkUrl = 'https://bookhive-9333c.web.app';
   static const String authRedirectUrl = 'com.example.bookhive://login-callback';
-
-  static bool get isSupabaseConfigured =>
-      supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

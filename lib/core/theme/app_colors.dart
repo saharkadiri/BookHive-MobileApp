@@ -41,6 +41,5 @@ class AppColors {
 
   // Semantic
   static const Color danger = Color(0xFFB0412F);
-  static const Color success = Color(0xFF2E7D4F);
   static const Color star = Color(0xFFF4B400);
 }

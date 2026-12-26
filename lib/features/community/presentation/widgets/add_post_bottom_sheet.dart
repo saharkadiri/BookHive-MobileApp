@@ -111,6 +111,16 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final user = context.watch<AuthBloc>().state.user;
+    final cancelButton = TextButton(
+      onPressed: () => Navigator.of(context).pop(),
+      child: Text(
+        l10n.cancel,
+        style: TextStyle(
+          color: context.accentText,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -122,16 +132,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
             children: [
               Text(l10n.editPost,
                   style: Theme.of(context).textTheme.titleLarge),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  l10n.cancel,
-                  style: TextStyle(
-                    color: context.accentText,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              cancelButton,
             ],
           ),
           const SizedBox(height: 8),
@@ -157,17 +158,7 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
                 ],
               ),
             ),
-            if (!_isEditing)
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  l10n.cancel,
-                  style: TextStyle(
-                    color: context.accentText,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+            if (!_isEditing) cancelButton,
           ],
         ),
         const SizedBox(height: 14),

@@ -28,22 +28,6 @@ class BookReview extends Equatable {
     this.isLiked = false,
   });
 
-  BookReview copyWith({int? likesCount, bool? isLiked}) {
-    return BookReview(
-      id: id,
-      bookId: bookId,
-      authorId: authorId,
-      authorName: authorName,
-      authorInitials: authorInitials,
-      city: city,
-      rating: rating,
-      comment: comment,
-      timeAgo: timeAgo,
-      likesCount: likesCount ?? this.likesCount,
-      isLiked: isLiked ?? this.isLiked,
-    );
-  }
-
   factory BookReview.fromJson(Map<String, dynamic> json) {
     return BookReview(
       id: json['id'] as String? ?? '',
