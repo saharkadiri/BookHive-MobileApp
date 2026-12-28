@@ -443,6 +443,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get postSubmit => 'Publier dans la ruche';
 
   @override
+  String get tagBook => 'Associer un livre';
+
+  @override
+  String get removeBookTag => 'Retirer le livre associé';
+
+  @override
   String get postSaveChanges => 'Enregistrer les modifications';
 
   @override

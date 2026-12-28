@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:bookhive_mvp/core/router/app_routes.dart';
 import 'package:bookhive_mvp/core/widgets/sort_menu.dart';
 import 'package:bookhive_mvp/core/widgets/store_listing_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 import 'support/fake_app.dart';
 
@@ -30,7 +33,45 @@ FakeServer _server({bool hasListings = true}) => FakeServer({
       ],
     });
 
+class _DelayedProfileServer extends FakeServer {
+  final profileRequestStarted = Completer<void>();
+  final releaseProfileRequest = Completer<void>();
+
+  _DelayedProfileServer(super.tables);
+
+  @override
+  Future<http.Response> answer(http.Request request) async {
+    if (request.url.pathSegments.last == 'public_profiles' &&
+        request.url.queryParameters['id'] == 'eq.$me') {
+      if (!profileRequestStarted.isCompleted) {
+        profileRequestStarted.complete();
+      }
+      await releaseProfileRequest.future;
+    }
+    return super.answer(request);
+  }
+}
+
 void main() {
+  testWidgets('My Store can close while its profile request is pending',
+      (tester) async {
+    final data = _server();
+    final server = _DelayedProfileServer(data.tables);
+    await startApp(tester, server);
+    await openPage(tester, AppRoutes.myStore);
+    await tester.runAsync(() => server.profileRequestStarted.future);
+
+    await tester.pageBack();
+    await settle(tester);
+    server.releaseProfileRequest.complete();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('My Store should edit and delete from the card menu',
       (tester) async {
     final server = _server();

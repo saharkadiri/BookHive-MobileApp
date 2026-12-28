@@ -47,23 +47,25 @@ void main() {
     expect(last.bottom, lessThanOrEqualTo(place.top));
   });
 
-  testWidgets('A new post should only offer to blur selected text',
-      (tester) async {
+  testWidgets('A new post can tag a book', (tester) async {
     final server = _server();
     await _openCommunity(tester, server);
     await tester.tap(find.byType(FloatingActionButton));
     await settle(tester);
 
     expect(find.text('Blur selected text'), findsOneWidget);
-    expect(find.textContaining('Tag a book'), findsNothing);
     expect(find.byType(Switch), findsNothing);
 
     await tester.enterText(find.byType(TextField).last, 'Hello hive');
+    await tester.tap(find.text('Tag a book'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(ListTile, 'Dune').last);
+    await settle(tester);
     await tester.tap(find.text('Post to the hive'));
     await settle(tester);
     final row = server.rows('community_posts').last;
     expect(row['text'], 'Hello hive');
-    expect(row['tagged_book_id'], isNull);
+    expect(row['tagged_book_id'], 'dune');
     expect(row['is_spoiler'], isNot(true));
   });
 

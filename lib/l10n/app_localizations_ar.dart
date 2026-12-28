@@ -434,6 +434,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get postSubmit => 'نشر في الخلية';
 
   @override
+  String get tagBook => 'إضافة وسم كتاب';
+
+  @override
+  String get removeBookTag => 'إزالة وسم الكتاب';
+
+  @override
   String get postSaveChanges => 'حفظ التغييرات';
 
   @override

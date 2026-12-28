@@ -132,6 +132,8 @@ class CommunityRepository {
   Future<ReturnResult<PostModel>> editPost({
     required PostModel post,
     required String text,
+    String? taggedBookId,
+    bool removeBookTag = false,
     PickedPhoto? photo,
     bool removePhoto = false,
   }) async {
@@ -149,6 +151,8 @@ class CommunityRepository {
           .from('community_posts')
           .update({
             'text': text.trim(),
+            if (taggedBookId != null || removeBookTag)
+              'tagged_book_id': taggedBookId,
             'photo_url': newPhotoUrl ?? (removePhoto ? null : post.photoUrl),
           })
           .eq('id', post.id)

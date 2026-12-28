@@ -131,6 +131,29 @@ void main() {
     });
   });
 
+  testWidgets('Repeated account routes do not leave inactive widgets behind',
+      (tester) async {
+    await startApp(tester, _server());
+    final routes = [
+      (AppRoutes.myGoals, 'My Goals'),
+      (AppRoutes.myLibrary, 'My Library'),
+      (AppRoutes.myStore, 'My Store'),
+      (AppRoutes.notifications, 'Notifications'),
+      (AppRoutes.myAds, 'My ads'),
+    ];
+
+    for (var cycle = 0; cycle < 3; cycle++) {
+      for (final (route, title) in routes) {
+        await openPage(tester, route);
+        expect(find.text(title), findsOneWidget, reason: route);
+        expect(tester.takeException(), isNull, reason: route);
+        await tester.pageBack();
+        await settle(tester);
+        expect(tester.takeException(), isNull, reason: 'back from $route');
+      }
+    }
+  });
+
   testWidgets('An offer should lead back to the Store with a message',
       (tester) async {
     final server = _server();

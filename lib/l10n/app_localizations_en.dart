@@ -437,6 +437,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postSubmit => 'Post to the hive';
 
   @override
+  String get tagBook => 'Tag a book';
+
+  @override
+  String get removeBookTag => 'Remove book tag';
+
+  @override
   String get postSaveChanges => 'Save changes';
 
   @override

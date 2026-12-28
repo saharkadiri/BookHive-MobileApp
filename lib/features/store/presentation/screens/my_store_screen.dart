@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -37,12 +39,28 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
   UserModel? _shop;
 
   String? _loadedFor;
+  int _shopRequest = 0;
 
-  Future<void> _loadShop(String userId) async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (_loadedFor == userId) return;
+
     _loadedFor = userId;
+    _shop = null;
+    final request = ++_shopRequest;
+    if (userId != null) unawaited(_loadShop(userId, request));
+  }
+
+  Future<void> _loadShop(String userId, int request) async {
     try {
       final details = await ServiceLocator.profiles.fetchReader(userId);
-      if (mounted) setState(() => _shop = details?.reader);
+      if (mounted &&
+          request == _shopRequest &&
+          context.read<AuthBloc>().state.user?.id == userId) {
+        setState(() => _shop = details?.reader);
+      }
     } catch (_) {}
   }
 
@@ -64,7 +82,6 @@ class _MyStoreScreenState extends State<MyStoreScreen> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final user = context.watch<AuthBloc>().state.user;
-    if (user != null && _loadedFor != user.id) _loadShop(user.id);
     final store = context.watch<StoreBloc>().state;
     final listings =
         user == null ? <StoreListingModel>[] : store.listingsForUser(user.id);

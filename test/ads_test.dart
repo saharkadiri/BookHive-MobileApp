@@ -123,6 +123,22 @@ List<String> _titlesOf<T extends Widget>(
     tester.widgetList<T>(find.byType(T)).map(title).toList();
 
 void main() {
+  testWidgets('The active ad package opens My Ads', (tester) async {
+    await startApp(
+      tester,
+      _server(
+        orders: [_order('advertising')],
+        mine: [_ad('mine', owner: me)],
+      ),
+      route: AppRoutes.packages,
+    );
+    await scrollAndTap(tester, find.text('My ads'));
+
+    expect(find.textContaining('ads live'), findsWidgets);
+    expect(find.text('Ad mine'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('A free reader sees one ad on each page', (tester) async {
     await startApp(tester, _server(ads: [_ad('one'), _ad('two')], posts: 17));
     _tall(tester);

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/bloc_result.dart';
 import '../../../../core/utils/spoiler_markup.dart';
 import '../../../../core/services/media_service.dart';
+import '../../../../core/widgets/book_picker_sheet.dart';
 import '../../../../core/widgets/hex_avatar.dart';
 import '../../../../core/widgets/hive_sheet.dart';
 import '../../../../core/widgets/photo_picker.dart';
@@ -36,6 +37,8 @@ class _PostComposerSheetBody extends StatefulWidget {
 class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
   late final TextEditingController _textCtrl;
   PickedPhoto? _photo;
+  String? _taggedBookId;
+  String? _taggedBookTitle;
   bool _removePhoto = false;
 
   bool get _isEditing => widget.existingPost != null;
@@ -44,6 +47,8 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
   void initState() {
     super.initState();
     _textCtrl = TextEditingController(text: widget.existingPost?.text ?? '');
+    _taggedBookId = widget.existingPost?.taggedBookId;
+    _taggedBookTitle = widget.existingPost?.taggedBookTitle;
   }
 
   @override
@@ -58,6 +63,16 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
     setState(() {
       _photo = photo;
       _removePhoto = false;
+    });
+  }
+
+  Future<void> _pickBook() async {
+    final l10n = AppLocalizations.of(context);
+    final book = await showBookPicker(context, title: l10n.tagBook);
+    if (book == null || !mounted) return;
+    setState(() {
+      _taggedBookId = book.id;
+      _taggedBookTitle = book.title;
     });
   }
 
@@ -86,10 +101,16 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
     final result = await addAndWait(
       context.read<CommunityBloc>(),
       existing == null
-          ? CommunityPostCreated(text: text, photo: _photo)
+          ? CommunityPostCreated(
+              text: text,
+              taggedBookId: _taggedBookId,
+              photo: _photo,
+            )
           : CommunityPostEdited(
               post: existing,
               text: text,
+              taggedBookId: _taggedBookId,
+              removeBookTag: _taggedBookId == null,
               photo: _photo,
               removePhoto: _removePhoto,
             ),
@@ -185,6 +206,20 @@ class _PostComposerSheetBodyState extends State<_PostComposerSheetBody> {
           ),
         ),
         const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _pickBook,
+          icon: const Icon(Icons.menu_book_outlined),
+          label: Text(_taggedBookTitle ?? l10n.tagBook),
+        ),
+        if (_taggedBookId != null)
+          TextButton(
+            onPressed: () => setState(() {
+              _taggedBookId = null;
+              _taggedBookTitle = null;
+            }),
+            child: Text(l10n.removeBookTag),
+          ),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _pickPhoto,
           icon: const Icon(Icons.add_photo_alternate_outlined),

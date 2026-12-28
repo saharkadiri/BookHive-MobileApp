@@ -45,18 +45,29 @@ final class CommunityPostCreated extends CommunityEvent {
 final class CommunityPostEdited extends CommunityEvent {
   final PostModel post;
   final String text;
+  final String? taggedBookId;
+  final bool removeBookTag;
   final PickedPhoto? photo;
   final bool removePhoto;
 
   const CommunityPostEdited({
     required this.post,
     required this.text,
+    this.taggedBookId,
+    this.removeBookTag = false,
     this.photo,
     this.removePhoto = false,
   });
 
   @override
-  List<Object?> get props => [post, text, photo, removePhoto];
+  List<Object?> get props => [
+        post,
+        text,
+        taggedBookId,
+        removeBookTag,
+        photo,
+        removePhoto,
+      ];
 }
 
 final class CommunityPostDeleted extends CommunityEvent {
@@ -284,6 +295,8 @@ class CommunityBloc extends Bloc<CommunityEvent, CommunityState> {
       await _repository.editPost(
         post: event.post,
         text: event.text,
+        taggedBookId: event.taggedBookId,
+        removeBookTag: event.removeBookTag,
         photo: event.photo,
         removePhoto: event.removePhoto,
       ),

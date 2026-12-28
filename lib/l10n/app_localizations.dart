@@ -934,6 +934,18 @@ abstract class AppLocalizations {
   /// **'Post to the hive'**
   String get postSubmit;
 
+  /// No description provided for @tagBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag a book'**
+  String get tagBook;
+
+  /// No description provided for @removeBookTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove book tag'**
+  String get removeBookTag;
+
   /// No description provided for @postSaveChanges.
   ///
   /// In en, this message translates to:

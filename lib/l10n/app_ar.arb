@@ -767,6 +767,8 @@
   "goalsMonthReached": "تحقق هدف شهر {month}!",
   "goalsSetYearly": "اضغط + لتحديد هدف سنوي",
   "postSubmit": "نشر في الخلية",
+  "tagBook": "إضافة وسم كتاب",
+  "removeBookTag": "إزالة وسم الكتاب",
   "bookNotFound": "لم يتم العثور على الكتاب.",
   "postSharingHive": "مشاركة مع الخلية",
   "goalsReadBooks": "أريد أن أقرأ\nكتبًا",

@@ -39,9 +39,12 @@ class _MyAdsScreenState extends State<MyAdsScreen> {
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
+    final packages = context.read<PackagesCubit>();
+    final myAds = context.read<MyAdsCubit>();
     await Future.wait([
-      context.read<PackagesCubit>().load(),
-      context.read<MyAdsCubit>().load(),
+      packages.load(),
+      myAds.load(),
     ]);
   }
 
@@ -201,7 +204,6 @@ class _MyAd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    context = Navigator.of(context).context;
     final cubit = context.read<MyAdsCubit>();
     final (icon, label, help) = switch (ad.status) {
       AdStatus.live => (
